@@ -51,10 +51,11 @@ function openArmy(){
     html+='<button class="tab'+(sel.type===t?' on':'')+'" data-tt="'+t+'" style="display:flex;align-items:center;gap:4px;justify-content:flex-start">'+troopIcon(t)+'<span>'+TROOP[t].ar+'</span></button>';
   });
   html+='</div>';
-  html+='<div class="row wrap" style="gap:4px;margin-top:6px">';
+  html+='<div class="tiny" style="margin-top:7px">التير</div>';
+  html+='<div class="row wrap" style="gap:4px;margin-top:3px">';
   for(let i=1;i<=5;i++){
     const locked=i>maxT;
-    html+='<button class="tab'+(sel.tier===i?' on':'')+'" data-ti="'+i+'" style="'+(locked?'opacity:.42':'')+'">T'+ar(i)+(locked?icon('lock','sic'):'')+'</button>';
+    html+='<button class="tab'+(sel.tier===i?' on':'')+'" data-ti="'+i+'" style="'+(locked?'opacity:.42':'')+'">'+ar(i)+(locked?icon('lock','sic'):'')+'</button>';
   }
   html+='</div>';
   html+='<div class="tiny" style="margin-top:6px">قوة الوحدة <b class="gold">'+fmt(TROOP[sel.type].atk*TIERM[sel.tier-1])+'</b> · صحة <b class="gold">'+fmt(TROOP[sel.type].hp*TIERM[sel.tier-1])+'</b> · يقاوم <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b></div>';

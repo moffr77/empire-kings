@@ -315,3 +315,29 @@ b{font-weight:800}
 #stage.view-on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;z-index:6;
   background:linear-gradient(180deg,rgba(8,5,2,0),rgba(8,5,2,.96) 62%,#080502)}
 .qcard{padding:6px 9px}
+/* مؤشر إن فيه محتوى تحت */
+#scrollhint{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:7;pointer-events:none;
+  display:flex;align-items:center;gap:5px;padding:3px 11px 3px 8px;border-radius:20px;font-size:10.5px;
+  color:#ffeec2;background:linear-gradient(180deg,rgba(58,39,16,.96),rgba(24,15,5,.96));
+  border:1px solid rgba(232,200,119,.55);box-shadow:0 4px 14px rgba(0,0,0,.55)}
+#scrollhint .shi{width:14px;height:14px;display:block}
+#scrollhint .shi svg{width:14px;height:14px}
+/* شاشات بتتمدد لتملا الطول */
+#view{display:flex;flex-direction:column}
+.rgrid3.fill{flex:1 1 auto;min-height:0;align-items:stretch}
+.rgrid3.fill>.card{display:flex;flex-direction:column;min-height:0}
+.rlist{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-evenly;min-height:0}
+.rgrid3.fill .stages{flex:1 1 auto;align-content:space-evenly}
+#view>*{flex:0 0 auto}
+.rgrid3.fill{flex:1 1 auto !important}
+.cfoot{flex:1 1 auto;display:flex;flex-direction:column;margin-top:7px;min-height:0}
+.cf3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.cstat{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.25));border:1px solid var(--line-soft);
+  border-radius:10px;padding:8px;text-align:center}
+.cstat b{display:flex;align-items:center;justify-content:center;gap:5px;font-size:16px;margin-top:3px}
+/* الجيش: الأعمدة تتمدد لتملا الشاشة */
+.armywrap{flex:1 1 auto;min-height:0;align-items:stretch}
+.armycol{display:flex;flex-direction:column}
+.armycol #doTrain{margin-top:auto}
+.armycol{justify-content:space-between}
+#view>.armywrap,#view>.rgrid3.fill,#view>.cfoot{flex:1 1 auto !important}

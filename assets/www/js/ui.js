@@ -21,6 +21,8 @@ function closeSheet(){
   Q('#sheet').innerHTML='';
 }
 function renderView(html){
+  const _v=Q('#view');
+  if(_v&&!_v.dataset.sh){_v.dataset.sh='1';_v.addEventListener('scroll',updateScrollHint,{passive:true});}
   setTimeout(()=>{try{renderHint();}catch(e){}},0);
   const v=Q('#view');
   v.classList.remove('hidden');
@@ -28,14 +30,27 @@ function renderView(html){
   v.scrollTop=0;
   v.innerHTML=html;
   viewOpen=true;
+  setTimeout(function(){try{updateScrollHint();}catch(e){}},30);
   QA('[data-back]',v).forEach(b=>b.onclick=closeView);
   QA('[data-x]',v).forEach(b=>b.onclick=closeView);
   setNav('');
+}
+function updateScrollHint(){
+  const v=Q('#view'), h=Q('#scrollhint');
+  if(!v||!h)return;
+  if(v.classList.contains('hidden')){h.classList.add('hidden');return;}
+  const more=v.scrollHeight-v.clientHeight-v.scrollTop>6;
+  h.classList.toggle('hidden',!more);
+  if(more){
+    const ch=h.querySelector('.shi');
+    if(ch&&!ch.innerHTML.trim())ch.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="#ffeec2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
 }
 function closeView(){
   const v=Q('#view');
   v.classList.add('hidden');
   Q('#stage').classList.remove('view-on');
+  const h=Q('#scrollhint');if(h)h.classList.add('hidden');
   v.innerHTML='';
   viewOpen=false;
   setNav('city');
