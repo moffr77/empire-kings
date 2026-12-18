@@ -54,7 +54,7 @@ function openHeroes(){setNav("heroes");
     const id=(S.team||[])[i];
     const h=id!=null?S.heroes[id]:null;
     html+='<button class="card hslot" data-slot="'+i+'" style="'+(h?'border-color:'+GRADE_COL[h.grade]+'66':'')+'">'+
-      (h?heroAvatar(h.id,38,GRADE_COL[h.grade])+'<span class="hslot-n">'+(HERO_DEFS[h.id].short||HERO_DEFS[h.id].name)+'</span>':'<span class="tiny" style="font-size:9px">فاضي</span>')+'</button>';
+      (h?heroAvatar(h.id,38,GRADE_COL[h.grade])+'<span class="hslot-n">'+(HERO_DEFS[h.id].short||HERO_DEFS[h.id].name)+'</span>':'<span class="tiny" style="font-size:11px">فاضي</span>')+'</button>';
   }
   html+='</div></div>';
   html+='<div class="grid2 hgrid">';
@@ -63,8 +63,8 @@ function openHeroes(){setNav("heroes");
     const inTeam=(S.team||[]).indexOf(h.id)>=0;
     html+='<div class="card hcard" data-hero="'+h.id+'" style="border-color:'+GRADE_COL[h.grade]+'55">'+
       '<div class="row" style="gap:6px">'+heroAvatar(h.id,38,GRADE_COL[h.grade])+
-      '<div style="flex:1 1 auto;min-width:0"><div style="font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(d.short||d.name)+'</div>'+
-      '<div class="tiny" style="color:'+GRADE_COL[h.grade]+';font-size:8.5px">'+GRADES[h.grade]+' · رتبة '+ar(h.rank)+'</div></div></div>'+
+      '<div style="flex:1 1 auto;min-width:0"><div style="font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(d.short||d.name)+'</div>'+
+      '<div class="tiny" style="color:'+GRADE_COL[h.grade]+';font-size:11px">'+GRADES[h.grade]+' · رتبة '+ar(h.rank)+'</div></div></div>'+
       '<button class="hadd'+(inTeam?' on':'')+'" data-team="'+h.id+'">'+(inTeam?'✓':'+')+'</button></div>';
   });
   html+='</div>';
@@ -157,13 +157,13 @@ function openStage(i){
     '<div class="sbox" style="padding:3px 8px"><span>قوة العدو</span><b class="gold" style="font-size:13px">'+fmt(st.power)+'</b></div>'+
     '<div class="sbox" style="padding:3px 8px"><span>قوة فريقك</span><b style="font-size:13px;color:'+(tp>=st.power?'#8fe07a':'#ff9d8c')+'">'+fmt(tp)+'</b></div></div></div>';
   html+='<div class="tiny" style="margin-top:6px">فريقك في المعركة ('+ar((S.team||[]).length)+')</div>';
-  html+='<div class="row" style="gap:5px;margin-top:3px">';
+  html+='<div class="row" style="gap:5px;margin-top:3px;width:100%">';
   (S.team||[]).forEach(id=>{
     const d=HERO_DEFS[id],hh=S.heroes[id];
-    html+='<div class="card" style="flex:1;display:flex;align-items:center;gap:5px;padding:4px 6px;min-width:0">'+
+    html+='<div class="card" style="flex:1 1 0;display:flex;align-items:center;gap:5px;padding:4px 6px;min-width:0">'+
       '<span class="sic" style="width:17px;height:17px;flex:none">'+ICONS.hero+'</span>'+
-      '<span style="min-width:0;flex:1"><b style="display:block;font-size:10.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+d.name+'</b>'+
-      '<span class="tiny" style="font-size:9px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+d.title+' · مستوى '+ar(hh?hh.lv:1)+'</span></span></div>';
+      '<span style="min-width:0;flex:1"><b style="display:block;font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+d.name+'</b>'+
+      '<span class="tiny" style="font-size:11px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+d.title+' · مستوى '+ar(hh?hh.lv:1)+'</span></span></div>';
   });
   html+='</div>';
   const diff=st.power/Math.max(1,tp);
@@ -175,9 +175,9 @@ function openStage(i){
     '<div class="row" style="align-items:center;gap:5px">'+
     '<span class="sic" style="width:18px;height:18px;flex:none">'+ICONS.hero+'</span>'+
     '<span style="flex:1;min-width:0;font-weight:800;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+HERO_DEFS[foeId].name+'</span>'+
-    '<span class="tiny" style="font-size:9.5px;flex:none">'+fmt(st.medals)+' ميدالية</span>'+
-    '<span class="tiny" style="font-size:9.5px;flex:none">'+fmt(st.gems||0)+' جوهرة</span>'+
-    '<span class="tiny" style="font-size:10px;font-weight:800;flex:none;color:'+dc+'">'+dl+'</span></div></div>';
+    '<span class="tiny" style="font-size:11px;flex:none">'+fmt(st.medals)+' ميدالية</span>'+
+    '<span class="tiny" style="font-size:11px;flex:none">'+fmt(st.gems||0)+' جوهرة</span>'+
+    '<span class="tiny" style="font-size:11px;font-weight:800;flex:none;color:'+dc+'">'+dl+'</span></div></div>';
   html+='<div class="stkfoot"><button class="btn green block" id="fight">ابدأ المعركة</button></div>';
   renderView(html);
   Q('#fight').onclick=()=>heroBattle(i);
@@ -261,7 +261,7 @@ function openResearch(){setNav("research");
       const c=researchCost(k,lv2);
       const maxed=lv2>=r.max;
       html+='<div class="row rrow" style="gap:7px"><span class="ricb">'+(ICONS[RESEARCH_IC[k]||'book']||'')+'</span>'+
-        '<div style="flex:1 1 auto;min-width:0"><div style="font-size:11px">'+r.ar+' <b class="gold">'+ar(lv2)+'/'+ar(r.max)+'</b></div><div class="tiny" style="font-size:9.5px;line-height:1.35">'+r.desc+'</div></div>'+
+        '<div style="flex:1 1 auto;min-width:0"><div style="font-size:11px">'+r.ar+' <b class="gold">'+ar(lv2)+'/'+ar(r.max)+'</b></div><div class="tiny" style="font-size:11px;line-height:1.35">'+r.desc+'</div></div>'+
         '<button class="btn sm '+(maxed?'off':'')+'" data-res="'+k+'" '+(maxed||S.rq?'disabled':'')+'>'+(maxed?'تم':fmt(c.gold))+'</button></div>';
     }
     const tot=Object.keys(RESEARCH).filter(k=>RESEARCH[k].branch===b).reduce((a,k)=>a+RESEARCH[k].max,0);

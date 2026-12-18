@@ -55,7 +55,7 @@ function openWorld(){setNav("nb");
   worldInit();
   const spots=S.world;
   let html='<div class="vhead">'+backBtn()+'<h2>خريطة العالم</h2><span class="sp"></span>'+
-    '<span class="chip">أراضيك: '+ar((S.world||[]).filter(x=>x.taken).length)+' من '+ar((S.world||[]).length)+'</span>'+
+    '<span class="chip">أراضيك: قلعتك + '+ar((S.world||[]).filter(x=>x.taken).length)+' من '+ar((S.world||[]).length)+'</span>'+
     (function(){const n=(S.world||[]).filter(x=>x.taken).length;if(!n)return '';
       const inc=incomePerHour();let tot=0;for(const k in inc)tot+=inc[k];
       return '<span class="chip gold" style="margin-inline-start:4px">دخل '+fmt(tot)+'/س</span>';})()+'</div>';
@@ -77,35 +77,66 @@ function openWorld(){setNav("nb");
   const wrap=Q('#mapwrap'),inner=Q('#mapinner');
   let sc=0.42,tx=0,ty=0;
   const syncLabels=()=>{
-    const vw=wrap.clientWidth,vh=wrap.clientHeight,show=sc>=0.34;
+    const vw=wrap.clientWidth,vh=wrap.clientHeight,show=sc>=0.34,GAP=10;
     const items=[];
     QA('.splbl',inner).forEach(g=>{
-      const sp=g.parentNode, sx=+sp.dataset.sx, sy=+sp.dataset.sy;
-      const lw=+g.dataset.w*sc, lh=+g.dataset.h*sc;
-      const cx=tx+(sx+(+g.dataset.lx))*sc, cy=ty+(sy+(+g.dataset.ly))*sc;
+      const sp=g.parentNode, ln=inner.querySelector('.spln[data-ln="'+sp.dataset.spot+'"]');
+      const sx=+sp.dataset.sx, sy=+sp.dataset.sy;
+      const lw=(+g.dataset.w)*sc, lh=(+g.dataset.h)*sc;
+      const cx0=tx+(sx+(+g.dataset.lx))*sc, cy0=ty+(sy+(+g.dataset.ly))*sc;
       const px=tx+sx*sc, py=ty+sy*sc;
-      if(!show||px<6||px>vw-6||py<6||py>vh-6||cx+lw/2<0||cx-lw/2>vw||cy+lh/2<0||cy-lh/2>vh){g.style.display='none';return;}
-      let dx=0,dy=0;
-      if(cx-lw/2<4)dx=4-(cx-lw/2); else if(cx+lw/2>vw-4)dx=(vw-4)-(cx+lw/2);
-      if(cy-lh/2<4)dy=4-(cy-lh/2); else if(cy+lh/2>vh-4)dy=(vh-4)-(cy+lh/2);
-      const bx0=cx-lw/2+dx, by0=cy-lh/2+dy;
-      if(bx0<104&&by0+lh>vh-118&&by0<vh-6){g.style.display='none';return;}
-      items.push({g:g,bx0:bx0,by0:by0,bx1:bx0+lw,by1:by0+lh,dx:dx,dy:dy});
+      const off=!show||px<4||px>vw-4||py<4||py>vh-4;
+      if(off){g.style.display='none';if(ln)ln.style.display='none';return;}
+      items.push({g:g,ln:ln,sx:sx,sy:sy,px:px,py:py,lw:lw,lh:lh,cx0:cx0,cy0:cy0,dx:0,dy:0,placed:false});
     });
-    items.sort((p,q)=>p.by0-q.by0);
-    for(let i=0;i<items.length;i++){
-      const it=items[i];
-      for(let k=0;k<items.length;k++){
-        if(k===i)continue;
-        const o=items[k];
-        if(it.bx0<o.bx1+2&&it.bx1>o.bx0-2&&it.by0<o.by1+2&&it.by1>o.by0-2){
-          const d=o.by1+3-it.by0; it.by0+=d; it.by1+=d; it.dy+=d;
-        }
+    items.sort((p,q)=>p.cy0-q.cy0);
+    const boxes=[];
+    const ov=(x0,y0,w,h)=>{
+      let a=0;
+      for(let i=0;i<boxes.length;i++){
+        const b=boxes[i];
+        const ix=Math.min(x0+w,b.x1)-Math.max(x0,b.x0), iy=Math.min(y0+h,b.y1)-Math.max(y0,b.y0);
+        if(ix>0&&iy>0)a+=ix*iy;
       }
-      if(it.by1>vh-4){const u=it.by1-(vh-4); it.by0-=u; it.by1-=u; it.dy-=u;}
-      if(it.by0<4){const d=4-it.by0; it.by0+=d; it.by1+=d; it.dy+=d;}
-    }
-    items.forEach(it=>{it.g.style.display=''; it.g.setAttribute('transform','translate('+(it.dx/sc).toFixed(1)+','+(it.dy/sc).toFixed(1)+')');});
+      return a;
+    };
+    const fits=(x0,y0,w,h)=>x0>=8&&y0>=8&&x0+w<=vw-8&&y0+h<=vh-10;
+    items.forEach(it=>{
+      const vs=it.lh+GAP, hs=it.lw*0.62, cands=[[0,0]];
+      [-1,0,1].forEach(ix=>[-1,0,1].forEach(iy=>{if(ix||iy)cands.push([ix*hs,iy*vs]);}));
+      [-2,2].forEach(ix=>[-1,0,1].forEach(iy=>cands.push([ix*hs,iy*vs])));
+      [-1,0,1].forEach(ix=>[-2,2].forEach(iy=>cands.push([ix*hs,iy*vs])));
+      for(let k=3;k<=5;k++){cands.push([0,-k*vs],[0,k*vs]);}
+      let best=null;
+      for(let i=0;i<cands.length;i++){
+        const dx=cands[i][0], dy=cands[i][1];
+        const x0=it.cx0+dx-it.lw/2, y0=it.cy0+dy-it.lh/2;
+        if(!fits(x0,y0,it.lw,it.lh))continue;
+        const a=ov(x0-GAP,y0-GAP,it.lw+GAP*2,it.lh+GAP*2);
+        const cost=Math.hypot(dx,dy);
+        if(!best||a<best.a-0.5||(Math.abs(a-best.a)<=0.5&&cost<best.cost))best={x0:x0,y0:y0,a:a,dx:dx,dy:dy,cost:cost};
+      }
+      if(!best){it.g.style.display='none';if(it.ln)it.ln.style.display='none';return;}
+      it.dx=best.dx;it.dy=best.dy;
+      boxes.push({x0:best.x0,x1:best.x0+it.lw,y0:best.y0,y1:best.y0+it.lh});
+      it.placed=true;
+    });
+    items.forEach(it=>{
+      if(!it.placed)return;
+      it.g.style.display='';
+      it.g.setAttribute('transform','translate('+(it.dx/sc).toFixed(1)+','+(it.dy/sc).toFixed(1)+')');
+      const moved=Math.hypot(it.dx,it.dy);
+      if(it.ln){
+        if(moved>6){
+          const bcx=it.sx+(it.dx/sc), bcy=it.sy+(+it.g.dataset.ly)+(it.dy/sc);
+          const hw=(+it.g.dataset.w)/2, hh=(+it.g.dataset.h)/2, piny=it.sy-46;
+          const ex=Math.max(bcx-hw,Math.min(bcx+hw,it.sx));
+          const ey=Math.max(bcy-hh,Math.min(bcy+hh,piny));
+          it.ln.setAttribute('d','M'+it.sx+' '+piny+' L'+ex.toFixed(1)+' '+ey.toFixed(1));
+          it.ln.style.display='';
+        } else it.ln.style.display='none';
+      }
+    });
   };
   const apply=()=>{
     inner.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';
@@ -131,6 +162,7 @@ function openWorld(){setNav("nb");
   };
   sc=Math.max(fitSc(),Math.min(0.5,wrap.clientWidth/1500));
   center();
+  if(window.ResizeObserver)new ResizeObserver(()=>syncLabels()).observe(wrap);
   Q('#zin').onclick=()=>zoomAt(1.25);
   Q('#zout').onclick=()=>zoomAt(1/1.25);
   let drag=false,lx=0,ly=0;
@@ -213,37 +245,26 @@ function worldSvg(){
     '<stop offset=".8" stop-color="#6d90ab" stop-opacity=".46"/>'+
     '<stop offset="1" stop-color="#7697b1" stop-opacity=".62"/></radialGradient></defs>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#fogW)"/>';
-  const placed=[];
-  const free=(x,y,w,hh)=>{for(let i=0;i<placed.length;i++){const p=placed[i];
-    if(Math.abs(p.x-x)<(p.w+w)/2+8&&Math.abs(p.y-y)<(p.h+hh)/2+6)return false;}return true;};
+  let sb='',lnHtml='';
   (S.world||[]).forEach(sp=>{
     const t=SPOT_TYPES[sp.type]||SPOT_TYPES.neutral, taken=sp.taken, col=taken?'#8fe07a':t.col;
-    s+='<g data-spot="'+sp.id+'" data-sx="'+sp.x+'" data-sy="'+sp.y+'" style="cursor:pointer" transform="translate('+sp.x+','+sp.y+')">';
-    s+='<ellipse cx="0" cy="10" rx="26" ry="10" fill="#0a1206" opacity=".45"/>';
-    s+='<rect x="-1.8" y="-46" width="3.6" height="52" rx="1.6" fill="#6b4a2a"/>';
-    s+='<path d="M2 -44 l30 8 l-30 9 z" fill="'+col+'"/><path d="M2 -44 l30 8 l-30 9 z" fill="#000" opacity=".12"/>';
-    s+='<circle cx="0" cy="-50" r="4.6" fill="'+col+'"/>';
-    if(taken)s+='<circle cx="0" cy="-50" r="10" fill="none" stroke="#8fe07a" stroke-width="2.2" opacity=".9"/>';
-    s+='<ellipse cx="0" cy="6" rx="18" ry="7" fill="'+(taken?'#26401a':'#241c10')+'" stroke="'+col+'" stroke-width="2.4"/>';
-    const lw=Math.max(112,sp.name.length*13.4), lh=62, pad=18;
-    const baseX=Math.min(Math.max(sp.x,pad+lw/2),W-pad-lw/2);
-    const cands=[[0,50],[0,84],[0,118],[0,152],[0,186],[0,220],[-0.62,50],[0.62,50],[-0.62,84],[0.62,84],[-0.62,118],[0.62,118],[-1.15,50],[1.15,50],[-1.15,84],[1.15,84],[0,-80],[0,-114],[-0.62,-80],[0.62,-80]];
-    let lx=baseX, ly=44, ok=false;
-    for(let k=0;k<cands.length;k++){
-      let cx=baseX+cands[k][0]*lw, cy=cands[k][1];
-      cx=Math.min(Math.max(cx,pad+lw/2),W-pad-lw/2);
-      if(sp.y+cy-20+lh>H-pad)continue;
-      if(free(cx,sp.y+cy-20,lw,lh)){lx=cx;ly=cy;ok=true;break;}
-    }
-    if(!ok){ ly=-100; if(sp.y+ly<24)ly=Math.min(50,H-pad-lh-sp.y); }
-    placed.push({x:lx,y:sp.y+ly-20,w:lw,h:lh});
-    const lox=lx-sp.x;
-    s+='<g class="splbl" data-lx="'+lox+'" data-ly="'+(ly-20+lh/2)+'" data-w="'+lw+'" data-h="'+lh+'">';
-    s+='<rect x="'+(lox-lw/2)+'" y="'+(ly-20)+'" width="'+lw+'" height="'+lh+'" rx="11" fill="rgba(6,5,2,.88)" stroke="'+col+'" stroke-opacity=".75" stroke-width="2.6"/>';
-    s+='<text x="'+lox+'" y="'+(ly+8)+'" text-anchor="middle" font-size="27" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+sp.name+'</text>';
-    s+='<text x="'+lox+'" y="'+(ly+34)+'" text-anchor="middle" font-size="22" font-weight="800" fill="#f6d68f" font-family="Tahoma,sans-serif">مستوى '+ar(sp.lv)+'</text></g>';
-    s+='</g>';
+    sb+='<g data-spot="'+sp.id+'" data-sx="'+sp.x+'" data-sy="'+sp.y+'" style="cursor:pointer" transform="translate('+sp.x+','+sp.y+')">';
+    sb+='<ellipse cx="0" cy="10" rx="26" ry="10" fill="#0a1206" opacity=".45"/>';
+    sb+='<rect x="-1.8" y="-46" width="3.6" height="52" rx="1.6" fill="#6b4a2a"/>';
+    sb+='<path d="M2 -44 l30 8 l-30 9 z" fill="'+col+'"/><path d="M2 -44 l30 8 l-30 9 z" fill="#000" opacity=".12"/>';
+    sb+='<circle cx="0" cy="-50" r="4.6" fill="'+col+'"/>';
+    if(taken)sb+='<circle cx="0" cy="-50" r="10" fill="none" stroke="#8fe07a" stroke-width="2.2" opacity=".9"/>';
+    sb+='<ellipse cx="0" cy="6" rx="18" ry="7" fill="'+(taken?'#26401a':'#241c10')+'" stroke="'+col+'" stroke-width="2.4"/>';
+    const lw=Math.max(112,sp.name.length*13.4), lh=62;
+    const ly=50;
+    lnHtml+='<path class="spln" data-ln="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.6" opacity=".8" stroke-linecap="round" style="display:none"/>';
+    sb+='<g class="splbl" data-lx="0" data-ly="'+(ly-20+lh/2)+'" data-w="'+lw+'" data-h="'+lh+'" data-pinx="0" data-piny="-46">';
+    sb+='<rect x="'+(-lw/2)+'" y="'+(ly-20)+'" width="'+lw+'" height="'+lh+'" rx="11" fill="rgba(6,5,2,.9)" stroke="'+col+'" stroke-opacity=".75" stroke-width="2.6"/>';
+    sb+='<text x="0" y="'+(ly+8)+'" text-anchor="middle" font-size="27" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+sp.name+'</text>';
+    sb+='<text x="0" y="'+(ly+34)+'" text-anchor="middle" font-size="22" font-weight="800" fill="#f6d68f" font-family="Tahoma,sans-serif">مستوى '+ar(sp.lv)+'</text></g>';
+    sb+='</g>';
   });
+  s+='<g id="mapLines">'+lnHtml+'</g>'+sb;
   s+='<g transform="translate('+h.x+','+h.y+')"><circle r="66" fill="#e8c877" opacity=".10"/><circle r="52" fill="#101a2a" stroke="#e8c877" stroke-width="5"/><circle r="42" fill="#16233a" stroke="#f0d08a" stroke-width="2"/><path d="M-18 10 v-20 h8 v-7 h7 v7 h6 v-7 h7 v7 h8 v20 z" fill="#e8c877"/><rect x="-6" y="-2" width="12" height="12" fill="#16233a"/><text y="80" text-anchor="middle" font-size="20" font-weight="800" fill="#ffeecd" font-family="Tahoma,sans-serif">مدينتك</text></g>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#vign)"/>';
   s+='<rect x="8" y="8" width="'+(W-16)+'" height="'+(H-16)+'" fill="none" stroke="#e8c87733" stroke-width="4" rx="18"/>';

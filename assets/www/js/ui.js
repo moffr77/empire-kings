@@ -183,9 +183,9 @@ function openReports(){setNav("");
       const tot=Object.keys(r.lost||{}).reduce((a,k)=>a+(r.lost[k]||0),0);
       html+='<div class="card" style="margin-bottom:6px"><div class="row"><span class="chip '+(r.win?'g':'r')+'">'+(r.win?'انتصار':'هزيمة')+'</span><b style="font-size:11.5px">هجوم على '+r.nb+'</b><span class="sp"></span><span class="tiny">'+ar(d.getHours())+':'+ar(('0'+d.getMinutes()).slice(-2))+'</span></div>';
       if(r.terr||r.enemy)html+='<div class="row" style="margin-top:4px;gap:4px;flex-wrap:wrap">'+
-        (r.terr?'<span class="chip" style="font-size:9px">'+r.terr.n+' · '+r.terr.d+'</span>':'')+
-        (r.enemy?'<span class="chip" style="font-size:9px">حامية '+r.enemy+'</span>':'')+
-        (r.skill?'<span class="chip" style="font-size:9px">مهارة: '+r.skill+'</span>':'')+'</div>';
+        (r.terr?'<span class="chip" style="font-size:11px">'+r.terr.n+' · '+r.terr.d+'</span>':'')+
+        (r.enemy?'<span class="chip" style="font-size:11px">حامية '+r.enemy+'</span>':'')+
+        (r.skill?'<span class="chip" style="font-size:11px">مهارة: '+r.skill+'</span>':'')+'</div>';
       if(r.loot)html+='<div class="costs" style="margin-top:5px">'+Object.keys(r.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(r.loot[k])+'</span>').join('')+'</div>';
       html+='<div class="row" style="margin-top:5px;gap:6px"><span class="tiny">خسائرك</span><b style="font-size:11px;color:'+(tot?'#ff9d8c':'#8fe07a')+'">'+ar(tot)+' جندي</b><span class="sp"></span>'+(r.win?'<span class="tiny" style="color:#8fe07a">قتلت '+ar(r.enemy||0)+'</span>':'')+'</div>';
       if(tot)html+='<div class="costs" style="margin-top:4px">'+TROOPK.filter(t=>r.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(r.lost[t])+'</span>').join('')+'</div>';
@@ -219,7 +219,7 @@ function openSettings(){
     '<div class="tiny" style="margin-top:5px">اللعبة بتحفظ نفسها على الجهاز بعد كل خطوة.</div></div>';
   html+='<div class="card" style="margin-top:7px"><div class="row"><b>بدء لعبة جديدة</b></div><div class="tiny" style="margin-top:4px">ده هيمسح كل تقدمك.</div>'+
     '<button class="btn red block" style="margin-top:7px" id="reset">مسح وبدء جديد</button></div>';
-  html+='<div class="card" style="margin-top:7px"><div class="row"><b>عن اللعبة</b></div><div class="tiny" style="margin-top:4px">ملوك الإمبراطورية — لعبة استراتيجية عربية أوفلاين: مدينة واقتصاد وجيش وأبطال. الإصدار ٠.١</div></div>';
+  html+='<div class="card" style="margin-top:7px"><div class="row"><b>عن اللعبة</b></div><div class="tiny" style="margin-top:4px">ملوك الإمبراطورية — لعبة استراتيجية عربية أوفلاين: مدينة واقتصاد وجيش وأبطال. الإصدار <b class="gold" id="appVer">'+APP_VER+'</b></div></div>';
   renderView(html);
   Q('#reset').onclick=()=>{
     if(!confirm('متأكد؟ ده هيمسح كل التقدم.'))return;

@@ -79,7 +79,7 @@ function openArmy(){setNav("army");
   html+='<div class="row" style="gap:4px"><button class="btn sm ghost" data-q="-10" style="flex:1">−10</button><button class="btn sm ghost" data-q="10" style="flex:1">+10</button><button class="btn sm ghost" data-q="max" style="flex:1.3">الأقصى</button></div>';
   html+='<div class="costs" style="margin-top:6px">'+Object.keys(c).map(k=>'<span class="cost'+(S.res[k]<c[k]*sel.qty?' no':'')+'">'+icon(k,'ric')+fmt(c[k]*sel.qty)+'</span>').join('')+'</div>';
   html+='<div class="tiny" style="margin-top:4px">'+icon('hourglass','sic')+' '+fmtT(trainTimePerUnit(sel.type,sel.tier)*sel.qty)+'</div>';
-  html+='<div class="tiny" style="margin-top:2px">تقدر تدفع <b class="gold">'+ar(affordMax)+'</b> · أقصى دفعة '+ar(batchCap())+'</div>';
+  html+='<div class="tiny" style="margin-top:2px">أقصى عدد تقدر تدرّبه دلوقتي <b class="gold">'+ar(affordMax)+'</b></div>';
   html+='<button class="btn green block" style="margin-top:6px" id="doTrain" '+(S.tq?'disabled':'')+'>'+(S.tq?'الطابور مشغول':'درّب '+ar(sel.qty)+' '+TROOP[sel.type].ar)+'</button>';
   html+='</div>';
   html+='<div class="armycol"><div class="row"><b style="font-size:11.5px">جيشك</b><span class="sp"></span><span class="tiny">قوة '+fmt(armyPower())+'</span></div>';
@@ -132,7 +132,7 @@ function openNeighbors(){
     const pct=Math.round(n.might/Math.max(1,might())*100);
     const tone=pct>135?'r':pct>85?'':'g';
     html+='<div class="nbcard"><div class="nbthumb">'+bldThumb('castle',Math.min(25,Math.max(1,n.lv)),10,(n.id%5)+1)+'</div>'+
-      '<div class="nbinfo"><div class="row" style="gap:5px"><b style="font-size:11.5px">'+n.name+'</b><span class="chip '+tone+'" style="font-size:9px">قلعة '+ar(n.lv)+'</span></div>'+
+      '<div class="nbinfo"><div class="row" style="gap:5px"><b style="font-size:11.5px">'+n.name+'</b><span class="chip '+tone+'" style="font-size:11px">قلعة '+ar(n.lv)+'</span></div>'+
       '<div class="tiny" style="margin-top:2px">قوة '+fmt(n.might)+' · سور '+fmt(n.wallHp)+' · فخاخ '+ar(n.traps)+(n.scouted?' · <span class="gold">غنيمة '+fmt(n.loot.food+n.loot.wood+n.loot.stone+n.loot.ore+n.loot.gold)+'</span>':'')+'</div></div>'+
       '<div class="nbbtns"><button class="btn sm ghost" data-scout="'+n.id+'">كشف</button><button class="btn sm" data-atk="'+n.id+'">هجوم</button></div></div>';
   });
@@ -282,10 +282,10 @@ function runBattle(cfg){
   Q('#btop').innerHTML='<div class="btbar"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">'+
     '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#c9f7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">جيشك '+fmt(st.aHpMax)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:'+Math.round(st.aHpMax/st.hpScale*100)+'%"></i></div></div>'+
     '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#ffc2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+st.nb.name+' '+fmt(st.dHpMax)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:'+Math.round(st.dHpMax/st.hpScale*100)+'%"></i></div></div>'+
-    (st.nb.terr?'<span class="chip" style="font-size:10px">'+st.nb.terr.n+(st.nb.terr.d?' · '+st.nb.terr.d:'')+'</span>':'')+
-    '<span class="chip" id="bskill" style="font-size:10.5px">'+st.skillName+'</span>'+
-    '<button class="btn sm ghost" id="bspd" style="min-height:24px;padding:3px 8px;font-size:10px">سرعة عادية</button>'+
-    '<button class="btn sm ghost" id="bskip" style="min-height:24px;padding:3px 8px;font-size:10px">تخطي</button>'+
+    (st.nb.terr?'<span class="chip" style="font-size:11px">'+st.nb.terr.n+(st.nb.terr.d?' · '+st.nb.terr.d:'')+'</span>':'')+
+    '<span class="chip" id="bskill" style="font-size:11px">'+st.skillName+'</span>'+
+    '<button class="btn sm ghost" id="bspd" style="min-height:24px;padding:3px 8px;font-size:11px">سرعة عادية</button>'+
+    '<button class="btn sm ghost" id="bskip" style="min-height:24px;padding:3px 8px;font-size:11px">تخطي</button>'+
     '</div></div>';
   Q('#bbot').innerHTML='';
   let speed=1;

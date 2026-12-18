@@ -250,7 +250,7 @@ function openBuilding(key){setNav("city");
     html+='<div class="vstrip">'+['food','wood','stone','ore','gold'].map(k=>{
       const v=S.res[k]||0, pc=Math.min(100,Math.round(v/cap*100));
       return '<div class="vcell">'+icon(k,'ric')+'<span class="tiny">'+RES[k].ar+'</span>'+
-        '<b class="gold" style="font-size:10px;margin-top:2px">'+fmt(v)+'</b>'+
+        '<b class="gold" style="font-size:11px;margin-top:2px">'+fmt(v)+'</b>'+
         '<div class="bar" style="width:100%;height:3px;margin-top:2px"><i style="width:'+pc+'%"></i></div></div>';
     }).join('')+'</div>';
   }
