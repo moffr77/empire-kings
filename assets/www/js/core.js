@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.6.9';
+const APP_VER='0.7.0';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
@@ -153,7 +153,7 @@ function freshState(){
   return {
     v:1,ts:now(),created:now(),
     res:{food:1200,wood:900,stone:600,ore:300,gold:600},
-    gems:150,stamina:40,staminaTs:now(),vip:1,vipPts:0,
+    gems:150,stamina:40,vip:1,vipPts:0,daily:null,marchBoost:false,
     bld:{castle:1,wall:1,farm:1,lumber:1,mine:1,gold:0,barracks:1,academy:1,manor:0,vault:0,infirmary:0,watchtower:0,workshop:0,stable:0,range:0,embassy:0},
     bq:[],rq:null,tq:null,
     army:{inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]},
@@ -180,6 +180,8 @@ function load(){
     if(!S.army)S.army={inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]};
     if(!S.raidNext)S.raidNext=null;
     if(!S.stars)S.stars={};
+    if(typeof S.stamina!=='number'||!isFinite(S.stamina))S.stamina=40;
+    if(typeof S.marchBoost!=='boolean')S.marchBoost=false;
     if(!S.medals)S.medals={};
     return true;
   }catch(e){return false;}
@@ -202,7 +204,7 @@ function incomePerHour(){
   // أراضي محتلة على الخريطة — دخل سلبي
   (S.world||[]).forEach(sp=>{
     if(!sp.taken)return;
-    const lv=Math.max(1,sp.lv||1), r=Math.round(45*lv);
+    const lv=Math.max(1,sp.lv||1), r=Math.round(250*lv);
     if(sp.type==='mine'){out.ore+=r;out.stone+=Math.round(r*0.7);}
     else if(sp.type==='forest'){out.wood+=r;}
     else if(sp.type==='village'){out.gold+=Math.round(r*0.8);out.food+=Math.round(r*0.6);}

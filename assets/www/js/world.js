@@ -483,9 +483,17 @@ function openSpot(id){
   html+='<button class="btn ghost" data-x="1" style="flex:0 0 auto">إغلاق</button>';
   const btnCls=(!sp.taken&&!willWin)?'ghost':'green';
   html+='<button class="btn '+btnCls+'" id="marchBtn" style="flex:1'+(btnCls==='ghost'?';border-color:#ff6f5fcc;color:#ffb3a6':'')+'">'+(sp.taken?'إرسال حامية':(willWin?'أرسل جيش ('+fmtT(sec)+')':'أرسل رغم كده ('+fmtT(sec)+')'))+'</button>';
+  if(!sp.taken&&(S.stamina||0)>=10)html+='<button class="btn green" id="marchBoost" style="flex:0 0 auto" title="غنيمة مضاعفة">×'+ar(2)+' غنيمة</button>';
   html+='</div>';
   showSheet(html);
   Q('#marchBtn').onclick=()=>{sendMarch(sp.id);closeSheet();};
+  const mb=Q('#marchBoost');
+  if(mb)mb.onclick=()=>{
+    S.stamina=Math.max(0,(S.stamina||0)-10);
+    S.marchBoost=true;
+    sendMarch(sp.id);closeSheet();
+    toast('الغنيمة اتضاعفت — ١٠ ستامينا','good');
+  };
 }
 function sendMarch(id){
   const sp=spotById(id);

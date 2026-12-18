@@ -32,7 +32,7 @@ const STAGE_TOTAL=24;
 
 function initHeroes(){
   if(S.heroes&&S.heroes.length)return;
-  S.heroes=HERO_DEFS.map((h,i)=>({id:i,lv:1,rank:1,grade:0,exp:0,medals:i<3?30:0}));
+  S.heroes=HERO_DEFS.map((h,i)=>({id:i,lv:1,rank:1,grade:0,medals:i<3?30:0}));
   S.team=[0,1];
 }
 function heroPower(h){
@@ -80,7 +80,7 @@ function toggleTeam(id){
   const i=(S.team||[]).indexOf(id);
   if(i>=0)S.team.splice(i,1);
   else if((S.team||[]).length<5)S.team.push(id);
-  else{toast('الفريق كامل (5)','bad');return;}
+  else{toast('الفريق كامل (٥)','bad');return;}
   save();openHeroes();
 }
 function openHero(id){
@@ -103,7 +103,7 @@ function openHero(id){
       '</div>'+
       '<button class="btn block" style="margin-top:8px" id="upRank" '+(h.rank>=8||h.medals<rankCost?'disabled':'')+'>'+(h.rank>=8?'أقصى رتبة':'ترقية الرتبة — '+ar(rankCost)+' ميدالية')+'</button>'+
       '<button class="btn block ghost" style="margin-top:5px" id="upGrade" '+(h.grade>=4||h.medals<gradeCost?'disabled':'')+'>'+(h.grade>=4?'أقصى درجة':'رفع الدرجة — '+ar(gradeCost)+' ميدالية')+'</button>'+
-      '<button class="btn block ghost sm" style="margin-top:5px" id="trainHero">تدريب بالذهب (500 ذهب = مستوى)</button>'+
+      '<button class="btn block ghost sm" style="margin-top:5px" id="trainHero">تدريب بالذهب (٥٠٠ ذهب = مستوى)</button>'+
     '</div></div>';
   html+='</div><div class="sh-foot"><button class="btn ghost" data-x="1" style="flex:1">إغلاق</button></div>';
   showSheet(html);
@@ -165,7 +165,7 @@ function openStage(i){
   const stars=S.stars&&S.stars[i]?S.stars[i]:0;
   let html='<div class="vhead">'+backBtn()+'<h2>'+CHAP_NAMES[st.chap]+' — '+st.name+'</h2></div>';
   html+='<div class="card gold" style="padding:5px 8px"><div class="sgrid" style="margin-top:0;gap:5px">'+
-    '<div class="sbox" style="padding:3px 8px"><span>قوة الفريق</span><b style="font-size:13px;color:'+(tp>=st.power?'#8fe07a':'#ff9d8c')+'">'+fmt(tp)+'</b></div>'+
+    '<div class="sbox" style="padding:3px 8px"><span>قوة الفريق</span><b style="font-size:١٣px;color:'+(tp>=st.power?'#8fe07a':'#ff9d8c')+'">'+fmt(tp)+'</b></div>'+
     '<div class="sbox" style="padding:3px 8px"><span>قوة العدو</span><b class="gold" style="font-size:13px">'+fmt(st.power)+'</b></div></div></div>';
   html+='<div class="row" style="gap:5px;margin-top:6px;width:100%;align-items:center">'+
     '<span class="tiny" style="flex:none">فريقك ('+ar((S.team||[]).length)+')</span>';
@@ -192,7 +192,7 @@ function openStage(i){
     '<span class="tiny" style="font-size:11px;flex:none">'+fmt(st.medals)+' ميدالية</span>'+
     '<span class="tiny" style="font-size:11px;flex:none">'+fmt(st.gems||0)+' جوهرة</span>'+
     '<span class="tiny" style="font-size:11px;font-weight:800;flex:none;color:'+dc+'">'+dl+'</span></div>'+
-    '<div class="row" style="margin-top:3px"><span class="tiny">3 نجوم عند '+fmt(t3)+'</span><span class="sp"></span><span class="tiny" style="color:'+dc+'">'+tip+'</span><span class="tiny">أفضل: '+(stars?'★'.repeat(stars):'—')+'</span></div></div>';
+    '<div class="row" style="margin-top:3px"><span class="tiny">٣ نجوم عند '+fmt(t3)+'</span><span class="sp"></span><span class="tiny" style="color:'+dc+'">'+tip+'</span><span class="tiny">أفضل: '+(stars?'★'.repeat(stars):'—')+'</span></div></div>';
   html+='<div class="stkfoot"><button class="btn green block" id="fight">ابدأ المعركة</button></div>';
   renderView(html);
   Q('#fight').onclick=()=>heroBattle(i);
@@ -244,14 +244,14 @@ function showHeroResult(win,stars,st){
 
 /* ===== الأبحاث ===== */
 const RESEARCH={
-  eco_build:{ar:'سرعة البناء',branch:'eco',max:10,cost:{gold:300},time:90,desc:'كل مستوى يقلل وقت البناء 5٪'},
-  eco_prod:{ar:'إنتاج الموارد',branch:'eco',max:10,cost:{gold:400},time:120,desc:'كل مستوى يزيد الإنتاج 5٪'},
-  eco_store:{ar:'سعة التخزين',branch:'eco',max:10,cost:{gold:350},time:110,desc:'كل مستوى يزيد سعة المخازن 10٪'},
-  mil_atk:{ar:'هجوم الجيش',branch:'mil',max:10,cost:{gold:500},time:150,desc:'كل مستوى يزيد هجوم الجنود 4٪'},
-  mil_def:{ar:'دفاع الجيش',branch:'mil',max:10,cost:{gold:450},time:140,desc:'كل مستوى يقلل ضرر العدو 3٪'},
-  mil_hp:{ar:'صحة الجيش',branch:'mil',max:10,cost:{gold:450},time:140,desc:'كل مستوى يزيد صحة الجنود 4٪'},
-  def_wall:{ar:'صحة السور',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد صحة السور 8٪'},
-  def_trap:{ar:'قوة الفخاخ',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد الفخاخ 6٪'}
+  eco_build:{ar:'سرعة البناء',branch:'eco',max:10,cost:{gold:300},time:90,desc:'كل مستوى يقلل وقت البناء ٥٪'},
+  eco_prod:{ar:'إنتاج الموارد',branch:'eco',max:10,cost:{gold:400},time:120,desc:'كل مستوى يزيد الإنتاج ٥٪'},
+  eco_store:{ar:'سعة التخزين',branch:'eco',max:10,cost:{gold:350},time:110,desc:'كل مستوى يزيد سعة المخازن ١٠٪'},
+  mil_atk:{ar:'هجوم الجيش',branch:'mil',max:10,cost:{gold:500},time:150,desc:'كل مستوى يزيد هجوم الجنود ٤٪'},
+  mil_def:{ar:'دفاع الجيش',branch:'mil',max:10,cost:{gold:450},time:140,desc:'كل مستوى يقلل ضرر العدو ٣٪'},
+  mil_hp:{ar:'صحة الجيش',branch:'mil',max:10,cost:{gold:450},time:140,desc:'كل مستوى يزيد صحة الجنود ٤٪'},
+  def_wall:{ar:'صحة السور',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد صحة السور ٨٪'},
+  def_trap:{ar:'قوة الفخاخ',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد الفخاخ ٦٪'}
 };
 const BRANCHES={eco:'الاقتصاد',mil:'الجيش',def:'الدفاع'};
 

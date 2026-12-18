@@ -16,6 +16,7 @@ function boot(){
   if(!had)S=freshState();
   initHeroes();
   if(!S.quests)S.quests={};
+  if(typeof rollDaily==='function')rollDaily();
   renderNav();
   renderAll();
   offlineGains();

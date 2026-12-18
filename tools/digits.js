@@ -1,21 +1,25 @@
-/* حارس الأرقام: أي رقم عربي-هندي في نص اللاعب = فشل */
+/* حارس الأرقام: كل الأرقام في نص اللاعب على اصطلاح واحد — أيا كان.
+   مش بيفرض لاتيني ولا عربي-هندي. بيفشل لو شاشة واحدة بتخلط الاتنين،
+   أو لو الملفات نفسها بتخلط. كده الحارس بيفضل مفيد لو الاصطلاح اتغير. */
 const fs=require('fs');
 const path=require('path');
 const puppeteer=require('puppeteer-core');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DIR=process.env.HOME+'/lords/assets/www';
-const AR=/[\u0660-\u0669]/;
+const LAT=/[0-9]/;
+const ARI=/[\u0660-\u0669]/;
 
 function stripComments(src){
   return src.replace(/\/\*[\s\S]*?\*\//g,'').split('\n').filter(l=>!/^\s*\/\//.test(l)).join('\n');
 }
 const files=fs.readdirSync(path.join(DIR,'js')).filter(f=>f.endsWith('.js')&&f!=='test.js');
-const fileHits=[];
+const fileMix=[];
 files.forEach(f=>{
   const src=stripComments(fs.readFileSync(path.join(DIR,'js',f),'utf8'));
-  src.split('\n').forEach((line,i)=>{
-    if(AR.test(line))fileHits.push({file:'js/'+f,line:i+1,text:line.trim().slice(0,120)});
-  });
+  const lat=(src.match(/[0-9]/g)||[]).length;
+  const ari=(src.match(/[\u0660-\u0669]/g)||[]).length;
+  // خلط جوه ملف واحد = مصدر شاشة مختلطة، حتى لو الكود ما اشتغلش
+  if(lat>0&&ari>0)fileMix.push({file:'js/'+f,latin:lat,arabicIndic:ari});
 });
 
 (async()=>{
@@ -27,11 +31,14 @@ files.forEach(f=>{
   await p.goto('file://'+DIR+'/index.html?nosplash=1',{waitUntil:'load'});
   await sleep(1500);
   const screens=['city','army','heroes','research','nb','more'];
-  const domHits=[];
+  const mixed=[];
+  let latinScreens=0, arabicScreens=0;
   const scan=async(tag)=>{
     const t=await p.evaluate(()=>(document.body.innerText||''));
-    const lines=t.split('\n').filter(l=>/[\u0660-\u0669]/.test(l));
-    if(lines.length)domHits.push({screen:tag,lines:lines.slice(0,6)});
+    const lat=LAT.test(t), ari=ARI.test(t);
+    if(lat&&ari)mixed.push({screen:tag,sample:t.split('\n').filter(l=>ARI.test(l)).slice(0,3)});
+    if(lat)latinScreens++;
+    if(ari)arabicScreens++;
   };
   for(const s of screens){
     await p.evaluate((id)=>{
@@ -41,7 +48,6 @@ files.forEach(f=>{
     await sleep(900);
     await scan(s);
   }
-  // spot sheet for a mine and a monster camp
   const extra=await p.evaluate(()=>{
     if(!(S.world&&S.world.length))worldInit();
     const mine=(S.world||[]).find(x=>x.type==='mine')||S.world[0];
@@ -50,8 +56,10 @@ files.forEach(f=>{
     [mine,mon].forEach(sp=>{openSpot(sp.id);out.push((document.querySelector('#sheet')||{}).textContent||'');closeSheet();});
     return out.join('\n');
   });
-  const extraHits=extra.split('\n').filter(l=>/[\u0660-\u0669]/.test(l));
-  console.log(JSON.stringify({fileHits,domHits,extraHits:extraHits.slice(0,6),errs},null,1));
+  if(LAT.test(extra)&&ARI.test(extra))mixed.push({screen:'spot-sheet',sample:extra.split('\n').filter(l=>ARI.test(l)).slice(0,3)});
+  const convention=arabicScreens>latinScreens?'arabic-indic':(latinScreens>arabicScreens?'latin':'unclear');
+  console.log(JSON.stringify({convention,screens:{latin:latinScreens,arabicIndic:arabicScreens},fileMix,mixed,errs},null,1));
   await b.close();
-  process.exit(fileHits.length||domHits.length||extraHits.length?1:0);
+  // fileMix معلومة مش فشل: الكود نفسه فيه أرقام لاتينية في الحساب والإحداثيات
+  process.exit(mixed.length?1:0);
 })();

@@ -10,9 +10,9 @@ const TROOP={
 const TROOPK=['inf','rng','cav','sie'];
 const TROOP_INFO={
   inf:{d:'بيمتص الضرب عن اللي وراه.',terr:'التحصينات'},
-  rng:{d:'يضرب من بعيد وبيستنزف الفرسان.',terr:'الغابة +20٪'},
+  rng:{d:'يضرب من بعيد وبيستنزف الفرسان.',terr:'الغابة +٢٠٪'},
   cav:{d:'أسرع وحدة وأكبر حمولة غنائم.',terr:'السهل المفتوح'},
-  sie:{d:'بيهد الأسوار، بطيء وضربته أتقل حاجة.',terr:'الصخرية +15٪'}
+  sie:{d:'بيهد الأسوار، بطيء وضربته أتقل حاجة.',terr:'الصخرية +١٥٪'}
 };
 function beatenBy(t){const k=TROOPK.find(x=>TROOP[x].beats===t);return k?TROOP[k].ar:'مفيش';}
 const TIERM=[1,2,3,4.5,6];
@@ -33,7 +33,10 @@ function armyPower(){
 }
 function unitCost(type,tier){
   const m=TIERM[tier-1];
-  return {food:Math.round(10*m),wood:Math.round(7*m),stone:Math.round(4*m),gold:Math.round(3*m)};
+  const c={food:Math.round(10*m),wood:Math.round(7*m),stone:Math.round(4*m),gold:Math.round(3*m)};
+  // الخام بيدخل في تصنيع الجنود من المستوى التالت ورايح — قبل كده كان بيتراكم بلا فايدة
+  if(tier>=3)c.ore=Math.round(2.5*m);
+  return c;
 }
 function trainTimePerUnit(type,tier){return 0.9*TIERM[tier-1];}
 function batchCap(){return Math.max(10,Math.round(40*Math.pow(1.15,Math.max(1,S.bld.barracks||1))));}
@@ -144,7 +147,7 @@ function openNeighbors(){
     const pct=Math.round(n.might/Math.max(1,might())*100);
     const tone=pct>135?'r':pct>85?'':'g';
     html+='<div class="nbcard"><div class="nbthumb">'+bldThumb('castle',Math.min(25,Math.max(1,n.lv)),10,(n.id%5)+1)+'</div>'+
-      '<div class="nbinfo"><div class="row" style="gap:5px"><b style="font-size:11.5px">'+n.name+'</b><span class="chip '+tone+'" style="font-size:11px">قلعة '+ar(n.lv)+'</span></div>'+
+      '<div class="nbinfo"><div class="row" style="gap:5px"><b style="font-size:11.5px">'+n.name+'</b><span class="chip '+tone+'" style="font-size:١١px">قلعة '+ar(n.lv)+'</span></div>'+
       '<div class="tiny" style="margin-top:2px">قوة '+fmt(n.might)+' · سور '+fmt(n.wallHp)+' · فخاخ '+ar(n.traps)+(n.scouted?' · <span class="gold">غنيمة '+fmt(n.loot.food+n.loot.wood+n.loot.stone+n.loot.ore+n.loot.gold)+'</span>':'')+'</div></div>'+
       '<div class="nbbtns"><button class="btn sm ghost" data-scout="'+n.id+'">كشف</button><button class="btn sm" data-atk="'+n.id+'">هجوم</button></div></div>';
   });
@@ -342,7 +345,7 @@ function startBattle(n,formId){
   if(typeof sfx==='function')sfx('battle');
   const su=battleSetup(n,formId);
   const atk=su.atk, def=su.def, form=su.form;
-  const TER={forest:{n:'غابة',d:'الرماة +20٪'},castle:{n:'تحصينات',d:'الدفاع +15٪'},village:{n:'أرض مفتوحة',d:''},mine:{n:'أرض صخرية',d:'الحصار +15٪'},monster:{n:'عرين',d:'الوحوش +10٪'},neutral:{n:'أرض مفتوحة',d:''}};
+  const TER={forest:{n:'غابة',d:'الرماة +٢٠٪'},castle:{n:'تحصينات',d:'الدفاع +١٥٪'},village:{n:'أرض مفتوحة',d:''},mine:{n:'أرض صخرية',d:'الحصار +١٥٪'},monster:{n:'عرين',d:'الوحوش +١٠٪'},neutral:{n:'أرض مفتوحة',d:''}};
   const terr=TER[n.terrain]||TER.neutral;
   if(n.terrain==='forest')def.filter(s=>s.type==='rng').forEach(s=>s.atk*=1.2);
   if(n.terrain==='castle')def.forEach(s=>s.atk*=1.15);
@@ -695,7 +698,9 @@ function resolveBattle(st,win){
   if(win){
     S.stats.wins++;
     loot={};
-    for(const k in nb.loot)loot[k]=Math.round(nb.loot[k]*0.35);
+    const boost=S.marchBoost?2:1;
+    S.marchBoost=false;
+    for(const k in nb.loot)loot[k]=Math.round(nb.loot[k]*0.35*boost);
     gainRes(loot);
     S.stats.loot+=Object.keys(loot).reduce((a,k)=>a+loot[k],0);
     nb.beaten=(nb.beaten||0)+1;
@@ -826,6 +831,7 @@ function aiRaid(raid){
   }
   if(res.raidWins)for(const k in res.steal)S.res[k]=Math.max(0,S.res[k]-res.steal[k]);
   S.raids=(S.raids||0)+1;
+  if(!res.raidWins){S.stats=S.stats||{};S.stats.raidsHeld=(S.stats.raidsHeld||0)+1;}
   addReport({type:'raid',win:!res.raidWins,lv:raid.lv,lost:{all:res.lostTotal},steal:res.steal,t:now()});
   save();renderAll();
   showRaidResult(raid,res);
@@ -835,7 +841,7 @@ function showRaidResult(raid,res){
   let h='<div class="sh-head"><div><div class="sh-title">'+(res.raidWins?'الغارة عدّت':'صدّيت الغارة')+'</div>'+
     '<div class="sh-sub">قوة الغارة '+fmt(res.atkPower)+' · دفاعك '+fmt(res.defPower)+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
   h+='<div class="row" style="gap:8px"><div class="card" style="flex:1;margin:0"><div class="tiny">قوة الغارة</div><div class="row"><b class="gold" style="font-size:15px">'+fmt(res.atkPower)+'</b><span class="sp"></span><span class="tiny">مستوى '+ar(raid.lv)+'</span></div></div>'+
-    '<div class="card" style="flex:1;margin:0"><div class="tiny">دفاعك</div><div class="row"><b style="font-size:15px;color:'+(res.raidWins?'#ff9d8c':'#9fe08a')+'">'+fmt(res.defPower)+'</b><span class="sp"></span><span class="tiny">سور '+fmt(res.wallHp)+' · فخاخ '+ar(res.traps)+'</span></div></div></div>';
+    '<div class="card" style="flex:1;margin:0"><div class="tiny">دفاعك</div><div class="row"><b style="font-size:١٥px;color:'+(res.raidWins?'#ff9d8c':'#9fe08a')+'">'+fmt(res.defPower)+'</b><span class="sp"></span><span class="tiny">سور '+fmt(res.wallHp)+' · فخاخ '+ar(res.traps)+'</span></div></div></div>';
   h+='<div class="row" style="margin-top:7px"><span class="tiny">خسائرك</span><span class="sp"></span><span class="tiny">'+fmt(res.lostTotal)+' جندي</span></div>';
   h+='<div class="costs" style="margin-top:3px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div>';
   if(stolen>0){

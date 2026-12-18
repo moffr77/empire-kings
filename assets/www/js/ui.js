@@ -151,15 +151,29 @@ function openMore(){setNav("more");
 }
 
 const QUESTS=[
-  {id:'q_build',ar:'طوّر 3 مباني',need:3,get:()=>S.stats.built,reward:40},
-  {id:'q_train',ar:'درّب 50 جندي',need:50,get:()=>S.stats.trained,reward:40},
+  {id:'q_build',ar:'طوّر ٣ مباني',need:3,get:()=>S.stats.built,reward:40},
+  {id:'q_train',ar:'درّب ٥٠ جندي',need:50,get:()=>S.stats.trained,reward:40},
   {id:'q_win',ar:'اكسب معركة على جار',need:1,get:()=>S.stats.wins,reward:60},
   {id:'q_stage',ar:'أكمل مرحلة أبطال',need:1,get:()=>S.stage||0,reward:30},
   {id:'q_res',ar:'ابدأ بحثًا في الأكاديمية',need:1,get:()=>Object.keys(S.res_nodes).reduce((a,k)=>a+(S.res_nodes[k]||0),0),reward:25},
-  {id:'q_castle',ar:'وصّل القلعة للمستوى 5',need:5,get:()=>S.bld.castle||1,reward:80}
+  {id:'q_castle',ar:'وصّل القلعة للمستوى ٥',need:5,get:()=>S.bld.castle||1,reward:80}
 ];
 function openQuests(){setNav("");
   let html='<div class="vhead">'+backBtn()+'<h2>المهام</h2><span class="sp"></span><span class="chip">'+icon('gem','sic')+' '+fmt(S.gems)+'</span></div>';
+  // عقود اليوم — 3 أهداف بتتغير كل يوم
+  const dl=rollDaily();
+  html+='<div class="sec-h">عقود اليوم <span class="tiny">'+ar(dailyDone())+' من '+ar(dl.list.length)+'</span></div>';
+  dl.list.forEach(id=>{
+    const pr=dailyProgress(id), def=pr.def;
+    if(!def)return;
+    const done=!!dl.claimed[id], ready=pr.cur>=pr.need;
+    html+='<div class="card qcard"><div class="row"><b style="font-size:11.5px">'+def.ar+'</b>'+
+      (done?'<span class="chip g">تم</span>':(ready?'<span class="chip g">جاهز</span>':'<span class="chip">'+ar(pr.cur)+'/'+ar(pr.need)+'</span>'))+'<span class="sp"></span>'+
+      '<span class="tiny">'+icon('gem','sic')+' '+ar(def.gems)+' · '+ar(def.medals)+' ميدالية</span>'+
+      '<button class="btn sm '+((done||!ready)?'off':'green')+'" data-daily="'+def.id+'">استلام</button></div>'+
+      '<div class="bar" style="margin-top:5px;height:5px"><i style="width:'+(pr.cur/pr.need*100)+'%"></i></div></div>';
+  });
+  html+='<div class="sec-h">مهام أول مرة</div>';
   QUESTS.forEach(q=>{
     const cur=Math.min(q.need,q.get());
     const done=!!S.quests[q.id];
@@ -171,6 +185,10 @@ function openQuests(){setNav("");
   });
   renderView(html);
   QA('[data-claim]').forEach(b=>b.onclick=()=>claimQuest(b.dataset.claim));
+  QA('[data-daily]').forEach(b=>b.onclick=()=>{
+    if(dailyClaim(b.dataset.daily)){renderAll();openQuests();toast('عقد اليوم اتنفّذ — مكافأة اتقبضت','good');}
+    else toast('العقد لسه ما اكتملش','bad');
+  });
 }
 function claimQuest(id){
   const q=QUESTS.find(x=>x.id===id);
@@ -195,7 +213,7 @@ function openReports(){setNav("");
         (r.enemy?'<span class="chip" style="font-size:11px">حامية '+r.enemy+'</span>':'')+
         (r.skill?'<span class="chip" style="font-size:11px">مهارة: '+r.skill+'</span>':'')+'</div>';
       if(r.loot)html+='<div class="costs" style="margin-top:5px">'+Object.keys(r.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(r.loot[k])+'</span>').join('')+'</div>';
-      html+='<div class="row" style="margin-top:5px;gap:6px"><span class="tiny">خسائرك</span><b style="font-size:11px;color:'+(tot?'#ff9d8c':'#8fe07a')+'">'+ar(tot)+' جندي</b><span class="sp"></span>'+(r.win?'<span class="tiny" style="color:#8fe07a">قتلت '+ar(r.enemy||0)+'</span>':'')+'</div>';
+      html+='<div class="row" style="margin-top:5px;gap:6px"><span class="tiny">خسائرك</span><b style="font-size:١١px;color:'+(tot?'#ff9d8c':'#8fe07a')+'">'+ar(tot)+' جندي</b><span class="sp"></span>'+(r.win?'<span class="tiny" style="color:#8fe07a">قتلت '+ar(r.enemy||0)+'</span>':'')+'</div>';
       if(tot)html+='<div class="costs" style="margin-top:4px">'+TROOPK.filter(t=>r.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(r.lost[t])+'</span>').join('')+'</div>';
       html+='</div>';
     }else{
@@ -318,8 +336,14 @@ function offlineGains(){
   for(const k in gain){
     S.res[k]=Math.min(totalCap(),S.res[k]+gain[k]);
   }
+  // غياب طويل = هدوء 10 دقايق عند الرجوع، عشان الرجوع مش يبقى ضريبة
+  let grace=false;
+  if(dt>=600){
+    const until=now()+10*60*1000;
+    if((S.shieldUntil||0)<until){S.shieldUntil=until;grace=true;}
+  }
   const txt=Object.keys(gain).map(k=>fmt(gain[k])+' '+RES[k].ar).join(' · ');
-  setTimeout(()=>toast('أهلًا بعودتك! جمعت '+txt,'good'),700);
+  setTimeout(()=>toast('أهلًا بعودتك! جمعت '+txt+(grace?' · عندك ١٠ دقايق هدوء قبل أي غارة':''),'good'),700);
 }
 
 let hintSnooze=false;
@@ -358,18 +382,27 @@ function renderHint(){
     h.classList.remove('hidden');
     return;
   }else if(!S.bld.barracks||S.stats.built<1){
-    msg='<span class="stepb">2</span> اضغط على القلعة في نص المدينة وطوّرها';
+    msg='<span class="stepb">٢</span> اضغط على القلعة في نص المدينة وطوّرها';
     h.className='';
     h.innerHTML=msg;
     h.onclick=null;
   }else if(S.stats.battles<1){
     const tg=hintTarget();
-    msg='<span class="stepb">3</span> من «الخريطة» اهجم على '+(tg?'«'+tg.sp.name+'» قوة '+fmt(tg.sp.power):'أقرب معسكر')+' وخد غنيمته';
-    h.className='';
+    msg='<div class="hcard"><div class="hcard-t">اهجم على '+(tg?'«'+tg.sp.name+'»':'أقرب معسكر')+'</div>'+
+      '<div class="hcard-s">'+(tg?'قوة '+fmt(tg.sp.power)+' · غنيمته جاهزة. الشيت هيوريك حكم المعركة قبل ما تبعت.':'من الخريطة، أقرب معسكر.')+'</div>'+
+      '<div class="hcard-b"><button class="btn sm green" id="hintGo">افتح المعسكر</button>'+
+      '<button class="btn sm ghost" id="hintX2">بعدين</button></div></div>';
+    h.className='wide';
     h.innerHTML=msg;
-    h.onclick=()=>navTo('nb');
+    h.onclick=null;
+    const g=Q('#hintGo');
+    if(g)g.onclick=(e)=>{e.stopPropagation();navTo('nb');setTimeout(()=>{if(tg&&typeof openSpot==='function')openSpot(tg.sp.id);},260);};
+    const x2=Q('#hintX2');
+    if(x2)x2.onclick=(e)=>{e.stopPropagation();hintSnooze=true;h.classList.add('hidden');};
+    h.classList.remove('hidden');
+    return;
   }else if((S.stage||0)<1){
-    msg='<span class="stepb">4</span> جرّب «الأبطال» وابدأ حملة المراحل';
+    msg='<span class="stepb">٤</span> جرّب «الأبطال» وابدأ حملة المراحل';
     h.className='';
     h.innerHTML=msg;
     h.onclick=()=>navTo('heroes');
