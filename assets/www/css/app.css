@@ -631,3 +631,71 @@ html[data-look] #zbar .btn{border-color:var(--fillet)}
 html[data-look][data-theme="day"] .setrow.danger b{color:#8e2920}
 html[data-look][data-theme="day"] .stat{background:linear-gradient(#f9f0dc,#e9d9b8);border-color:var(--frame-low)}
 html[data-look][data-theme="day"] #turf{filter:brightness(1.04) saturate(1.02) contrast(1.01)}
+
+/* ===== شاشة المعركة: العنوان والـHP على حرف الساحة + زر أساسي 128×48 ===== */
+#bat .bhud{
+  display:grid;grid-template-columns:1fr auto 1fr;
+  grid-template-areas:"d vs a" "meta meta acts";
+  align-items:center;gap:3px 12px;padding:4px 12px;
+}
+#bat .bteam.a{grid-area:a;justify-self:end;text-align:left;width:min(46%,300px)}
+#bat .bteam.d{grid-area:d;justify-self:start;text-align:right;width:min(46%,300px)}
+#bat .bvs{grid-area:vs;justify-self:center;font-size:12px;opacity:.85}
+#bat .bmeta{grid-area:meta;justify-self:start;min-width:0;overflow:hidden}
+#bat .bacts{grid-area:acts;justify-self:end}
+#bat .bteam .btl{font-size:12px;font-weight:800;letter-spacing:.02em}
+#bat .bteam b{font-size:15px;font-weight:900;line-height:1.05}
+#bat .bteam .bar{height:9px;margin-top:3px;border-radius:6px}
+#bat .bmeta .chip{font-size:11px;padding:3px 7px}
+#bat #bspd{min-width:88px;min-height:44px;font-size:13px}
+#bat #bskip{min-width:128px;min-height:48px;font-size:15px;font-weight:900;
+  background:linear-gradient(180deg,#f6e3a6,#e2bd63 45%,#a8792a);color:#1c1505;border:1px solid #f6e3a6;
+  border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#bat #bskip:active{transform:scale(.97)}
+/* زر «ابدأ المعركة» في شاشة التجهيز: 144×48 بخط 15px */
+#view #go{width:144px!important;height:48px!important;min-height:48px!important;font-size:15px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  margin-right:auto!important;margin-left:auto!important}
+
+/* الأزرار تنزل تحت الساحة: فوق يفضل للعناوين والـHP بس */
+#bat .bhud{grid-template-areas:"d vs a" "meta meta meta";gap:2px 12px;padding:4px 12px 3px}
+#bat .bmeta{grid-area:meta;justify-self:center}
+#bat .bacts{position:absolute;left:8px;right:8px;bottom:6px;display:flex;justify-content:center;gap:10px;z-index:6}
+#bbot{justify-content:center}
+#bat .bacts{position:static;display:flex;justify-content:center;gap:10px}
+
+/* زر شاشة النتيجة الأساسي: 144×48 بخط 15px */
+#bres .btn,#bres button{min-width:144px!important;height:48px!important;min-height:48px!important;
+  font-size:15px!important;font-weight:900!important;display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;margin:10px auto 0!important}
+#bres .btn,#bres button{width:144px!important;max-width:144px!important}
+
+/* ===== نهار كامل: مفيش غامق في المعركة ولا التجهيز ولا النتيجة ===== */
+#bres{background:rgba(255,250,238,.72)!important;backdrop-filter:blur(1.5px)}
+#toasts .toast,#toasts>div{background:linear-gradient(180deg,#FFFDF6,#FBF0D8)!important;border:2px solid #E2BD63!important;color:#3A2B10!important;box-shadow:0 4px 12px rgba(90,60,10,.18)!important}
+#toasts .toast *,#toasts>div *{color:#3A2B10!important;-webkit-text-fill-color:#3A2B10!important}
+/* شاشة التجهيز: التشكيلات في سطر واحد والزر الأساسي ثابت تحت ومش بيتقطع */
+@media (orientation:landscape){
+  #view .grid3{grid-template-columns:repeat(6,1fr)!important;gap:5px!important}
+  #view .card{padding:6px 9px!important}
+  #view .vhead{padding:2px 6px!important}
+  #view #go{position:fixed!important;bottom:58px!important;left:50%!important;right:auto!important;
+    transform:translateX(-50%)!important;z-index:9!important;box-shadow:0 6px 16px rgba(90,60,10,.25)!important}
+}
+
+/* شاشة التجهيز: كل حاجة تدخل 360px من غير سكرول ومن غير تداخل */
+@media (orientation:landscape){
+  #view .card{margin-top:4px!important;padding:4px 9px!important}
+  #view .vhead{padding:0 4px!important;margin-bottom:2px!important}
+  #view .vhead h2{font-size:15px!important}
+  #view .grid3 .tab{padding:4px 2px!important;min-height:34px!important;font-size:12px!important}
+  #view #go{position:static!important;transform:none!important;margin:6px auto 0!important;width:144px!important;height:48px!important}
+}
+
+/* الزر الأساسي ثابت تحت، والمحتوى بيتسكرول فوقه من غير ما يتغطى */
+@media (orientation:landscape){
+  #view{padding-bottom:58px!important;box-sizing:border-box!important}
+  #view #go{position:fixed!important;bottom:60px!important;left:50%!important;right:auto!important;
+    transform:translateX(-50%)!important;margin:0!important;z-index:9!important;
+    box-shadow:0 6px 16px rgba(90,60,10,.25)!important}
+}

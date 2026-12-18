@@ -119,6 +119,9 @@ function openArmy(){setNav("army");
   if(dt)dt.onclick=()=>{trainTroops(sel.type,sel.tier,sel.qty);openArmy();};
 }
 function trainTroops(type,tier,qty){
+  /* حارس: المستوى لازم 1..5 — قيمة غلط كانت بتخلي التكلفة NaN وتفسد الموارد */
+  tier=Math.max(1,Math.min(5,Math.round(Number(tier)||1)));
+  qty=Math.max(0,Math.round(Number(qty)||0));
   if(S.tq){toast('طابور التدريب مشغول','bad');return false;}
   if(qty<1)return false;
   const c=unitCost(type,tier),tot={};
@@ -180,7 +183,7 @@ function openBattlePrep(id){
     html+='<button class="tab'+(form===f.id?' on':'')+'" data-f="'+f.id+'" style="text-align:center">'+f.ar+'<div class="tiny" style="margin-top:2px">'+TROOP[f.bonus].ar+'</div></button>';
   });
   html+='</div></div>';
-  if(hero)html+='<div class="card" style="margin-top:7px"><div class="row">'+icon('hero','sic')+'<b>'+hero.name+'</b><span class="sp"></span><span class="tiny">يقود الجيش +'+ar(5+hero.rank*3)+'% هجوم</span></div></div>';
+  if(hero)html+='<div class="card" style="margin-top:7px"><div class="row">'+icon('hero','sic')+'<b>'+((typeof HERO_DEFS!=='undefined'&&HERO_DEFS[hero.id]&&HERO_DEFS[hero.id].name)||'بطل')+'</b><span class="sp"></span><span class="tiny">يقود الجيش +'+ar(5+hero.rank*3)+'% هجوم</span></div></div>';
   html+='<button class="btn red block" style="margin-top:10px" id="go">ابدأ المعركة</button>';
   renderView(html);
   QA('[data-f]').forEach(b=>b.onclick=()=>{openBattlePrep.form=b.dataset.f;openBattlePrep(id);});
@@ -409,12 +412,12 @@ function runBattle(cfg){
       (st.nb.terr?'<span class="chip">'+icon('terrain','sic')+st.nb.terr.n+(st.nb.terr.d?' · '+st.nb.terr.d:'')+'</span>':'')+
       '<span class="chip gold" id="bskill">'+icon('flame','sic')+st.skillName+'</span>'+
     '</div>'+
-    '<div class="bacts">'+
+  '</div>';
+  /* الأزرار تحت الساحة (مش فوق): العناوين والـHP لوحدهم على حرف الساحة */
+  Q('#bbot').innerHTML='<div class="bacts">'+
       '<button class="btn sm ghost" id="bspd">'+icon('speed','sic')+'<span>عادية</span></button>'+
       '<button class="btn sm ghost" id="bskip">'+icon('skip','sic')+' تخطي</button>'+
-    '</div>'+
-  '</div>';
-  Q('#bbot').innerHTML='';
+    '</div>';
   let speed=1;
   const SPD=['عادية','سريعة','قصوى'];
   Q('#bspd').onclick=()=>{speed=speed===1?2:speed===2?4:1;const sp=Q('#bspd').querySelector('span');if(sp)sp.textContent=SPD[speed===1?0:speed===2?1:2];};
@@ -445,7 +448,7 @@ function runBattle(cfg){
     const cols=Math.min(8,shown);
     const rows=Math.ceil(shown/cols);
     const persp=0.92+clamp(s.y,0,1)*0.20;
-    const sp=clamp(H*0.085,10,22)*persp*(1+(s.tier-1)*0.03);
+    const sp=clamp(H*0.13,14,29)*persp*(1+(s.tier-1)*0.03);   /* وحدات 38–42px على ارتفاع 360 */
     const spr=warSprite(team,s.type,s.tier,pose(s));
     const rgap=(s.type==='cav')?sp*1.12:sp*0.66;
     const xgap=(s.type==='cav')?sp*1.34:(s.type==='sie')?sp*1.55:sp*1.15;

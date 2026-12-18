@@ -3,7 +3,7 @@
 /* ===== الوضع الليلي/النهاري ===== */
 const THEME_KEY='ek_theme';
 const EKTheme={
-  get(){try{const t=localStorage.getItem(THEME_KEY);return t==='day'?'day':'night';}catch(e){return 'night';}},
+  get(){try{const t=localStorage.getItem(THEME_KEY);return t==='night'?'night':'day';}catch(e){return 'day';}},
   set(t){
     t=(t==='day')?'day':'night';
     document.documentElement.setAttribute('data-theme',t);
@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.6.6';
+const APP_VER='0.6.8';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
