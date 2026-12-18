@@ -3,7 +3,7 @@
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.5.3';
+const APP_VER='0.5.4';
 /* أرقام الواجهة: 0-9 لاتينية بفواصل — العربية-الهندية بقت متشابهة في الخط */
 function ar(v){return String(v);}
 /* كسر رقمي معزول اتجاهيًا: يمنع قلب «3 / 24» في السياق العربي */
@@ -12,8 +12,7 @@ function fmt(n){
   n=Math.floor(Number(n)||0);
   const a=Math.abs(n);
   if(a===0)return '0';
-  if(a<100000)return String(a).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-  if(a<1e6)return Math.round(a/1000)+' ألف';
+  if(a<1e6)return String(a).replace(/\B(?=(\d{3})+(?!\d))/g,',');
   if(a<1e9)return Math.round(a/1e6)+' مليون';
   return (Math.round(a/1e7)/100)+' مليار';
 }

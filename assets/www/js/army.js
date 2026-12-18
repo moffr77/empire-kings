@@ -9,10 +9,10 @@ const TROOP={
 };
 const TROOPK=['inf','rng','cav','sie'];
 const TROOP_INFO={
-  inf:{d:'بيمتص الضرب عن اللي وراه.',terr:'التحصينات والعرين'},
-  rng:{d:'يضرب من بعيد وبيستنزف الفرسان.',terr:'الغابة +20٪ هجوم'},
+  inf:{d:'بيمتص الضرب عن اللي وراه.',terr:'التحصينات'},
+  rng:{d:'يضرب من بعيد وبيستنزف الفرسان.',terr:'الغابة +20٪'},
   cav:{d:'أسرع وحدة وأكبر حمولة غنائم.',terr:'السهل المفتوح'},
-  sie:{d:'بيهد الأسوار، بطيء وضربته أتقل حاجة.',terr:'الأرض الصخرية +15٪ هجوم'}
+  sie:{d:'بيهد الأسوار، بطيء وضربته أتقل حاجة.',terr:'الصخرية +15٪'}
 };
 function beatenBy(t){const k=TROOPK.find(x=>TROOP[x].beats===t);return k?TROOP[k].ar:'مفيش';}
 const TIERM=[1,2,3,4.5,6];
@@ -54,12 +54,12 @@ function openArmy(){setNav("army");
   if(over||free<=0){
     const bl=(S.bld.barracks||1), bc=cost('barracks',bl+1), nextCap=Math.round(18*Math.pow(1.5,bl)*(1+0.06*((S.bld.castle||1)-1)));
     const bcTxt=Object.keys(bc).map(k=>fmt(bc[k])+' '+RES[k].ar).join(' · ');
-    html+='<div class="card" style="margin:2px 2px 6px;border-color:#e8c87755">'+
-      '<div class="tiny" style="color:#ffcf8a;line-height:1.6">'+(over
-        ?'جيشك '+fmt(armyTotal())+' وحدة والثكنات بتستوعب '+fmt(cap)+' — الجيش اللي معاك مش بيتأثر، بس مش هتقدر تدرّب غير لما ترقّي الثكنات.'
-        :'ثكناتك بتستوعب '+fmt(cap)+' وحدة — رقّيها لـ'+fmt(nextCap)+' عشان تزوّد الجيش.')+
-      ' الترقية: '+bcTxt+'</div>'+
-      '<button class="btn sm gold" style="margin-top:6px" id="goBarracks">افتح الثكنات</button></div>';
+    html+='<div class="row" style="margin:2px 2px 6px;gap:7px;align-items:center;background:linear-gradient(180deg,#3a2a10aa,#1a1106aa);border:1px solid #e8c87755;border-radius:9px;padding:5px 7px">'+
+      '<span class="tiny" style="color:#ffcf8a;flex:1;line-height:1.45">'+(over
+        ?'جيشك '+fmt(armyTotal())+' والثكنات بتستوعب '+fmt(cap)+' — مش هتدرّب غير بعد الترقية.'
+        :'ثكناتك بتستوعب '+fmt(cap)+' — رقّيها لـ'+fmt(nextCap)+'.')+
+      ' الترقية: '+bcTxt+'</span>'+
+      '<button class="btn sm gold" style="flex:0 0 auto" id="goBarracks">الثكنات</button></div>';
   }
   html+='<div class="armywrap">';
   // العمود الأول: النوع والتير
