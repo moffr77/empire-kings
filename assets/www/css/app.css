@@ -93,8 +93,8 @@ b{font-weight:800}
 .nav .ni svg{width:100%;height:100%;display:block}
 .nav .nl{font-size:clamp(8.5px,1.55vh,10.5px);font-weight:700;line-height:1}
 .nav:active{background:#ffffff12}
-.nav.on{background:linear-gradient(180deg,#2a3f7a,#1b2340);border:1px solid var(--line);color:var(--gold-l);
-  box-shadow:inset 0 0 12px #f0d08a2e}
+.nav.on{background:linear-gradient(180deg,#4a3616,#231705);border:1px solid rgba(232,200,119,.5);color:#ffeec2;
+  box-shadow:inset 0 1px 0 #fff2cf33,0 0 10px #f0d08a22}
 .nav .dot{position:absolute;top:2px;left:6px;width:7px;height:7px;border-radius:50%;background:#ff6b52;box-shadow:0 0 6px #ff6b52}
 
 /* ===== الأوراق (Sheets) ===== */
@@ -316,10 +316,9 @@ b{font-weight:800}
   background:linear-gradient(180deg,rgba(8,5,2,0),rgba(8,5,2,.96) 62%,#080502)}
 .qcard{padding:6px 9px}
 /* مؤشر إن فيه محتوى تحت */
-#scrollhint{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:7;pointer-events:none;
-  display:flex;align-items:center;gap:5px;padding:3px 11px 3px 8px;border-radius:20px;font-size:10.5px;
-  color:#ffeec2;background:linear-gradient(180deg,rgba(58,39,16,.96),rgba(24,15,5,.96));
-  border:1px solid rgba(232,200,119,.55);box-shadow:0 4px 14px rgba(0,0,0,.55)}
+#scrollhint{position:absolute;left:0;right:0;bottom:0;z-index:7;pointer-events:none;height:36px;
+  display:flex;align-items:flex-end;justify-content:center;gap:6px;font-size:10.5px;padding-bottom:3px;
+  color:#e8c877;background:linear-gradient(180deg,rgba(9,6,2,0),rgba(9,6,2,.82) 46%,#0b0803 82%)}
 #scrollhint .shi{width:14px;height:14px;display:block}
 #scrollhint .shi svg{width:14px;height:14px}
 /* شاشات بتتمدد لتملا الطول */
@@ -341,3 +340,14 @@ b{font-weight:800}
 .armycol #doTrain{margin-top:auto}
 .armycol{justify-content:space-between}
 #view>.armywrap,#view>.rgrid3.fill,#view>.cfoot{flex:1 1 auto !important}
+/* سهم الرجوع SVG جوه زر مربع */
+.back svg{width:15px;height:15px;display:block}
+/* شريط «المزيد تحت» بياخد مكانه تحت المحتوى مش فوقه */
+#view.hasmore{padding-bottom:36px}
+#view>#mapwrap{flex:1 1 auto !important;min-height:0}
+@media (min-width:1000px){html{zoom:1.35}}
+@media (min-width:1250px){html{zoom:1.7}}
+/* الجيش: صفوف مضغوطة والكارت يخلص عند محتواه */
+.armywrap{flex:0 0 auto !important;align-items:start !important}
+.armycol{justify-content:flex-start !important}
+.armycol #doTrain{margin-top:8px}

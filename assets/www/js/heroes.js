@@ -44,9 +44,9 @@ function teamPower(){
 }
 function heroById(i){return S.heroes[i];}
 
-function openHeroes(){
+function openHeroes(){setNav("heroes");
   initHeroes();
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>الأبطال</h2><span class="chip">'+ar(S.heroes.length)+' بطل</span><span class="sp"></span><button class="btn sm green" id="toCamp">حملة الأبطال</button></div>';
+  let html='<div class="vhead">'+backBtn()+'<h2>الأبطال</h2><span class="chip">'+ar(S.heroes.length)+' بطل</span><span class="sp"></span><button class="btn sm green" id="toCamp">حملة الأبطال</button></div>';
   const teamN=(S.team||[]).length;
   html+='<div class="card gold tstrip"><div class="row" style="gap:6px">'+
     '<b style="font-size:11.5px">فريقك</b><span class="tiny">'+(teamN>=5?'الفريق مكتمل':'مقاعد فاضية: '+ar(5-teamN))+'</span><span class="sp"></span>';
@@ -112,10 +112,10 @@ function stageInfo(i){
   return {i:i,power:power,hero:Math.min(4,hero),medals:2+Math.floor(i/4),gems:i%3===2?5:0,
     chap:Math.floor(i/STAGES_PER),name:'مرحلة '+ar((i%STAGES_PER)+1)};
 }
-function openCampaign(){
+function openCampaign(){setNav("");
   initHeroes();
   const done=S.stage||0;
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>حملة الأبطال</h2><span class="sp"></span><span class="chip">'+frac(ar(done),ar(STAGE_TOTAL))+'</span></div>';
+  let html='<div class="vhead">'+backBtn()+'<h2>حملة الأبطال</h2><span class="sp"></span><span class="chip">'+frac(ar(done),ar(STAGE_TOTAL))+'</span></div>';
   html+='<div class="rgrid3">';
   for(let c=0;c<3;c++){
     html+='<div class="card"><div class="row"><b style="font-size:11.5px">'+CHAP_NAMES[c]+'</b><span class="sp"></span><span class="tiny">'+frac(ar(Math.max(0,Math.min(STAGES_PER,done-c*STAGES_PER))),ar(STAGES_PER))+'</span></div>';
@@ -140,10 +140,10 @@ function openCampaign(){
       '<div class="cstat"><div class="tiny">الميداليات</div><b class="gold">'+ar(med)+'</b></div>'+
       '<div class="cstat"><div class="tiny">خلصت</div><b class="gold">'+frac(ar(done),ar(STAGE_TOTAL))+'</b></div>'+
     '</div>'+
-    '<div class="row" style="margin-top:auto;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)">'+
+    '<div class="muted" style="margin-top:9px;line-height:1.7">كل مرحلة تفتح اللي بعدها. الفوز بيمنح ميداليات وجواهر ترفع بيها أبطالك.</div>'+
+    '<div class="row" style="margin-top:auto;padding-top:9px;gap:9px;border-top:1px solid rgba(255,255,255,.07)">'+
       '<span class="tiny">المرحلة الجاية: '+ar(nextI+1)+' · قوة العدو <b class="gold">'+fmt(nst.power)+'</b></span>'+
-      '<span class="sp"></span><button class="btn sm green" id="nextStage">ابدأ المعركة</button></div>'+
-    '<div class="muted" style="margin-top:6px">كل مرحلة تفتح اللي بعدها. الفوز بيمنح ميداليات وجواهر ترفع بيها أبطالك.</div></div>';
+      '<button class="btn sm green" id="nextStage">ابدأ المعركة</button></div></div>';
   renderView(html);
   QA('[data-stage]').forEach(b=>b.onclick=()=>openStage(+b.dataset.stage));
   const ns=Q('#nextStage');if(ns)ns.onclick=()=>openStage(nextI);
@@ -153,7 +153,7 @@ function openStage(i){
   if(i>(S.stage||0)){toast('أكمل المرحلة السابقة الأول','bad');return;}
   const h=S.heroes[st.hero];
   const tp=teamPower();
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>'+CHAP_NAMES[st.chap]+' — '+st.name+'</h2></div>';
+  let html='<div class="vhead">'+backBtn()+'<h2>'+CHAP_NAMES[st.chap]+' — '+st.name+'</h2></div>';
   html+='<div class="card gold"><div class="row"><span class="chip">قوة العدو</span><span class="sp"></span><b class="gold">'+fmt(st.power)+'</b></div>'+
     '<div class="row" style="margin-top:5px"><span class="chip">قوة فريقك</span><span class="sp"></span><b>'+fmt(tp)+'</b></div>'+
     '<div class="tiny" style="margin-top:5px">الجائزة: '+ar(st.medals)+' ميدالية لـ'+HERO_DEFS[st.hero].name+(st.gems?' + '+ar(st.gems)+' جوهرة':'')+'</div></div>';
@@ -225,10 +225,12 @@ const RESEARCH={
 };
 const BRANCHES={eco:'الاقتصاد',mil:'الجيش',def:'الدفاع'};
 
-function openResearch(){
+const RESEARCH_IC={eco_build:'hammer',eco_prod:'food',eco_store:'chest',
+  mil_atk:'sword',mil_def:'shield',mil_hp:'heart',def_wall:'castle',def_trap:'skull'};
+function openResearch(){setNav("research");
   if(!S.bld.academy){toast('ابني الأكاديمية الأول','bad');return;}
   const lvl=S.bld.academy;
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>الأبحاث</h2><span class="sp"></span><span class="chip">أكاديمية '+ar(lvl)+'</span></div>';
+  let html='<div class="vhead">'+backBtn()+'<h2>الأبحاث</h2><span class="sp"></span><span class="chip">أكاديمية '+ar(lvl)+'</span></div>';
   if(S.rq){
     const left=(S.rq.start+S.rq.dur*1000-now())/1000;
     html+='<div class="card gold" style="margin-bottom:7px"><div class="row"><span class="chip">بحث جاري</span><span class="sp"></span><b class="gold">'+fmtT(left)+'</b></div>'+
@@ -244,7 +246,7 @@ function openResearch(){
       const c=researchCost(k,lv2);
       const maxed=lv2>=r.max;
       html+='<div class="row rrow" style="gap:6px"><div style="flex:1 1 auto;min-width:0"><div style="font-size:11px">'+r.ar+' <b class="gold">'+ar(lv2)+'/'+ar(r.max)+'</b></div><div class="tiny" style="font-size:9.5px;line-height:1.35">'+r.desc+'</div></div>'+
-        '<button class="btn sm '+(maxed?'off':'')+'" data-res="'+k+'" '+(maxed||S.rq?'disabled':'')+'>'+(maxed?'تم':icon(k.startsWith('eco')?'book':'shield','sic')+' '+fmt(c.gold))+'</button></div>';
+        '<button class="btn sm '+(maxed?'off':'')+'" data-res="'+k+'" '+(maxed||S.rq?'disabled':'')+'>'+(maxed?'تم':icon(RESEARCH_IC[k]||'book','sic')+' '+fmt(c.gold))+'</button></div>';
     }
     const tot=Object.keys(RESEARCH).filter(k=>RESEARCH[k].branch===b).reduce((a,k)=>a+RESEARCH[k].max,0);
     const got=Object.keys(RESEARCH).filter(k=>RESEARCH[k].branch===b).reduce((a,k)=>a+(S.res_nodes[k]||0),0);

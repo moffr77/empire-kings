@@ -158,7 +158,7 @@ function prodLine(key,lv){
     (lv<d.max?' ← <b class="gold">'+fmt(nx)+'</b>':'')+'</span></div>';
 }
 
-function openBuilding(key){
+function openBuilding(key){setNav("city");
   const d=BLD[key],lv=S.bld[key]||0;
   if(!lv&&d.unlock){
     toast('يُفتح عند وصول القلعة للمستوى '+ar(d.unlock),'bad');return;

@@ -20,6 +20,8 @@ function closeSheet(){
   Q('#sheetwrap').classList.add('hidden');
   Q('#sheet').innerHTML='';
 }
+/* سهم الرجوع كـSVG — الحرف › بيتقلب في RTL */
+function backBtn(){return '<button class="back" data-back="1"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';}
 function renderView(html){
   const _v=Q('#view');
   if(_v&&!_v.dataset.sh){_v.dataset.sh='1';_v.addEventListener('scroll',updateScrollHint,{passive:true});}
@@ -33,7 +35,6 @@ function renderView(html){
   setTimeout(function(){try{updateScrollHint();}catch(e){}},30);
   QA('[data-back]',v).forEach(b=>b.onclick=closeView);
   QA('[data-x]',v).forEach(b=>b.onclick=closeView);
-  setNav('');
 }
 function updateScrollHint(){
   const v=Q('#view'), h=Q('#scrollhint');
@@ -41,6 +42,7 @@ function updateScrollHint(){
   if(v.classList.contains('hidden')){h.classList.add('hidden');return;}
   const more=v.scrollHeight-v.clientHeight-v.scrollTop>6;
   h.classList.toggle('hidden',!more);
+  v.classList.toggle('hasmore',more);
   if(more){
     const ch=h.querySelector('.shi');
     if(ch&&!ch.innerHTML.trim())ch.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="#ffeec2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -51,6 +53,7 @@ function closeView(){
   v.classList.add('hidden');
   Q('#stage').classList.remove('view-on');
   const h=Q('#scrollhint');if(h)h.classList.add('hidden');
+  v.classList.remove('hasmore');
   v.innerHTML='';
   viewOpen=false;
   setNav('city');
@@ -111,8 +114,8 @@ function navTo(id){
   if(id==='more')return openMore();
 }
 
-function openMore(){
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>المزيد</h2></div>';
+function openMore(){setNav("more");
+  let html='<div class="vhead">'+backBtn()+'<h2>المزيد</h2></div>';
   html+='<div class="grid2">';
   html+='<button class="card" data-m="quests"><div class="row">'+icon('check','sic')+'<b>المهام</b></div><div class="tiny">مكافآت جواهر</div></button>';
   html+='<button class="card" data-m="reports"><div class="row">'+icon('scroll','sic')+'<b>التقارير</b></div><div class="tiny">'+ar(S.reports.length)+' تقرير</div></button>';
@@ -142,8 +145,8 @@ const QUESTS=[
   {id:'q_res',ar:'ابدأ بحثًا في الأكاديمية',need:1,get:()=>Object.keys(S.res_nodes).reduce((a,k)=>a+(S.res_nodes[k]||0),0),reward:25},
   {id:'q_castle',ar:'وصّل القلعة للمستوى 5',need:5,get:()=>S.bld.castle||1,reward:80}
 ];
-function openQuests(){
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>المهام</h2><span class="sp"></span><span class="chip">'+icon('gem','sic')+' '+fmt(S.gems)+'</span></div>';
+function openQuests(){setNav("");
+  let html='<div class="vhead">'+backBtn()+'<h2>المهام</h2><span class="sp"></span><span class="chip">'+icon('gem','sic')+' '+fmt(S.gems)+'</span></div>';
   QUESTS.forEach(q=>{
     const cur=Math.min(q.need,q.get());
     const done=!!S.quests[q.id];
@@ -165,8 +168,8 @@ function claimQuest(id){
 }
 function awardQuest(){/* المهام بتتحسب مباشرة من الإحصائيات */}
 
-function openReports(){
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>التقارير</h2></div>';
+function openReports(){setNav("");
+  let html='<div class="vhead">'+backBtn()+'<h2>التقارير</h2></div>';
   if(!S.reports.length)html+='<div class="card"><div class="muted">مفيش تقارير لسه. اهجم على جار أو استنى غارة.</div></div>';
   html+='<div class="rgrid">';
   S.reports.forEach(r=>{
@@ -191,7 +194,7 @@ function openReports(){
   renderView(html);
 }
 function openHelp(){
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>كيف تلعب</h2></div>';
+  let html='<div class="vhead">'+backBtn()+'<h2>كيف تلعب</h2></div>';
   const steps=[
     ['ابنِ','اضغط على أي مبنى في المدينة وطوّره. القلعة بتطلب السور ومبنى تاني كل مستوى.'],
     ['درّب','من «الجيش» درّب مشاة ورماة وفرسان وحصار. كل نوع بيقاوم نوع.'],
@@ -206,7 +209,7 @@ function openHelp(){
   renderView(html);
 }
 function openSettings(){
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>الإعدادات</h2></div>';
+  let html='<div class="vhead">'+backBtn()+'<h2>الإعدادات</h2></div>';
   html+='<div class="card"><div class="row"><b>الحفظ</b><span class="sp"></span><span class="chip g">تلقائي</span></div>'+
     '<div class="tiny" style="margin-top:5px">اللعبة بتحفظ نفسها على الجهاز بعد كل خطوة.</div></div>';
   html+='<div class="card" style="margin-top:7px"><div class="row"><b>بدء لعبة جديدة</b></div><div class="tiny" style="margin-top:4px">ده هيمسح كل تقدمك.</div>'+

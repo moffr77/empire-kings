@@ -31,7 +31,7 @@ function unitCost(type,tier){
 function trainTimePerUnit(type,tier){return 0.9*TIERM[tier-1];}
 function batchCap(){return Math.max(10,Math.round(40*Math.pow(1.15,Math.max(1,S.bld.barracks||1))));}
 
-function openArmy(){
+function openArmy(){setNav("army");
   const maxT=maxTier();
   const sel=openArmy.sel||{type:'inf',tier:1,qty:10};
   if(sel.tier>maxT)sel.tier=maxT;
@@ -41,7 +41,7 @@ function openArmy(){
   const c=unitCost(sel.type,sel.tier);
   const affordMax=Math.max(1,Math.min(free,batchCap(),...Object.keys(c).map(k=>Math.floor(S.res[k]/c[k]))));
   if(sel.qty>affordMax)sel.qty=affordMax;
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>الجيش</h2><span class="sp"></span>'+
+  let html='<div class="vhead">'+backBtn()+'<h2>الجيش</h2><span class="sp"></span>'+
     '<span class="chip">'+frac(fmt(armyTotal()),fmt(cap))+'</span></div>';
   html+='<div class="armywrap">';
   // العمود الأول: النوع والتير
@@ -51,7 +51,7 @@ function openArmy(){
     html+='<button class="tab'+(sel.type===t?' on':'')+'" data-tt="'+t+'" style="display:flex;align-items:center;gap:4px;justify-content:flex-start">'+troopIcon(t)+'<span>'+TROOP[t].ar+'</span></button>';
   });
   html+='</div>';
-  html+='<div class="tiny" style="margin-top:7px">التير</div>';
+  html+='<div class="tiny" style="margin-top:7px">الرتبة</div>';
   html+='<div class="row wrap" style="gap:4px;margin-top:3px">';
   for(let i=1;i<=5;i++){
     const locked=i>maxT;
@@ -110,7 +110,7 @@ function trainTroops(type,tier,qty){
 
 /* ===== الجيران ===== */
 function openNeighbors(){
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>الجيران</h2><span class="sp"></span><span class="chip">'+ar(S.stats.wins)+' انتصار</span></div>';
+  let html='<div class="vhead">'+backBtn()+'<h2>الجيران</h2><span class="sp"></span><span class="chip">'+ar(S.stats.wins)+' انتصار</span></div>';
   html+='<div class="muted" style="margin-bottom:6px">اغزُ قلعة جار، خد غنيمته، وارجع طوّر بيها. النوع والتشكيل بيفرقوا أكتر من العدد.</div>';
   S.nb.forEach(n=>{
     const pct=Math.round(n.might/Math.max(1,might())*100);
@@ -146,7 +146,7 @@ function openBattlePrep(id){
   const form=openBattlePrep.form||FORMS[0].id;
   openBattlePrep.form=form;
   const hero=S.heroes&&S.heroes[S.team[0]];
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>هجوم على '+n.name+'</h2></div>';
+  let html='<div class="vhead">'+backBtn()+'<h2>هجوم على '+n.name+'</h2></div>';
   html+='<div class="card gold"><div class="row"><span class="chip">قوة جارك</span><span class="sp"></span><b class="gold">'+fmt(n.might)+'</b></div>'+
     '<div class="row" style="margin-top:5px"><span class="chip">قوتك</span><span class="sp"></span><b>'+fmt(armyPower())+'</b></div>'+
     '<div class="tiny" style="margin-top:5px">جيشك: '+TROOPK.map(t=>armyCount(t)?(TROOP[t].ar+' '+fmt(armyCount(t))):'').filter(Boolean).join(' · ')+'</div></div>';

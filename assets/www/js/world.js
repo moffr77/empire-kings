@@ -51,15 +51,15 @@ function marchSeconds(spot){
   const d=mapDist(S.home,spot);
   return Math.max(30,Math.round(d*12));
 }
-function openWorld(){
+function openWorld(){setNav("nb");
   worldInit();
   const spots=S.world;
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>خريطة العالم</h2><span class="sp"></span>'+
+  let html='<div class="vhead">'+backBtn()+'<h2>خريطة العالم</h2><span class="sp"></span>'+
     '<span class="chip">أراضيك: '+ar((S.world||[]).filter(x=>x.taken).length)+' من '+ar((S.world||[]).length)+'</span>'+
     (function(){const n=(S.world||[]).filter(x=>x.taken).length;if(!n)return '';
       const inc=incomePerHour();let tot=0;for(const k in inc)tot+=inc[k];
       return '<span class="chip gold" style="margin-inline-start:4px">دخل '+fmt(tot)+'/س</span>';})()+'</div>';
-  html+='<div id="mapwrap" style="position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#0d130a;height:calc(100vh - var(--topH) - var(--botH) - 54px);min-height:180px">'+
+  html+='<div id="mapwrap" style="position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#0d130a;flex:1 1 auto;min-height:180px">'+
     '<div id="mapinner" style="position:absolute;left:0;top:0;transform-origin:0 0">'+worldSvg()+'</div>'+
     '<div style="position:absolute;bottom:6px;left:6px;display:flex;flex-direction:column;gap:4px;z-index:4">'+
     '<button class="btn sm ghost" id="zin">+</button><button class="btn sm ghost" id="zout">−</button></div>'+
