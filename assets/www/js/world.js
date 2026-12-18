@@ -76,7 +76,26 @@ function openWorld(){
   renderView(html);
   const wrap=Q('#mapwrap'),inner=Q('#mapinner');
   let sc=0.42,tx=0,ty=0;
-  const apply=()=>{inner.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';};
+  const syncLabels=()=>{
+    const vw=wrap.clientWidth,vh=wrap.clientHeight,show=sc>=0.34;
+    QA('.splbl',inner).forEach(g=>{
+      const sp=g.parentNode, sx=+sp.dataset.sx, sy=+sp.dataset.sy;
+      const lw=+g.dataset.w*sc, lh=+g.dataset.h*sc;
+      const cx=tx+(sx+(+g.dataset.lx))*sc, cy=ty+(sy+(+g.dataset.ly))*sc;
+      const px=tx+sx*sc, py=ty+sy*sc;
+      const halfW=lw/2, halfH=lh/2;
+      if(!show||px<6||px>vw-6||py<6||py>vh-6||cx+halfW<0||cx-halfW>vw||cy+halfH<0||cy-halfH>vh){g.style.display='none';return;}
+      g.style.display='';
+      let dx=0,dy=0;
+      if(cx-halfW<4)dx=4-(cx-halfW); else if(cx+halfW>vw-4)dx=(vw-4)-(cx+halfW);
+      if(cy-halfH<4)dy=4-(cy-halfH); else if(cy+halfH>vh-4)dy=(vh-4)-(cy+halfH);
+      // لا تغطي أزرار التكبير في الركن الشمال-غربي/الجنوبي
+      const bx0=cx-halfW+dx, by0=cy-halfH+dy, bx1=bx0+lw, by1=by0+lh;
+      if(bx0<104&&by1>vh-118&&by0<vh-6){g.style.display='none';return;}
+      g.setAttribute('transform','translate('+(dx/sc).toFixed(1)+','+(dy/sc).toFixed(1)+')');
+    });
+  };
+  const apply=()=>{inner.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';syncLabels();};
   const fitSc=()=>Math.max(wrap.clientWidth/MAPW,wrap.clientHeight/MAPH);
   const clamp=()=>{
     const w=wrap.clientWidth,hh=wrap.clientHeight;
@@ -124,7 +143,7 @@ function worldSvg(){
     '<radialGradient id="vign" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#0a1206" stop-opacity="0"/><stop offset="1" stop-color="#0a1206" stop-opacity=".5"/></radialGradient>'+
     '<linearGradient id="riv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6b9e"/><stop offset="1" stop-color="#1d4a70"/></linearGradient>'+
     '<radialGradient id="des" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#bda26a"/><stop offset="1" stop-color="#8d7746"/></radialGradient>'+
-    '<filter id="soft" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="26"/></filter>'+
+    '<filter id="soft" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="62"/></filter>'+
     '</defs>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#mgG)"/><rect width="'+W+'" height="'+H+'" fill="url(#mgT)"/>';
   const dP='M'+(W*0.58)+' '+(H*0.46)+' q'+(W*0.14)+' '+(-H*0.14)+' '+(W*0.34)+' '+(-H*0.10)+' q'+(W*0.10)+' '+(H*0.10)+' '+(W*0.02)+' '+(H*0.20)+' q'+(-W*0.20)+' '+(H*0.12)+' '+(-W*0.40)+' '+(H*0.04)+' q'+(-W*0.06)+' '+(-H*0.10)+' '+(W*0.04)+' '+(-H*0.14)+' z';
@@ -171,18 +190,18 @@ function worldSvg(){
   near.forEach(sp=>{const mx=(h.x+sp.x)/2+(sp.y-h.y)*0.12, my=(h.y+sp.y)/2-(sp.x-h.x)*0.12;
     s+='<path d="M'+h.x+' '+h.y+' Q'+mx+' '+my+' '+sp.x+' '+sp.y+'" fill="none" stroke="#8a6a3a" stroke-width="9" opacity=".2" stroke-linecap="round" stroke-dasharray="18 16"/>';});
   s+='<defs><radialGradient id="fogW" gradientUnits="userSpaceOnUse" cx="'+h.x+'" cy="'+h.y+'" r="'+(W*0.42)+'">'+
-    '<stop offset="0" stop-color="#9fb2bb" stop-opacity="0"/>'+
-    '<stop offset=".45" stop-color="#9fb2bb" stop-opacity=".06"/>'+
-    '<stop offset=".7" stop-color="#9fb2bb" stop-opacity=".2"/>'+
-    '<stop offset=".9" stop-color="#a8bac2" stop-opacity=".36"/>'+
-    '<stop offset="1" stop-color="#b3c4cb" stop-opacity=".5"/></radialGradient></defs>';
+    '<stop offset="0" stop-color="#6d8ea8" stop-opacity="0"/>'+
+    '<stop offset=".45" stop-color="#6d8ea8" stop-opacity=".07"/>'+
+    '<stop offset=".7" stop-color="#6f92ad" stop-opacity=".22"/>'+
+    '<stop offset=".9" stop-color="#7898b2" stop-opacity=".38"/>'+
+    '<stop offset="1" stop-color="#84a2bb" stop-opacity=".52"/></radialGradient></defs>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#fogW)"/>';
   const placed=[];
   const free=(x,y,w,hh)=>{for(let i=0;i<placed.length;i++){const p=placed[i];
     if(Math.abs(p.x-x)<(p.w+w)/2+8&&Math.abs(p.y-y)<(p.h+hh)/2+6)return false;}return true;};
   (S.world||[]).forEach(sp=>{
     const t=SPOT_TYPES[sp.type]||SPOT_TYPES.neutral, taken=sp.taken, col=taken?'#8fe07a':t.col;
-    s+='<g data-spot="'+sp.id+'" style="cursor:pointer" transform="translate('+sp.x+','+sp.y+')">';
+    s+='<g data-spot="'+sp.id+'" data-sx="'+sp.x+'" data-sy="'+sp.y+'" style="cursor:pointer" transform="translate('+sp.x+','+sp.y+')">';
     s+='<ellipse cx="0" cy="10" rx="26" ry="10" fill="#0a1206" opacity=".45"/>';
     s+='<rect x="-1.8" y="-46" width="3.6" height="52" rx="1.6" fill="#6b4a2a"/>';
     s+='<path d="M2 -44 l30 8 l-30 9 z" fill="'+col+'"/><path d="M2 -44 l30 8 l-30 9 z" fill="#000" opacity=".12"/>';
@@ -201,9 +220,10 @@ function worldSvg(){
     }
     placed.push({x:lx,y:sp.y+ly,w:lw,h:lh});
     const lox=lx-sp.x;
+    s+='<g class="splbl" data-lx="'+lox+'" data-ly="'+(ly-16+lh/2)+'" data-w="'+lw+'" data-h="'+lh+'">';
     s+='<rect x="'+(lox-lw/2)+'" y="'+(ly-16)+'" width="'+lw+'" height="'+lh+'" rx="9" fill="rgba(8,6,3,.8)" stroke="'+col+'" stroke-opacity=".5" stroke-width="1.6"/>';
     s+='<text x="'+lox+'" y="'+(ly+4)+'" text-anchor="middle" font-size="17" font-weight="700" fill="#ffeecd" font-family="Tahoma,sans-serif">'+sp.name+'</text>';
-    s+='<text x="'+lox+'" y="'+(ly+23)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#f0d08a" font-family="Tahoma,sans-serif">مستوى '+ar(sp.lv)+'</text>';
+    s+='<text x="'+lox+'" y="'+(ly+23)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#f0d08a" font-family="Tahoma,sans-serif">مستوى '+ar(sp.lv)+'</text></g>';
     s+='</g>';
   });
   s+='<g transform="translate('+h.x+','+h.y+')"><circle r="66" fill="#e8c877" opacity=".10"/><circle r="52" fill="#101a2a" stroke="#e8c877" stroke-width="5"/><circle r="42" fill="#16233a" stroke="#f0d08a" stroke-width="2"/><path d="M-18 10 v-20 h8 v-7 h7 v7 h6 v-7 h7 v7 h8 v20 z" fill="#e8c877"/><rect x="-6" y="-2" width="12" height="12" fill="#16233a"/><text y="80" text-anchor="middle" font-size="20" font-weight="800" fill="#ffeecd" font-family="Tahoma,sans-serif">مدينتك</text></g>';
