@@ -102,7 +102,7 @@ function openWorld(){setNav("nb");
   const spots=S.world;
   let html='<div class="vhead">'+backBtn()+'<h2>خريطة العالم</h2>'+
     '<div id="zbar" style="display:flex;gap:4px;align-items:center;margin-inline-start:8px">'+
-    '<button class="btn sm ghost" id="zin">+</button><button class="btn sm ghost" id="zout">−</button></div>'+
+    '<button class="btn sm ghost" id="zin">'+icon('plus','sic')+'تكبير</button><button class="btn sm ghost" id="zout">− تصغير</button></div>'+
     '<span class="sp"></span>'+
     '<span class="chip">أراضيك: قلعتك + '+ar((S.world||[]).filter(x=>x.taken).length)+' من '+ar((S.world||[]).length)+'</span>'+
     (function(){const n=(S.world||[]).filter(x=>x.taken).length;if(!n)return '';
@@ -121,6 +121,9 @@ function openWorld(){setNav("nb");
     html+='</div>';
   }
   renderView(html);
+  {const v=Q('#view'),sh=Q('#scrollhint');
+   if(v){v.classList.remove('hasmore');v.style.paddingBottom='0px';}
+   if(sh)sh.classList.add('hidden');}
   const wrap=Q('#mapwrap'),inner=Q('#mapinner');
   let sc=0.42,tx=0,ty=0;
   const syncLabels=()=>{
@@ -301,6 +304,71 @@ function inSand(x,y){
   const dx=(x/MAPW-0.752)/0.215, dy=(y/MAPH-0.47)/0.19;
   return dx*dx+dy*dy<1;
 }
+function pinSvg(sp,t,col,taken){
+  let o='';
+  /* ظل + بقعة أرض مدكوكة تحت المعسكر */
+  o+='<ellipse cx="2" cy="18" rx="46" ry="15" fill="#0a0703" opacity=".5"/>';
+  o+='<ellipse cx="0" cy="13" rx="42" ry="13" fill="#3d3018" opacity=".5"/>';
+  o+='<ellipse cx="0" cy="13" rx="30" ry="9" fill="#5a4726" opacity=".45"/>';
+  if(sp.type==='castle'){
+    /* حصن حجري: وجه مضيء ووجه مظلم وأبراج */
+    o+='<path d="M-34 12 V-8 H-26 V-20 H-14 V-8 H-4 V-34 H6 V-8 H16 V-20 H28 V-8 H36 V12 Z" fill="#cdbf9f"/>';
+    o+='<path d="M4 12 V-8 H16 V-20 H28 V-8 H36 V12 Z" fill="#7d7157"/>';
+    o+='<path d="M-4 12 V-34 H6 V12 Z" fill="#a99a79"/>';
+    o+='<path d="M-4 12 V-34 H6 V12 Z" fill="#000" opacity=".12"/>';
+    o+='<path d="M-34 12 V-8 H-26 V-20 H-14 V-8 H-4 V-34 H6 V-8 H16 V-20 H28 V-8 H36 V12" fill="none" stroke="#2b2519" stroke-width="2.2"/>';
+    o+='<path d="M-34 -8 H-26 M-14 -8 H-4 M16 -8 H28" stroke="#3a3222" stroke-width="1.6" opacity=".7"/>';
+    o+='<path d="M-2 12 V-2 a7 7 0 0 1 14 0 V12 Z" fill="#140e06"/>';
+    o+='<path d="M-1 -27 h6 v9 h-6 Z" fill="'+col+'" opacity=".95"/>';
+    o+='<rect x="20" y="-4" width="6" height="8" fill="#ffcf6a" opacity=".8"/>';
+    o+='<circle cx="23" cy="0" r="9" fill="#ffcf6a" opacity=".16"/>';
+    o+='<path d="M0 -34 V-52" stroke="#e6d3a6" stroke-width="3"/>';
+    o+='<path d="M0 -52 L22 -46 L0 -40 Z" fill="'+col+'"/>';
+  }else if(sp.type==='monster'){
+    /* spire صخري داكن بعيون متوهجة */
+    o+='<path d="M-30 12 L-16 -22 L-6 -12 L6 -56 L20 -6 L30 12 Z" fill="#2a2233"/>';
+    o+='<path d="M6 -56 L20 -6 L30 12 L8 12 L2 -20 Z" fill="#171221"/>';
+    o+='<path d="M-30 12 L-16 -22 L-6 -12 L6 -56 L20 -6 L30 12 Z" fill="none" stroke="#0b0810" stroke-width="2.4"/>';
+    o+='<circle cx="-2" cy="0" r="3.4" fill="#ff9a3c"/><circle cx="8" cy="2" r="3.4" fill="#ff9a3c"/>';
+    o+='<circle cx="3" cy="1" r="13" fill="#ff7a2c" opacity=".2"/>';
+  }else if(sp.type==='village'){
+    /* خيام جلدية بمخارج مضاءة */
+    o+='<path d="M-42 12 Q-32 -14 -23 -23 Q-14 -14 -5 12 Z" fill="#d3bd93"/>';
+    o+='<path d="M-23 -23 Q-14 -14 -5 12 L-17 12 Z" fill="#8e7954"/>';
+    o+='<path d="M-3 12 Q10 -20 16 -29 Q23 -19 37 12 Z" fill="#e0c9a0"/>';
+    o+='<path d="M16 -29 Q23 -19 37 12 L23 12 Z" fill="#9c855c"/>';
+    o+='<path d="M-42 12 Q-32 -14 -23 -23 Q-14 -14 -5 12 Z M-3 12 Q10 -20 16 -29 Q23 -19 37 12 Z" fill="none" stroke="#4a3c26" stroke-width="2" stroke-linejoin="round"/>';
+    o+='<path d="M-27 12 V4 q5.5 -5 11 0 V12 Z" fill="#ffcf6a" opacity=".9"/>';
+    o+='<path d="M9 12 V2 q5.5 -5 11 0 V12 Z" fill="#ffcf6a" opacity=".9"/>';
+    o+='<path d="M-42 12 L-49 15 M-5 12 L0 16 M37 12 L44 15" stroke="#6a5838" stroke-width="1.8" stroke-linecap="round"/>';
+    o+='<ellipse cx="44" cy="9" rx="12" ry="5" fill="#ff8a2c" opacity=".33"/>';
+  }else if(sp.type==='forest'){
+    /* كتلة صنوبر داكنة */
+    o+='<path d="M-30 12 L-18 -14 L-6 12 Z" fill="#1d3413"/>';
+    o+='<path d="M0 14 L12 -46 L24 14 Z" fill="#24401a"/>';
+    o+='<path d="M12 -46 L24 14 L14 14 Z" fill="#122208"/>';
+    o+='<path d="M18 12 L28 -18 L40 12 Z" fill="#1a2f11"/>';
+    o+='<path d="M-2 12 L8 -22 L18 12 Z" fill="#2c4d1d"/>';
+  }else if(sp.type==='mine'){
+    /* تل صخري بمدخل خشبي */
+    o+='<path d="M-40 12 A40 34 0 0 1 40 12 Z" fill="#5c5346"/>';
+    o+='<path d="M2 12 A40 34 0 0 1 40 12 Z" fill="#3a342b"/>';
+    o+='<path d="M-40 12 A40 34 0 0 1 40 12" fill="none" stroke="#241f18" stroke-width="2.2"/>';
+    o+='<path d="M-16 12 A16 20 0 0 1 16 12 Z" fill="#0a0805"/>';
+    o+='<path d="M-20 12 L-20 -8 L20 -8 L20 12" fill="none" stroke="#8a6a3a" stroke-width="4"/>';
+    o+='<circle cx="-24" cy="0" r="3" fill="#f2c14e"/><circle cx="26" cy="4" r="2.6" fill="#f2c14e"/>';
+  }else{
+    /* برج مراقبة خشبي */
+    o+='<path d="M-16 12 L-10 -34 H10 L16 12 Z" fill="#8a7452"/>';
+    o+='<path d="M2 12 L10 -34 H10 L16 12 Z" fill="#5c4c31"/>';
+    o+='<path d="M-16 12 L-10 -34 H10 L16 12 Z" fill="none" stroke="#3a2f1c" stroke-width="2.2"/>';
+    o+='<path d="M-18 -34 L0 -48 L18 -34 Z" fill="'+col+'"/>';
+    o+='<rect x="-3" y="-20" width="6" height="10" fill="#ffcf6a" opacity=".8"/>';
+  }
+  if(taken)o+='<ellipse cx="0" cy="13" rx="46" ry="15" fill="none" stroke="#8fe07a" stroke-width="2.6" opacity=".8"/>';
+  return o;
+}
+
 function worldSvg(){
   const W=MAPW,H=MAPH;
   let seed=20251;
@@ -317,68 +385,12 @@ function worldSvg(){
     '<radialGradient id="des" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#bda26a"/><stop offset="1" stop-color="#8d7746"/></radialGradient>'+
     '<filter id="soft" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="62"/></filter>'+
     '</defs>';
-  s+='<rect width="'+W+'" height="'+H+'" fill="url(#mgG)"/><rect width="'+W+'" height="'+H+'" fill="url(#mgT)"/>';
-  const dP='M'+(W*0.58)+' '+(H*0.46)+' q'+(W*0.14)+' '+(-H*0.14)+' '+(W*0.34)+' '+(-H*0.10)+' q'+(W*0.10)+' '+(H*0.10)+' '+(W*0.02)+' '+(H*0.20)+' q'+(-W*0.20)+' '+(H*0.12)+' '+(-W*0.40)+' '+(H*0.04)+' q'+(-W*0.06)+' '+(-H*0.10)+' '+(W*0.04)+' '+(-H*0.14)+' z';
-  s+='<path d="'+dP+'" fill="url(#des)" opacity=".95"/>';
-  for(let i=0;i<16;i++){const dx=W*0.60+rnd()*W*0.32, dy=H*0.34+rnd()*H*0.26;
-    s+='<path d="M'+dx+' '+dy+' q40 -14 92 0" fill="none" stroke="#c9b183" stroke-width="4" opacity=".45" stroke-linecap="round"/>';}
-  const ridges=[[0.06,0.30,0.42,0.17],[0.55,0.60,0.28,0.11],[0.10,0.78,0.34,0.12],[0.62,0.94,0.32,0.09],[0.30,0.05,0.28,0.09]];
-  ridges.forEach(r=>{
-    const x0=r[0]*W,y0=r[1]*H,span=r[2]*W,amp=r[3]*H;
-    const n=Math.max(5,Math.round(span/120));
-    s+='<path d="M'+x0+' '+y0+' q'+(span*0.25)+' '+(-amp*1.25)+' '+(span*0.5)+' '+(-amp*0.35)+' q'+(span*0.28)+' '+(amp*0.55)+' '+(span*0.5)+' '+(amp*0.15)+' l0 46 q'+(-span*0.5)+' '+(amp*0.2)+' '+(-span)+' '+(-amp*0.1)+' z" fill="#0d1a08" opacity=".35"/>';
-    s+='<path d="M'+x0+' '+(y0+amp*0.55)+' q'+(span*0.25)+' '+(-amp*0.5)+' '+(span*0.5)+' '+(-amp*0.12)+' q'+(span*0.25)+' '+(amp*0.22)+' '+(span*0.5)+' '+(amp*0.02)+'" fill="none" stroke="#0d1a08" stroke-width="2.5" opacity=".3"/>';
-    for(let i=0;i<n;i++){
-      const t=i/(n-1), px=x0+t*span, py=y0+Math.sin(t*3.1)*amp*0.42-amp*0.1;
-      const h=amp*(0.55+0.75*Math.sin(t*5.2+1)), w=h*0.95;
-      s+='<path d="M'+px+' '+py+' l'+(w*0.5)+' '+(-h)+' l'+(w*0.5)+' '+h+' z" fill="url(#mtA)"/>';
-      s+='<path d="M'+(px+w*0.5)+' '+(py-h)+' l'+(w*0.5)+' '+h+' l'+(-w*0.22)+' '+(-h*0.15)+' z" fill="url(#mtB)" opacity=".85"/>';
-      if(h>amp*0.85){s+='<path d="M'+(px+w*0.34)+' '+(py-h*0.68)+' l'+(w*0.16)+' '+(-h*0.32)+' l'+(w*0.17)+' '+(h*0.32)+' z" fill="#e6e1d4" opacity=".85"/>';}
-    }
-  });
-  for(let i=0;i<14;i++){const hx=rnd()*W, hy=rnd()*H, hr=60+rnd()*90;
-    if(inSand(hx,hy))continue;
-    s+='<ellipse cx="'+hx+'" cy="'+(hy+hr*0.28)+'" rx="'+(hr*1.15)+'" ry="'+(hr*0.42)+'" fill="#0d1a08" opacity=".22"/>';
-    s+='<ellipse cx="'+hx+'" cy="'+hy+'" rx="'+hr+'" ry="'+(hr*0.5)+'" fill="#436a29"/>';
-    s+='<ellipse cx="'+hx+'" cy="'+(hy-hr*0.12)+'" rx="'+(hr*0.72)+'" ry="'+(hr*0.32)+'" fill="#5b8a37" opacity=".9"/>';}
-  for(let i=0;i<16;i++){
-    const mx=W*(0.58+rnd()*0.34), my=H*(0.33+rnd()*0.28);
-    if(!inSand(mx,my))continue;
-    const mw=26+rnd()*46, mh=12+rnd()*22;
-    s+='<ellipse cx="'+mx.toFixed(0)+'" cy="'+(my+mh*0.5).toFixed(0)+'" rx="'+(mw*0.95).toFixed(0)+'" ry="'+(mh*0.42).toFixed(0)+'" fill="#7d6738" opacity=".38"/>';
-    s+='<path d="M'+(mx-mw).toFixed(0)+' '+(my+mh*0.5).toFixed(0)+' q'+(mw*0.35).toFixed(0)+' '+(-mh).toFixed(0)+' '+(mw*0.85).toFixed(0)+' '+(-mh*0.55).toFixed(0)+' q'+(mw*0.5).toFixed(0)+' '+(-mh*0.1).toFixed(0)+' '+(mw*1.15).toFixed(0)+' '+(mh*0.55).toFixed(0)+' z" fill="#c3a974" opacity=".5"/>';
-    s+='<path d="M'+(mx-mw*0.6).toFixed(0)+' '+(my+mh*0.2).toFixed(0)+' q'+(mw*0.4).toFixed(0)+' '+(-mh*0.7).toFixed(0)+' '+(mw*0.8).toFixed(0)+' '+(-mh*0.3).toFixed(0)+'" fill="none" stroke="#e0c894" stroke-width="2.4" opacity=".4"/>';
-  }
-  for(let i=0;i<9;i++){
-    const ox=W*(0.60+rnd()*0.32), oy=H*(0.34+rnd()*0.26);
-    if(!inSand(ox,oy))continue;
-    const orx=44+rnd()*40;
-    s+='<ellipse cx="'+ox.toFixed(0)+'" cy="'+oy.toFixed(0)+'" rx="'+orx.toFixed(0)+'" ry="'+(orx*0.4).toFixed(0)+'" fill="#a98f57" opacity=".45"/>';
-    s+='<ellipse cx="'+ox.toFixed(0)+'" cy="'+(oy+3).toFixed(0)+'" rx="'+(orx*0.6).toFixed(0)+'" ry="'+(orx*0.24).toFixed(0)+'" fill="#6f7f3c" opacity=".5"/>';
-    for(let k=0;k<3;k++){
-      const px=ox+(rnd()-0.5)*orx*1.2, py=oy+(rnd()-0.5)*orx*0.5;
-      s+='<g transform="translate('+px.toFixed(0)+','+py.toFixed(0)+')"><ellipse cx="0" cy="2" rx="9" ry="3" fill="#5c4a22" opacity=".4"/><path d="M0 2 V-22" stroke="#6b5a2c" stroke-width="3"/><path d="M0 -22 q-14 -8 -20 -2 M0 -22 q14 -8 20 -2 M0 -22 q-10 -12 -3 -18 M0 -22 q10 -12 3 -18" stroke="#4d7a34" stroke-width="3" fill="none" stroke-linecap="round"/></g>';
-    }
-  }
-  s+='<path d="'+dP+'" fill="none" stroke="#c9b183" stroke-width="3" opacity=".35"/>';
-  for(let i=0;i<10;i++){const dx=W*0.62+rnd()*W*0.30, dy=H*0.36+rnd()*H*0.24;
-    s+='<path d="M'+dx+' '+dy+' q34 -20 84 -4" fill="none" stroke="#d9c294" stroke-width="7" opacity=".35" stroke-linecap="round"/>';
-    s+='<path d="M'+(dx+8)+' '+(dy+22)+' q30 -16 70 -3" fill="none" stroke="#6f5c33" stroke-width="5" opacity=".3" stroke-linecap="round"/>';}
-  const rivers=['M'+(W*0.12)+' 0 q'+(W*0.10)+' '+(H*0.22)+' '+(-W*0.02)+' '+(H*0.42)+' q'+(-W*0.10)+' '+(H*0.2)+' '+(W*0.06)+' '+(H*0.38)+' q'+(W*0.1)+' '+(H*0.12)+' '+(W*0.02)+' '+(H*0.2),
-    'M'+W+' '+(H*0.55)+' q'+(-W*0.18)+' '+(H*0.06)+' '+(-W*0.3)+' '+(H*0.2)+' q'+(-W*0.12)+' '+(H*0.14)+' '+(-W*0.24)+' '+(H*0.1)];
-  rivers.forEach(d=>{
-    s+='<path d="'+d+'" fill="none" stroke="#123449" stroke-width="34" stroke-linecap="round" opacity=".9"/>';
-    s+='<path d="'+d+'" fill="none" stroke="url(#riv)" stroke-width="24" stroke-linecap="round"/>';
-    s+='<path d="'+d+'" fill="none" stroke="#6fb3d8" stroke-width="4" opacity=".3" stroke-linecap="round"/>';});
-  const lx=W*0.78, ly=H*0.32;
-  s+='<ellipse cx="'+lx+'" cy="'+ly+'" rx="210" ry="126" fill="#123449" opacity=".95"/>';
-  s+='<ellipse cx="'+lx+'" cy="'+ly+'" rx="196" ry="112" fill="url(#riv)"/>';
-  s+='<ellipse cx="'+(lx-40)+'" cy="'+(ly-30)+'" rx="70" ry="26" fill="#7fc4e6" opacity=".22"/>';
-  const groves=[[0.18,0.55],[0.42,0.30],[0.30,0.85],[0.72,0.72],[0.88,0.55],[0.55,0.62],[0.08,0.86],[0.46,0.94]];
-  groves.forEach(g=>{const cx=g[0]*W, cy=g[1]*H;
-    if(inSand(cx,cy))return;
-    for(let i=0;i<9;i++){const tx=cx+(rnd()-0.5)*230, ty=cy+(rnd()-0.5)*150, sc=0.7+rnd()*0.6;
-      s+='<g transform="translate('+tx.toFixed(0)+','+ty.toFixed(0)+') scale('+sc.toFixed(2)+')"><ellipse cx="0" cy="4" rx="16" ry="5" fill="#0d1a08" opacity=".35"/><rect x="-2.5" y="-6" width="5" height="10" fill="#4a3218"/><circle cx="0" cy="-14" r="13" fill="#2f5a22"/><circle cx="-9" cy="-8" r="9" fill="#27501d"/><circle cx="9" cy="-8" r="9" fill="#356426"/></g>';}});
+  /* ===== أرض حقيقية: خريطة تضاريس مولّدة ===== */
+  s+='<defs><radialGradient id="terrVig" cx=".5" cy=".5" r=".78"><stop offset=".55" stop-color="#0a1206" stop-opacity="0"/><stop offset="1" stop-color="#0a1206" stop-opacity=".55"/></radialGradient>'+
+    '<linearGradient id="terrWarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a12" stop-opacity=".28"/><stop offset=".45" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#1a1206" stop-opacity=".34"/></linearGradient></defs>';
+  s+='<image href="img/map/terrain.webp" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="xMidYMid slice"/>';
+  s+='<rect width="'+W+'" height="'+H+'" fill="url(#terrWarm)"/>';
+  s+='<rect width="'+W+'" height="'+H+'" fill="url(#terrVig)"/>';
   const h=S.home||{x:W/2,y:H/2};
   const near=(S.world||[]).slice().sort((a,b)=>(Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))).slice(0,7);
   near.forEach(sp=>{const mx=(h.x+sp.x)/2+(sp.y-h.y)*0.12, my=(h.y+sp.y)/2-(sp.x-h.x)*0.12;
@@ -390,92 +402,52 @@ function worldSvg(){
     '<stop offset=".8" stop-color="#6d90ab" stop-opacity=".46"/>'+
     '<stop offset="1" stop-color="#7697b1" stop-opacity=".62"/></radialGradient></defs>';
   s+='<circle cx="'+h.x+'" cy="'+h.y+'" r="'+(W*0.16)+'" fill="#e8c877" opacity=".05"/>';
-  for(let i=0;i<420;i++){
-    const gx=rnd()*W, gy=rnd()*H, sc=0.7+rnd()*0.9;
-    if(inSand(gx,gy))continue;
-    s+='<path d="M'+gx.toFixed(0)+' '+gy.toFixed(0)+' l'+(3*sc).toFixed(1)+' '+(-7*sc).toFixed(1)+' l'+(3*sc).toFixed(1)+' '+(7*sc).toFixed(1)+'" fill="none" stroke="'+(rnd()<0.5?'#3f6b26':'#2b4a1a')+'" stroke-width="2" opacity=".55" stroke-linecap="round"/>';
-  }
-  for(let i=0;i<120;i++){
-    const rx=W*0.56+rnd()*W*0.40, ry=H*0.30+rnd()*H*0.34;
-    s+='<circle cx="'+rx.toFixed(0)+'" cy="'+ry.toFixed(0)+'" r="'+(1.6+rnd()*2.2).toFixed(1)+'" fill="#8d7746" opacity=".5"/>';
-  }
   let sb='',lnHtml='';
-  const pinSvg=(sp,t,col,taken)=>{
-    let o='';
-    o+='<ellipse cx="0" cy="16" rx="42" ry="14" fill="#0a1206" opacity=".45"/>';
-    o+='<ellipse cx="0" cy="12" rx="38" ry="13" fill="'+(taken?'#1f3a16':'#1a1409')+'" stroke="'+col+'" stroke-width="3"/>';
-    if(sp.type==='monster'){
-      // جبل مسنن عالي — أعلى وأعرض حاجة، قمة مكسورة
-      o+='<path d="M-34 14 L-15 -28 L-5 -16 L9 -66 L25 -8 L34 14 Z" fill="#2b1a3d" stroke="'+col+'" stroke-width="4" stroke-linejoin="round"/>';
-      o+='<path d="M9 -66 L25 -8 L34 14 L13 14 L5 -20 Z" fill="#180e26" opacity=".95"/>';
-      o+='<circle cx="0" cy="0" r="5.5" fill="#ff9a3c"/><circle cx="0" cy="0" r="11" fill="#ff9a3c" opacity=".25"/>';
-    }else if(sp.type==='castle'){
-      // سور عريض بأبراج ومسننات — عريض وقمته مسطحة
-      o+='<path d="M-40 14 V-4 H-32 V-16 H-24 V-4 H-13 V-36 H-7 V-27 H7 V-36 H13 V-4 H24 V-16 H32 V-4 H40 V14 Z" fill="#3c1a12" stroke="'+col+'" stroke-width="4" stroke-linejoin="round"/>';
-      o+='<path d="M13 -36 V-4 H24 V-16 H32 V-4 H40 V14 H13 Z" fill="#240f09" opacity=".9"/>';
-      o+='<path d="M-8 14 V-2 a8 8 0 0 1 16 0 V14 Z" fill="#0a0603"/>';
-      o+='<rect x="-3" y="-30" width="6" height="10" fill="'+col+'" opacity=".85"/>';
-    }else if(sp.type==='village'){
-      // خيمتين منخفضتين عريضتين — أقصر حاجة على الخريطة
-      o+='<path d="M-38 14 V0 L-22 -24 L-6 0 V14 Z" fill="#3a2c14" stroke="'+col+'" stroke-width="4" stroke-linejoin="round"/>';
-      o+='<path d="M-2 14 V4 L16 -20 L34 4 V14 Z" fill="#2b2110" stroke="'+col+'" stroke-width="4" stroke-linejoin="round"/>';
-      o+='<path d="M-24 14 V4 a6 6 0 0 1 12 0 V14 Z" fill="#0a0603"/>';
-      o+='<path d="M16 14 V4 a6 6 0 0 1 12 0 V14 Z" fill="#0a0603"/>';
-    }else if(sp.type==='forest'){
-      // تلات صنوبر طوال رفيعة — قمم مدببة متعددة
-      o+='<path d="M0 -78 L17 -42 L-17 -42 Z" fill="#183010" stroke="'+col+'" stroke-width="4" stroke-linejoin="round"/>';
-      o+='<path d="M-24 -30 L-8 -58 L8 -30 Z" fill="#142a0d" stroke="'+col+'" stroke-width="3.4" stroke-linejoin="round"/>';
-      o+='<path d="M8 -30 L24 -58 L40 -30 Z" fill="#142a0d" stroke="'+col+'" stroke-width="3.4" stroke-linejoin="round"/>';
-      o+='<path d="M-34 14 L-18 -22 L-2 14 Z" fill="#102208" stroke="'+col+'" stroke-width="3.4" stroke-linejoin="round"/>';
-      o+='<path d="M0 14 L16 -22 L32 14 Z" fill="#102208" stroke="'+col+'" stroke-width="3.4" stroke-linejoin="round"/>';
-    }else if(sp.type==='mine'){
-      // تل منخفض عريض بمدخل + برج خشب
-      o+='<path d="M-38 14 A38 32 0 0 1 38 14 Z" fill="#1e2a30" stroke="'+col+'" stroke-width="4"/>';
-      o+='<path d="M-15 14 A15 18 0 0 1 15 14 Z" fill="#07090b"/>';
-      o+='<path d="M-15 14 A15 18 0 0 1 15 14" fill="none" stroke="#b9a06a" stroke-width="3"/>';
-      o+='<path d="M-14 -18 L14 -18 M-10 -30 L10 -30 M-12 -30 L-14 -18 M12 -30 L14 -18" stroke="#b9a06a" stroke-width="3" stroke-linecap="round" fill="none"/>';
-    }else{
-      // برج مربع طويل ضيق
-      o+='<path d="M-12 14 V-40 H-6 V-52 H6 V-40 H12 V14 Z" fill="#252520" stroke="'+col+'" stroke-width="3.6" stroke-linejoin="round"/>';
-      o+='<path d="M-4 14 V2 a4 4 0 0 1 8 0 V14 Z" fill="#08060a"/>';
-    }
-    if(taken)o+='<circle cx="0" cy="12" r="42" fill="none" stroke="#8fe07a" stroke-width="3" opacity=".85"/>';
-    return o;
-  };
   (S.world||[]).forEach(sp=>{
     const t=SPOT_TYPES[sp.type]||SPOT_TYPES.neutral, taken=sp.taken, col=taken?'#8fe07a':t.col;
     const canDo=sp.power<=armyPower()*0.95;
     sb+='<g class="sppin" data-spot="'+sp.id+'" data-sx="'+sp.x+'" data-sy="'+sp.y+'" style="cursor:pointer" transform="translate('+sp.x+','+sp.y+')">';
-    sb+='<g transform="scale(0.82)">'+pinSvg(sp,t,col,taken)+'</g>';
-    // شارة المستوى: أكبر عنصر على الدبوس
-    sb+='<g transform="translate(25,-42)">';
-    sb+='<circle r="20" fill="'+(canDo?'#f0d08a':'#191307')+'" stroke="'+(canDo?'#fff2cc':'#8a7550')+'" stroke-width="3.4"/>';
-    sb+='<circle r="24" fill="none" stroke="'+(canDo?'#f0d08a':'#6b5a3a')+'" stroke-width="1.6" opacity=".55"/>';
-    sb+='<text y="8" text-anchor="middle" font-size="24" font-weight="800" fill="'+(canDo?'#241a05':'#e6d3a6')+'" font-family="Tahoma,sans-serif">'+ar(sp.lv)+'</text>';
+    sb+='<g transform="scale(1.02)">'+pinSvg(sp,t,col,taken)+'</g>';
+    // راية حرب على عمود بدل شارة المستوى الدائرية
+    sb+='<g transform="translate(-40,-58)">';
+    sb+='<path d="M0 0 V74" stroke="#2a2010" stroke-width="6.4" stroke-linecap="round"/>';
+    sb+='<path d="M0 0 V74" stroke="#e8c877" stroke-width="3.4" stroke-linecap="round"/>';
+    sb+='<ellipse cx="0" cy="74" rx="8" ry="3" fill="#0a0703" opacity=".45"/>';
+    sb+='<path d="M0 2 L44 12 L0 22 Z" fill="'+(canDo?'#d8a94f':'#4a3a1c')+'" stroke="#1a1206" stroke-width="2" stroke-linejoin="round"/>';
+    sb+='<text x="14" y="17" text-anchor="middle" font-size="15" font-weight="800" fill="'+(canDo?'#1a1206':'#e6d3a6')+'" font-family="Tahoma,sans-serif">'+ar(sp.lv)+'</text>';
     sb+='</g>';
-    const lw=Math.max(120,sp.name.length*15), lh=44, ly=62;
+    const lw=Math.max(104,sp.name.length*13.5), lh=38, ly=56;
     lnHtml+='<path class="spln" data-ln="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.6" opacity=".8" stroke-linecap="round" style="display:none"/>';
     lnHtml+='<path class="splink" data-lnk="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-dasharray="4 5" opacity=".55" stroke-linecap="round" style="display:none"/>';
     sb+='<g class="splbl" data-lx="0" data-ly="'+(ly-20+lh/2)+'" data-w="'+lw+'" data-h="'+lh+'" data-pinx="0" data-piny="-70">';
-    sb+='<rect x="'+(-lw/2)+'" y="'+(ly-20)+'" width="'+lw+'" height="'+lh+'" rx="11" fill="rgba(6,5,2,.92)" stroke="'+col+'" stroke-opacity=".75" stroke-width="2.6"/>';
-    sb+='<text x="0" y="'+(ly+9)+'" text-anchor="middle" font-size="29" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+sp.name+'</text></g>';
+    sb+='<rect x="'+(-lw/2)+'" y="'+(ly-18)+'" width="'+lw+'" height="'+lh+'" rx="9" fill="rgba(6,5,2,.86)" stroke="'+col+'" stroke-opacity=".7" stroke-width="1.8"/>';
+    sb+='<text x="0" y="'+(ly+7)+'" text-anchor="middle" font-size="24" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+sp.name+'</text></g>';
     sb+='</g>';
   });
   s+='<g id="mapLines">'+lnHtml+'</g>'+sb;
   s+='<g transform="translate('+h.x+','+h.y+')">'+
-    '<circle r="112" fill="#e8c877" opacity=".06"/>'+
-    '<circle r="86" fill="#e8c877" opacity=".08"/>'+
-    '<circle r="70" fill="#0e1626" stroke="#e8c877" stroke-width="4"/>'+
-    '<circle r="70" fill="none" stroke="#f0d08a" stroke-width="1.6" stroke-dasharray="6 10" opacity=".8"/>'+
-    '<path d="M-40 26 L-40 -6 L-30 -6 L-30 -22 L-16 -22 L-16 -6 L-6 -6 L-6 -34 L0 -44 L6 -34 L6 -6 L16 -6 L16 -22 L30 -22 L30 -6 L40 -6 L40 26 Z" fill="#1b2436" stroke="#f0d08a" stroke-width="2.6" stroke-linejoin="round"/>'+
-    '<path d="M-40 -6 L-30 -6 L-30 -22 L-16 -22 L-16 -6 L-6 -6 L-6 -34 L0 -44 L6 -34 L6 -6 L16 -6 L16 -22 L30 -22 L30 -6 L40 -6" fill="none" stroke="#ffe9b0" stroke-width="1.4" opacity=".7"/>'+
-    '<rect x="-30" y="-18" width="7" height="8" fill="#e8c877" opacity=".9"/>'+
-    '<rect x="23" y="-18" width="7" height="8" fill="#e8c877" opacity=".9"/>'+
-    '<rect x="-7" y="-2" width="14" height="28" rx="7" fill="#0a0f1a" stroke="#e8c877" stroke-width="1.6"/>'+
-    '<circle cx="0" cy="-30" r="4" fill="#ffe9b0"/>'+
-    '<rect x="-52" y="58" width="104" height="30" rx="9" fill="rgba(8,6,2,.92)" stroke="#e8c877" stroke-width="2"/>'+
-    '<text y="79" text-anchor="middle" font-size="22" font-weight="800" fill="#ffeecd" font-family="Tahoma,sans-serif">مدينتك</text></g>';
-  s+='<rect width="'+W+'" height="'+H+'" fill="url(#vign)"/>';
+    '<circle r="132" fill="#e8c877" opacity=".05"/>'+
+    '<circle r="98" fill="#e8c877" opacity=".07"/>'+
+    '<ellipse cx="2" cy="40" rx="66" ry="22" fill="#0a0703" opacity=".45"/>'+
+    '<circle r="64" fill="#12100a" opacity=".82"/>'+
+    '<circle r="64" fill="none" stroke="#d8a94f" stroke-width="3"/>'+
+    '<circle r="58" fill="none" stroke="#f1d49a" stroke-width="1.2" opacity=".55"/>'+
+    /* حصن المدينة بنفس أسلوب المعسكرات */
+    '<g transform="scale(1.18) translate(-1,10)">'+
+      '<ellipse cx="1" cy="13" rx="40" ry="12" fill="#000" opacity=".42"/>'+
+      '<path d="M-34 12 V-8 H-26 V-20 H-14 V-8 H-4 V-34 H6 V-8 H16 V-20 H28 V-8 H36 V12 Z" fill="#eed8a6"/>'+
+      '<path d="M4 12 V-8 H16 V-20 H28 V-8 H36 V12 Z" fill="#a98a4e"/>'+
+      '<path d="M-4 12 V-34 H6 V12 Z" fill="#d6bb7e"/>'+
+      '<path d="M-34 12 V-8 H-26 V-20 H-14 V-8 H-4 V-34 H6 V-8 H16 V-20 H28 V-8 H36 V12" fill="none" stroke="#3a2c12" stroke-width="2.4"/>'+
+      '<path d="M-2 12 V-2 a7 7 0 0 1 14 0 V12 Z" fill="#241a08"/>'+
+      '<rect x="-1" y="-27" width="6" height="9" fill="#fff2d2"/>'+
+      '<rect x="20" y="-4" width="6" height="8" fill="#ffe08a"/>'+
+      '<path d="M1 -34 V-48" stroke="#f1d49a" stroke-width="2.6"/>'+
+      '<path d="M1 -48 L19 -43 L1 -38 Z" fill="#d8a94f"/>'+
+    '</g>'+
+    '<rect x="-58" y="70" width="116" height="34" rx="10" fill="rgba(8,6,2,.9)" stroke="#d8a94f" stroke-width="1.6"/>'+
+    '<text y="94" text-anchor="middle" font-size="24" font-weight="800" fill="#ffeecd" font-family="Tahoma,sans-serif">مدينتك</text></g>';
+  s+='<rect width="'+W+'" height="'+H+'" fill="url(#vign)" pointer-events="none"/>';
   s+='<rect x="8" y="8" width="'+(W-16)+'" height="'+(H-16)+'" fill="none" stroke="#e8c87733" stroke-width="4" rx="18"/>';
   s+='</svg>';
   return s;
@@ -488,7 +460,8 @@ function openSpot(id){
   const loot=sp.loot;
   const lootTotal=loot.food+loot.wood+loot.stone+loot.ore+loot.gold;
   let html='<div class="sh-head"><div><div class="sh-title">'+sp.name+'</div><div class="sh-sub">'+t.ar+' · مستوى '+ar(sp.lv)+' · إحداثيات '+ar(sp.x)+'، '+ar(sp.y)+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
-  html+='<div class="row" style="gap:8px"><div style="width:56px;height:56px;border-radius:12px;background:radial-gradient(circle at 40% 30%,'+t.col+'55,#120c05);display:grid;place-items:center;border:1px solid '+t.col+'88">'+icon(t.ic==='hut'?'castle':t.ic==='tree'?'tree':t.ic==='mine'?'stone':t.ic==='claw'?'sword':t.ic==='drop'?'food':'flag','sic')+'</div>'+
+  const SPOT_ICON={castle:'img/buildings/castle.webp',village:'img/buildings/house1.webp',mine:'img/buildings/mine.webp',forest:'img/spots/forest.webp',monster:'img/spots/monster.webp',neutral:'img/buildings/stable.webp'};
+  html+='<div class="row" style="gap:8px"><div class="sptile"><img src="'+(SPOT_ICON[sp.type]||SPOT_ICON.neutral)+'" alt=""></div>'+
     '<div style="flex:1"><div class="row"><span class="tiny">قوة الحامية</span><span class="sp"></span><b class="gold">'+fmt(sp.power)+'</b></div>'+
     '<div class="row" style="margin-top:3px"><span class="tiny">قوة الجيش</span><span class="sp"></span><b style="color:'+(armyPower()>sp.power?'#8fe07a':'#ff9d8c')+'">'+fmt(armyPower())+'</b></div>'+
     '<div class="row" style="margin-top:3px"><span class="tiny">المسافة</span><span class="sp"></span><b class="gold">'+ar(mapDist(S.home,sp))+' فرسخ</b></div></div></div>';

@@ -69,7 +69,7 @@ function openHeroes(){setNav("heroes");
   });
   html+='</div>';
   html+='<div style="height:10px"></div>';
-  renderView(html);
+  renderView(html,openHeroes);
   const sh=Q('#view');
   QA('[data-hero]',sh).forEach(b=>b.onclick=()=>openHero(+b.dataset.hero));
   QA('[data-team]',sh).forEach(b=>b.onclick=()=>toggleTeam(+b.dataset.team));
@@ -285,7 +285,7 @@ function openResearch(){setNav("research");
     html+='</div>';
   }
   html+='</div>';
-  renderView(html);
+  renderView(html,openResearch);
   QA('[data-res]').forEach(b=>b.onclick=()=>startResearch(b.dataset.res));
 }
 function researchCost(k,lv){

@@ -2,24 +2,44 @@
 'use strict';
 /* ملفات المباني: CC0 — FeudalWars، تفاصيل في CREDITS.md */
 const BLD_PNG={
-  castle:      {f:'castle',            ar:422/500, k:1.12},
-  barracks:    {f:'barracks',          ar:250/315, k:0.96},
-  range:       {f:'archery_range',     ar:222/305, k:0.96},
-  stable:      {f:'stable',            ar:252/318, k:0.96},
-  workshop:    {f:'blacksmith',        ar:259/305, k:0.94},
-  watchtower:  {f:'watchtower', ar:225/300, k:0.91},
-  farm:        {f:'house1',            ar:141/178, k:0.72},
-  lumber:      {f:'house1b',           ar:140/175, k:0.72},
-  manor:       {f:'house1c',           ar:137/178, k:0.86},
-  vault:       {f:'house1b',           ar:140/175, k:0.83},
-  infirmary:   {f:'house1c',           ar:137/178, k:0.83},
-  academy:     {f:'house1',            ar:141/178, k:0.83},
-  embassy:     {f:'house1b',           ar:140/175, k:0.83}
+  castle:      {f:'castle',            ar:1214/1217, k:0.98},
+  barracks:    {f:'barracks',          ar:380/363,  k:0.88},
+  range:       {f:'archery_range',     ar:337/336,  k:0.86},
+  stable:      {f:'stable',            ar:412/411,  k:0.90},
+  workshop:    {f:'blacksmith',        ar:397/360,  k:0.84},
+  watchtower:  {f:'watchtower',        ar:1.97,      k:0.62},
+  farm:        {f:'house1',            ar:499/343,  k:0.62},
+  lumber:      {f:'house1b',           ar:489/345,  k:0.62},
+  manor:       {f:'house1d',           ar:486/345,  k:0.70},
+  vault:       {f:'house1b',           ar:489/345,  k:0.66},
+  infirmary:   {f:'house1c',           ar:513/345,  k:0.66},
+  academy:     {f:'house1',            ar:499/343,  k:0.68},
+  embassy:     {f:'house1b',           ar:489/345,  k:0.66},
+  mine:        {f:'mine',              ar:1172/1240,k:0.74},
+  gold:        {f:'gold',              ar:1160/1231,k:0.74}
 };
 const ART_MODE=(function(){
   const m=(location.search.match(/[?&]art=([a-z]+)/)||[])[1];
   return m||'png';
 })();
+function bldShadow(cx,baseY,W){
+  /* ظل واحد الاتجاه للضوء (من أعلى اليسار): ظل ممتد لأسفل اليمين + ظل تلامس */
+  const dx=W*0.44, dy=W*0.22, hw=W*0.42;
+  const cast='<g filter="url(#bldBlur2)" opacity=".52"><path d="M'+(cx-hw).toFixed(1)+' '+(baseY-2).toFixed(1)+
+    ' L'+(cx+hw).toFixed(1)+' '+(baseY-2).toFixed(1)+
+    ' L'+(cx+hw+dx).toFixed(1)+' '+(baseY-2+dy).toFixed(1)+
+    ' L'+(cx-hw+dx).toFixed(1)+' '+(baseY-2+dy).toFixed(1)+' Z" fill="#050903"/></g>';
+  const touch='<ellipse cx="'+cx.toFixed(1)+'" cy="'+(baseY+1).toFixed(1)+'" rx="'+(W*0.40).toFixed(1)+'" ry="'+(W*0.078).toFixed(1)+'" fill="#060a03" opacity=".52" filter="url(#bldBlur)"/>';
+  return cast+touch;
+}
+function pngGrade(){
+  const g=LK('bld')||{sat:1.04,slope:[1.06,1,.95],inter:[.01,.01,.02]};
+  A_def('<filter id="bldGrade" color-interpolation-filters="sRGB">'+
+    '<feColorMatrix type="saturate" values="'+g.sat+'"/><feComponentTransfer>'+
+    ['R','G','B'].map((ch,i)=>'<feFunc'+ch+' type="linear" slope="'+g.slope[i]+'" intercept="'+g.inter[i]+'"/>').join('')+
+    '</feComponentTransfer></filter>');
+  return ' filter="url(#bldGrade)"';
+}
 function pngBldSvg(key){
   return function(gx,gy,w,d,lvl){
     const a=P(gx,gy,0).split(',').map(Number);
@@ -30,9 +50,9 @@ function pngBldSvg(key){
     const cx=(a[0]+fr[0])/2, cy=(a[1]+fr[1])/2;
     const W=dw*1.34, H=W*0.90;
     const x=cx-W/2, y=fr[1]-H+3;
-    const sh='<ellipse cx="'+cx.toFixed(1)+'" cy="'+(fr[1]+1).toFixed(1)+'" rx="'+(W*0.50).toFixed(1)+'" ry="'+(W*0.115).toFixed(1)+'" fill="#0a0f06" opacity=".46" filter="url(#bldBlur)"/>';
+    const sh=bldShadow(cx,fr[1],W);
     ART.__selfMat=1;
-    return sh+'<g'+matFilter(key)+'><image href="img/buildings/'+key+'.png" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+W.toFixed(1)+'" height="'+H.toFixed(1)+'" preserveAspectRatio="xMidYMax meet"/></g>';
+    return sh+'<g'+pngGrade()+'><image href="img/buildings/'+key+'.webp" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+W.toFixed(1)+'" height="'+H.toFixed(1)+'" preserveAspectRatio="xMidYMax meet"/></g>';
   };
 }
 
@@ -41,7 +61,24 @@ function bldProps(k,x,y,W,H,bx,by){
   const s=W/82, o=[];
   const rect=(px,py,w,h,f,extra)=>o.push('<rect x="'+(bx+px*s).toFixed(1)+'" y="'+(by+py*s).toFixed(1)+'" width="'+(w*s).toFixed(1)+'" height="'+(h*s).toFixed(1)+'" fill="'+f+'" '+(extra||'')+'/>');
   const ell=(px,py,rx,ry,f)=>o.push('<ellipse cx="'+(bx+px*s).toFixed(1)+'" cy="'+(by+py*s).toFixed(1)+'" rx="'+(rx*s).toFixed(1)+'" ry="'+(ry*s).toFixed(1)+'" fill="'+f+'"/>');
-  const pole=(px,h,col)=>{rect(px,-h,1.6,h,'#6b4a2a');o.push('<path d="M'+(bx+px*s).toFixed(1)+' '+(by+(-h+2)*s).toFixed(1)+' l'+(11*s).toFixed(1)+' '+(3*s).toFixed(1)+' l'+(-11*s).toFixed(1)+' '+(3*s).toFixed(1)+' z" fill="'+col+'"/>');};
+  /* علم قماش مموّج بدل المستطيل المسطّح: ظل + خيط علوي مضيء + سنّة في الطرف */
+  const pole=(px,h,col)=>{
+    const X=v=>(bx+v*s).toFixed(1), Y=v=>(by+v*s).toFixed(1);
+    rect(px,-h,1.6,h,'#6b4a2a');
+    rect(px-1.2,-h-1.2,4,1.7,'#8a6a3a');
+    const x0=px+1.3,y0=-h+0.9,w=10.5,hh=6.6;
+    const d='M'+X(x0)+' '+Y(y0)
+      +' C'+X(x0+3.4)+' '+Y(y0-1)+' '+X(x0+7.2)+' '+Y(y0+0.6)+' '+X(x0+w)+' '+Y(y0+0.1)
+      +' L'+X(x0+w*0.74)+' '+Y(y0+hh*0.5)
+      +' L'+X(x0+w)+' '+Y(y0+hh)
+      +' C'+X(x0+6.8)+' '+Y(y0+hh+0.9)+' '+X(x0+3.2)+' '+Y(y0+hh-0.5)+' '+X(x0)+' '+Y(y0+hh*0.9)
+      +' Z';
+    o.push('<g transform="translate('+(0.9*s).toFixed(2)+','+(1.1*s).toFixed(2)+')"><path d="'+d+'" fill="#1a1206" opacity=".28"/></g>');
+    o.push('<path d="'+d+'" fill="'+col+'"/>');
+    o.push('<path d="'+d+'" fill="none" stroke="#fff" stroke-opacity=".30" stroke-width="'+(0.7*s).toFixed(2)+'"/>');
+    o.push('<path d="M'+X(x0+1.6)+' '+Y(y0+2.2)+' C'+X(x0+4)+' '+Y(y0+1.4)+' '+X(x0+6.6)+' '+Y(y0+2.6)+' '+X(x0+8.4)+' '+Y(y0+2.2)+'" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="'+(0.6*s).toFixed(2)+'"/>');
+    o.push('<circle cx="'+X(px+0.8)+'" cy="'+Y(-h-1.8)+'" r="'+(1.15*s).toFixed(2)+'" fill="#d8a94f"/>');
+  };
   if(k==='farm'){
     for(let i=0;i<3;i++){ell(-30+i*13,-4,5,4,'#d9b25a');rect(-33+i*13,-9,6,5,'#c99a3f');}
     rect(18,-9,22,2.4,'#8a6a3a');rect(20,-9,2,9,'#8a6a3a');rect(36,-9,2,9,'#8a6a3a');
@@ -97,9 +134,9 @@ const BLD_NUDGE={farm:[-0.9,-1.0],lumber:[1.2,-1.0],mine:[1.2,0.9],gold:[-0.7,0.
       const x=cx-W/2, y=fr[1]-H+3;
       const _e=1.26;
     const _pt=q=>[(cx+(q[0]-cx)*_e).toFixed(1),(cy+(q[1]-cy)*_e+6).toFixed(1)].join(',');
-    const sh='<ellipse cx="'+cx.toFixed(1)+'" cy="'+(fr[1]+1).toFixed(1)+'" rx="'+(W*0.50).toFixed(1)+'" ry="'+(W*0.115).toFixed(1)+'" fill="#0a0f06" opacity=".46" filter="url(#bldBlur)"/>';
+    const sh=bldShadow(cx,fr[1],W);
       ART.__selfMat=1;
-      return sh+'<g'+matFilter(k)+'><image href="img/buildings/'+spec.f+'.png" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+W.toFixed(1)+'" height="'+H.toFixed(1)+'" preserveAspectRatio="xMidYMax meet"/></g>'+bldProps(k,x,y,W,H,cx,fr[1]);
+      return sh+'<g'+pngGrade()+'><image href="img/buildings/'+spec.f+'.webp" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+W.toFixed(1)+'" height="'+H.toFixed(1)+'" preserveAspectRatio="xMidYMax meet"/></g>'+bldProps(k,x,y,W,H,cx,fr[1]);
     };
   });
 })();

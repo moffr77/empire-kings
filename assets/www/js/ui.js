@@ -1,7 +1,7 @@
 /* ===== ملوك الإمبراطورية — الواجهة العامة ===== */
 'use strict';
 
-let viewOpen=false, curNav='city';
+let viewOpen=false, activeViewRefresh=null;
 
 function toast(msg,kind){
   const box=Q('#toasts');
@@ -27,7 +27,9 @@ function closeSheet(){
 }
 /* سهم الرجوع كـSVG — الحرف › بيتقلب في RTL */
 function backBtn(){return '<button class="back" data-back="1"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';}
-function renderView(html){
+/* Refresh belongs to the screen rendered here, not the selected tab. */
+function renderView(html, refresh=null){
+  activeViewRefresh=refresh;
   const _v=Q('#view');
   if(_v&&!_v.dataset.sh){_v.dataset.sh='1';_v.addEventListener('scroll',updateScrollHint,{passive:true});}
   setTimeout(()=>{try{renderHint();}catch(e){}},0);
@@ -38,6 +40,9 @@ function renderView(html){
   v.innerHTML=html;
   viewOpen=true;
   setTimeout(function(){try{updateScrollHint();}catch(e){}},30);
+  setTimeout(function(){try{updateScrollHint();}catch(e){}},160);
+  setTimeout(function(){try{updateScrollHint();}catch(e){}},520);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){try{updateScrollHint();}catch(e){}});
   QA('[data-back]',v).forEach(b=>b.onclick=closeView);
   QA('[data-x]',v).forEach(b=>b.onclick=closeView);
 }
@@ -45,7 +50,8 @@ function updateScrollHint(){
   const v=Q('#view'), h=Q('#scrollhint');
   if(!v||!h)return;
   if(v.classList.contains('hidden')){h.classList.add('hidden');return;}
-  const more=v.scrollHeight-v.clientHeight-v.scrollTop>6;
+  const extra=v.classList.contains('hasmore')?24:0;
+  const more=(v.scrollHeight-extra)-v.clientHeight-v.scrollTop>6;
   h.classList.toggle('hidden',!more);
   v.classList.toggle('hasmore',more);
   if(more){
@@ -61,7 +67,7 @@ function closeView(){
   v.classList.remove('hasmore');
   v.innerHTML='';
   viewOpen=false;
-  curNav='city';
+  activeViewRefresh=null;
   setNav('city');
   renderAll();
 }
@@ -78,7 +84,7 @@ function renderTop(){
   let h='';
   RESK.forEach(k=>{
     const v=S.res[k];
-    h+='<div class="res'+(v<inc[k]*0.2?' low':'')+'" data-res="'+k+'">'+icon(k,'ric')+'<b>'+fmt(v)+'</b></div>';
+    h+='<div class="res'+(v<inc[k]*0.2?' low':'')+'" data-res="'+k+'" title="'+fmt(v)+'">'+icon(k,'ric')+'<b>'+fmtRes(v)+'</b></div>';
   });
   Q('#resbar').innerHTML=h;
   QA('.res').forEach(r=>r.onclick=()=>openResource(r.dataset.res));
@@ -112,7 +118,7 @@ function setNav(id){
 }
 function navTo(id){
   hintSnooze=false;
-  setNav(id);curNav=id;
+  setNav(id);
   if(id==='city'){closeView();return;}
   if(id==='army')return openArmy();
   if(id==='heroes')return openHeroes();
@@ -134,7 +140,7 @@ function openMore(){setNav("more");
     '<div class="row" style="margin-top:4px"><span class="tiny">انتصارات</span><span class="sp"></span><b class="gold">'+ar(S.stats.wins)+'</b></div>'+
     '<div class="row" style="margin-top:4px"><span class="tiny">غنائم</span><span class="sp"></span><b>'+fmt(S.stats.loot)+'</b></div>'+
     '<div class="row" style="margin-top:4px"><span class="tiny">جنود مدرَّبين</span><span class="sp"></span><b>'+fmt(S.stats.trained)+'</b></div></div>';
-  renderView(html);
+  renderView(html,openMore);
   QA('[data-m]').forEach(b=>b.onclick=()=>{
     const m=b.dataset.m;
     if(m==='quests')openQuests();
@@ -217,22 +223,39 @@ function openHelp(){
 }
 function openSettings(){
   if(!S.sound)S.sound={on:true,vol:0.6};
-  let html='<div class="vhead">'+backBtn()+'<h2>الإعدادات</h2></div>';
-  html+='<div class="card"><div class="row">'+icon('gear','sic')+'<b>المؤثرات الصوتية</b><span class="sp"></span><span class="chip '+(S.sound.on?'g':'')+'" id="sndTag">'+(S.sound.on?'شغالة':'مقفولة')+'</span></div>'+
-    '<div class="row" style="margin-top:8px;gap:9px"><button class="btn sm" id="sndToggle" style="min-width:96px">'+(S.sound.on?'اقفل الصوت':'شغّل الصوت')+'</button>'+
-    '<input id="sndVol" type="range" min="0" max="100" value="'+Math.round((S.sound.vol==null?0.6:S.sound.vol)*100)+'" style="flex:1;accent-color:#e8c877;opacity:'+(S.sound.on?'1':'.45')+'"></div>'+
-    '<div class="tiny" style="margin-top:5px">أصوات مولّدة جوه اللعبة — مفيش ملفات صوت ولا إنترنت.</div></div>';
-  html+='<div class="card" style="margin-top:7px"><div class="row"><b>الحفظ</b><span class="sp"></span><span class="chip g">تلقائي</span></div>'+
-    '<div class="tiny" style="margin-top:5px">اللعبة بتحفظ نفسها على الجهاز بعد كل خطوة.</div></div>';
-  html+='<div class="card" style="margin-top:7px"><div class="row"><b>بدء لعبة جديدة</b></div><div class="tiny" style="margin-top:4px">ده هيمسح كل تقدمك.</div>'+
-    '<button class="btn red block" style="margin-top:7px" id="reset">مسح وبدء جديد</button></div>';
-  html+='<div class="card" style="margin-top:7px"><div class="row"><b>عن اللعبة</b></div><div class="tiny" style="margin-top:4px">ملوك الإمبراطورية — لعبة استراتيجية عربية أوفلاين: مدينة واقتصاد وجيش وأبطال. الإصدار <b class="gold" id="appVer">'+APP_VER+'</b></div></div>';
+  const th=EKTheme.get();
+  const vol=Math.round((S.sound.vol==null?0.6:S.sound.vol)*100);
+  let html='<div class="vhead">'+backBtn()+'<h2>الإعدادات</h2><span class="sp"></span>'+
+    '<span class="chip">'+icon('gear','sic')+'الإصدار '+ar(APP_VER)+'</span></div>';
+  html+='<div class="setcard">';
+  html+='<div class="setrow"><div class="setmain"><b>'+icon('moon','sic')+'مظهر اللعبة</b>'+
+    '<span class="tiny">الليل هو الأساس: أسود وذهب. النهاري ورق عاجي وحبر غامق.</span></div>'+
+    '<div class="setctl seg">'+
+      '<button class="btn sm '+(th==='night'?'gold':'ghost')+'" id="thNight">'+icon('moon','sic')+' ليلي</button>'+
+      '<button class="btn sm '+(th==='day'?'gold':'ghost')+'" id="thDay">'+icon('sun','sic')+' نهاري</button>'+
+    '</div></div>';
+  html+='<div class="setrow"><div class="setmain"><b>'+icon(S.sound.on?'sound':'mute','sic')+'المؤثرات الصوتية</b>'+
+    '<span class="tiny">أصوات مولّدة جوه اللعبة — مفيش ملفات صوت ولا إنترنت.</span></div>'+
+    '<div class="setctl grow">'+
+      '<button class="btn sm '+(S.sound.on?'gold':'ghost')+'" id="sndToggle">'+
+        icon(S.sound.on?'mute':'sound','sic')+(S.sound.on?' اقفل':' شغل')+'</button>'+
+      '<input id="sndVol" type="range" min="0" max="100" value="'+vol+'" dir="ltr" '+
+        'style="accent-color:var(--gold);opacity:'+(S.sound.on?'1':'.45')+'">'+
+      '<b class="gold num">'+ar(vol)+'٪</b></div></div>';
+  html+='<div class="setrow"><div class="setmain"><b>'+icon('scroll','sic')+'الحفظ تلقائي</b></div>'+
+    '<div class="setctl"><span class="chip g">'+icon('check','sic')+'بعد كل خطوة</span></div></div>';
+  html+='<div class="setrow danger"><div class="setmain"><b>'+icon('trash','sic')+'بدء لعبة جديدة</b></div>'+
+    '<div class="setctl"><button class="btn sm red" id="reset">'+icon('trash','sic')+' مسح وبدء جديد</button></div></div>';
+  html+='</div>';
   renderView(html);
+  const tn=Q('#thNight'),td=Q('#thDay');
+  if(tn)tn.onclick=()=>{EKTheme.set('night');sfx('tap');openSettings();};
+  if(td)td.onclick=()=>{EKTheme.set('day');sfx('tap');openSettings();};
   const st=Q('#sndToggle');
   if(st)st.onclick=()=>{S.sound.on=!S.sound.on;save();sfx('tap');openSettings();};
   const sv=Q('#sndVol');
   if(sv){
-    sv.oninput=()=>{S.sound.vol=(+sv.value)/100;};
+    sv.oninput=()=>{S.sound.vol=(+sv.value)/100;const n=sv.parentNode.querySelector('b.num');if(n)n.textContent=ar(+sv.value)+'٪';};
     sv.onchange=()=>{save();sfx('tap');};
   }
   Q('#reset').onclick=()=>{
@@ -261,12 +284,14 @@ function renderAll(){
 function renderRaidBar(){
   const el=Q('#raidbar');
   if(!el)return;
+  const st=Q('#stage');
+  const sync=()=>{if(st)st.classList.toggle('hasraid',!el.classList.contains('hidden'));};
   const viewOpen=!Q('#view').classList.contains('hidden');
-  if(viewOpen||typeof raidPreview!=='function'){el.classList.add('hidden');return;}
+  if(viewOpen||typeof raidPreview!=='function'){el.classList.add('hidden');sync();return;}
   let pv=null;
   try{pv=raidPreview();}catch(e){pv=null;}
-  if(!pv){el.classList.add('hidden');return;}
-  if(pv.pending){el.className='shield';el.innerHTML='<span>الغارة الأولى بعد ما تجهّز جيش</span>';el.classList.remove('hidden');return;}
+  if(!pv){el.classList.add('hidden');sync();return;}
+  if(pv.pending){el.className='shield';el.innerHTML='<span>الغارة الأولى بعد ما تجهّز جيش</span>';el.classList.remove('hidden');sync();return;}
   const mm=ss=>fmtT(ss);
   if(pv.shield){
     el.className='shield';
@@ -281,6 +306,7 @@ function renderRaidBar(){
       '<span> · '+verdict+'</span>';
   }
   el.classList.remove('hidden');
+  sync();
 }
 
 function offlineGains(){
@@ -320,8 +346,8 @@ function renderHint(){
     msg='<div class="hcard"><div class="hcard-t">درّب جيشك الأول</div>'+
       '<div class="hcard-s"><b>'+ar(n)+' مشاة</b> — '+Object.keys(cost).map(k=>fmt(cost[k])+' '+RES[k].ar).join(' · ')+'.'+
       (tg?' يكفي لهزيمة «'+tg.sp.name+'» قوة '+fmt(tg.sp.power)+'.':'')+'</div>'+
-      '<div class="hcard-b"><button class="btn sm green" id="hintTrain">درّب '+ar(n)+' مشاة</button>'+
-      '<button class="btn sm ghost" id="hintX">بعدين</button></div></div>';
+      '<div class="hcard-b"><button class="btn sm green" id="hintTrain">'+icon('sword','sic')+' درب '+ar(n)+' مشاة</button>'+
+      '<button class="btn sm ghost" id="hintX">'+icon('x','sic')+' بعدين</button></div></div>';
     h.className='wide';
     h.innerHTML=msg;
     const b=Q('#hintTrain');

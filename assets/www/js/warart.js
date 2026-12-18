@@ -2,10 +2,10 @@
 'use strict';
 /* ===== وحدات 2D!PIXX (CC BY 3.0 — Jana Ochse) ===== */
 const UNIT_SHEET={
-  inf:{idle:'img/units/warrior_idle.png',atk:'img/units/warrior_atk.png',sc:1.00,tint:null},
-  rng:{idle:'img/units/archer_idle.png', atk:'img/units/archer_atk.png', sc:1.00,tint:null},
-  cav:{idle:'img/units/warrior_idle.png',atk:'img/units/warrior_atk.png',sc:1.16,tint:'rgba(38,86,164,.30)'},
-  sie:{idle:'img/units/warrior_idle.png',atk:'img/units/warrior_atk.png',sc:0.88,tint:'rgba(128,92,34,.34)'}
+  inf:{idle:'inf_idle',atk:'inf_atk'},
+  rng:{idle:'rng_idle',atk:'rng_atk'},
+  cav:{idle:'cav_idle',atk:'cav_atk'},
+  sie:{idle:'sie_idle',atk:'sie_atk'}
 };
 const UNIT_IMGS={};
 function unitImg(src){
@@ -16,26 +16,31 @@ function unitImg(src){
   return UNIT_IMGS[src];
 }
 function unitSprite(team,type,pose){
-  const key='u_'+team+'_'+type+'_'+pose;
+  const night=(document.documentElement.getAttribute('data-theme')!=='day');
+  const key='u_'+team+'_'+type+'_'+pose+(night?'_n':'_d');
   if(WAR.cache[key])return WAR.cache[key];
   const set=UNIT_SHEET[type];if(!set)return null;
-  const im=unitImg(pose===0?set.idle:set.atk);
+  const im=unitImg('img/units/'+(team==='b'?'e_':'p_')+(pose===0?set.idle:set.atk)+'.webp');
   if(!im.complete||!im.naturalWidth)return null;
-  const FW=im.naturalWidth/4,FH=im.naturalHeight/4;
-  const cv=document.createElement('canvas');cv.width=96;cv.height=120;
+  /* مقياس واحد لكل الوحدات — مش كل صورة بتتمطّ لقزازتها، فالفرسان والرماة بنسب حقيقية */
+  const cw=150, ch=230, K=0.30;
+  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
   const c=cv.getContext('2d');
-  const sc=set.sc||1;
-  const w=96*sc,h=120*sc;
-  c.drawImage(im,0,0,FW,FH,(96-w)/2,120-h,w,h);
-  if(set.tint){
-    c.globalCompositeOperation='source-atop';
-    c.fillStyle=set.tint;c.fillRect(0,0,96,120);
-    c.globalCompositeOperation='source-over';
-  }
+  const w=im.naturalWidth*K, h=im.naturalHeight*K;
   if(team==='b'){
+    /* حدّ نور على الجيش اليمين عشان يقرا جنود مش ظلال */
+    c.save();c.globalAlpha=.55;c.filter='brightness(2.6) saturate(.35)';
+    c.drawImage(im,(cw-w)/2-1.5,ch-h-1.5,w,h);
+    c.restore();c.filter='none';
+    c.filter='brightness(1.14) saturate(1.05)';
+  }
+  if(LOOK)c.filter=lkFilter('unit');
+  c.drawImage(im,(cw-w)/2,ch-h,w,h);
+  c.filter='none';
+  if(night){
+    /* الوحدات تتدرّج في نور الليل بدل ما تفضل مضوّية */
     c.globalCompositeOperation='source-atop';
-    c.fillStyle='rgba(196,44,32,.42)';
-    c.fillRect(0,0,96,120);
+    c.fillStyle=LOOK?(LOOK===LOOKS.frost?'rgba(115,144,192,.10)':'rgba(255,217,166,.045)'):(team==='b'?'rgba(16,22,48,.06)':'rgba(14,20,44,.20)');c.fillRect(0,0,cw,ch);
     c.globalCompositeOperation='source-over';
   }
   WAR.cache[key]=cv;return cv;
@@ -230,97 +235,103 @@ function warBanner(team){
 
 /* خلفية ساحة المعركة */
 function warBg(c,W,H,t,skyTop,skyBot){
-  const g=c.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,skyTop||'#2a2a3d');g.addColorStop(.42,'#3d3a34');g.addColorStop(1,skyBot||'#1b1a12');
-  c.fillStyle=g;c.fillRect(0,0,W,H);
-  // شمس غاربة
-  const sg=c.createRadialGradient(W*0.5,H*0.26,0,W*0.5,H*0.26,H*0.75);
-  sg.addColorStop(0,'rgba(255,170,80,.35)');sg.addColorStop(.5,'rgba(200,110,50,.12)');sg.addColorStop(1,'rgba(0,0,0,0)');
-  c.fillStyle=sg;c.fillRect(0,0,W,H);
-  // جبال
-  const hill=(y,h,col,op)=>{
-    c.fillStyle=col;c.globalAlpha=op;c.beginPath();c.moveTo(-20,y);
-    for(let x=-20;x<=W+20;x+=W/7){c.lineTo(x,y-h*(0.4+0.6*Math.abs(Math.sin(x*0.006+1))));}
-    c.lineTo(W+20,y+H);c.lineTo(-20,y+H);c.closePath();c.fill();c.globalAlpha=1;
-  };
-  hill(H*0.40,H*0.20,'#252a1c',.9);
-  hill(H*0.50,H*0.13,'#1d2416',.95);
-  // الأرض
-  const gg=c.createLinearGradient(0,H*0.45,0,H);
-  gg.addColorStop(0,'#3c4a26');gg.addColorStop(.5,'#33401f');gg.addColorStop(1,'#202a14');
-  c.fillStyle=gg;c.fillRect(0,H*0.45,W,H*0.55);
-  c.strokeStyle='rgba(255,235,180,.05)';c.lineWidth=1;
-  for(let i=1;i<9;i++){const y=H*0.45+Math.pow(i/9,1.7)*H*0.55;c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
-  // عشب
-  // طريق ترابي
-  c.fillStyle='rgba(150,124,74,.18)';
-  c.beginPath();
-  c.moveTo(W*0.16,H*0.46);c.lineTo(W*0.34,H*0.46);c.lineTo(W*0.52,H);
-  c.lineTo(W*0.02,H);c.closePath();c.fill();
-  // أشجار وصخور على الأطراف
-  const tr=(x,y,sc)=>{
-    c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+2*sc,10*sc,3.4*sc,0,0,7);c.fill();
-    c.fillStyle='#2a2015';c.fillRect(x-1.6*sc,y-12*sc,3.2*sc,12*sc);
-    c.fillStyle='#1f3a17';c.beginPath();c.arc(x,y-20*sc,9*sc,0,7);c.fill();
-    c.fillStyle='#2c4d1d';c.beginPath();c.arc(x-2.6*sc,y-24*sc,6*sc,0,7);c.fill();
-  };
-  const rk=(x,y,sc)=>{
-    c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y+1,9*sc,3*sc,0,0,7);c.fill();
-    c.fillStyle='#5a5a52';c.beginPath();c.moveTo(x-8*sc,y);c.lineTo(x-3*sc,y-9*sc);c.lineTo(x+5*sc,y-7*sc);c.lineTo(x+8*sc,y);c.closePath();c.fill();
-    c.fillStyle='#77776d';c.beginPath();c.moveTo(x-3*sc,y-9*sc);c.lineTo(x+5*sc,y-7*sc);c.lineTo(x+2*sc,y);c.closePath();c.fill();
-  };
-  for(let i=0;i<9;i++){
-    const side=i%2?0:1;
-    const x=side?W*(0.03+((i*37)%9)/100):W*(0.88+((i*53)%9)/100);
-    const y=H*(0.30+((i*29)%60)/100);
-    if(i%3===0)rk(x,y,0.9+((i*7)%5)/10);else tr(x,y,0.8+((i*11)%6)/10);
+  const im=warBg._im||(warBg._im=(function(){const i=new Image();i.src='img/map/battle.webp';return i;})());
+  if(im.complete&&im.naturalWidth){
+    const sc=Math.max(W/im.naturalWidth,H/im.naturalHeight);
+    const dw=im.naturalWidth*sc, dh=im.naturalHeight*sc;
+    c.save();
+    if(LOOK)c.filter=lkFilter('ground');
+    c.drawImage(im,(W-dw)/2,(H-dh)*0.58,dw,dh);
+    c.restore();
+  }else{
+    const g=c.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,skyTop||'#2a2a3d');g.addColorStop(.42,'#3d3a34');g.addColorStop(1,skyBot||'#1b1a12');
+    c.fillStyle=g;c.fillRect(0,0,W,H);
   }
-  // ضباب
-  const fg=c.createLinearGradient(0,H*0.42,0,H*0.60);
-  fg.addColorStop(0,'rgba(200,205,215,.16)');fg.addColorStop(1,'rgba(200,205,215,0)');
-  c.fillStyle=fg;c.fillRect(0,H*0.42,W,H*0.18);
-  // ضباب وvignette
-  const vg=c.createRadialGradient(W*0.5,H*0.55,H*0.15,W*0.5,H*0.55,H*1.05);
-  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');
+  /* ضباب أفقي عند الأفق يدمج الأرض بالجو */
+  const hz=c.createLinearGradient(0,H*0.24,0,H*0.54);
+  const hzCfg=LK('haze')||{col:'236,206,166',a:.24};
+  hz.addColorStop(0,`rgba(${hzCfg.col},0)`);hz.addColorStop(.5,`rgba(${hzCfg.col},${hzCfg.a})`);hz.addColorStop(1,`rgba(${hzCfg.col},0)`);
+  c.fillStyle=hz;c.fillRect(0,H*0.24,W,H*0.30);
+  /* مزاج النهار/الليل */
+  const day=(document.documentElement.getAttribute('data-theme')==='day');
+  c.fillStyle=day?'rgba(255,246,220,.055)':'rgba(10,14,28,.22)';
+  c.fillRect(0,0,W,H);
+  if(LOOK&&!day){
+    const sky=LK('sky'), g=c.createLinearGradient(0,0,0,H*.53);
+    g.addColorStop(0,sky.col+'ee'); g.addColorStop(.40,sky.col+'a6'); g.addColorStop(1,sky.col+'00');
+    c.fillStyle=g;c.fillRect(0,0,W,H*.53);
+    c.fillStyle=LOOK===LOOKS.frost?'rgba(30,52,72,.19)':'rgba(50,59,33,.12)';
+    c.fillRect(0,0,W,H);
+  }
+  /* تظليل الحواف */
+  const vg=c.createRadialGradient(W*0.5,H*0.55,H*0.2,W*0.5,H*0.55,H*1.1);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,day?'rgba(40,26,10,.34)':'rgba(0,0,0,.5)');
   c.fillStyle=vg;c.fillRect(0,0,W,H);
-  c.strokeStyle='rgba(120,160,80,.22)';c.lineWidth=1.4;
-  for(let i=0;i<70;i++){
-    const x=(i*97.3)%W, y=H*0.5+((i*53.7)%(H*0.45));
-    const h=3+((i*7)%5);
-    c.beginPath();c.moveTo(x,y);c.lineTo(x+1,y-h);c.stroke();
-  }
 }
-
-/* سور قلعة الخصم في الخلفية */
 function warCastle(c,W,H,team){
   const pal=WAR.PAL[team]||WAR.PAL.b;
-  const y=H*0.42, x=W*0.5, w=W*0.30, h=H*0.15;
-  c.fillStyle='#33352a';c.globalAlpha=.95;
-  c.fillRect(x-w/2,y-h,w,h);
-  for(let i=0;i<9;i++){c.fillRect(x-w/2+i*(w/9),y-h-H*0.02,w/22,H*0.02);}
-  // برجين
-  [-1,1].forEach(s=>{
-    const tx=x+s*w*0.42;
-    c.fillStyle='#3d3f31';c.fillRect(tx-w*0.06,y-h-H*0.05,w*0.12,h+H*0.05);
-    c.fillStyle=pal.dark;c.beginPath();c.moveTo(tx-w*0.075,y-h-H*0.05);c.lineTo(tx,y-h-H*0.13);c.lineTo(tx+w*0.075,y-h-H*0.05);c.closePath();c.fill();
-  });
-  // نوافذ مضاءة
-  for(let i=0;i<6;i++){
-    const wx=x-w*0.42+i*(w*0.17);
-    c.fillStyle='rgba(255,190,90,'+(0.35+0.35*Math.sin(i*2.1))+')';
-    c.fillRect(wx,y-h*0.72,w*0.022,h*0.09);
+  const y=H*0.42, x=W*0.5, w=W*0.30, h=H*0.155;
+  const _day=(document.documentElement.getAttribute('data-theme')==='day');
+  const stone=_day?'#9c8b69':LOOK?'#566274':'#6f6450', stoneD=_day?'#6d6047':LOOK?'#424d5d':'#463f31', stoneL=_day?'#c3b28c':LOOK?'#606d7d':'#8b7e63';
+  /* ظل الأرض تحت الحصن */
+  const gs=c.createLinearGradient(x-w*0.75,y+2,x-w*0.75,y+h*0.22);
+  gs.addColorStop(0,'rgba(6,8,4,.55)');gs.addColorStop(1,'rgba(6,8,4,0)');
+  c.fillStyle=gs;c.fillRect(x-w*0.75,y-h*0.02,w*1.5,h*0.24);
+  /* السور */
+  const wallTop=y-h;
+  c.fillStyle=stone;c.fillRect(x-w/2,wallTop,w,h);
+  /* نصف الوش القريب أفتح (النور من فوق شمال) */
+  c.fillStyle=stoneL;c.fillRect(x-w/2,wallTop,w,h*0.30);
+  c.fillStyle='rgba(60,46,26,.30)';c.fillRect(x+w*0.16,wallTop,w*0.34,h);
+  /* مداميك */
+  c.strokeStyle='rgba(58,44,24,.28)';c.lineWidth=Math.max(.6,H*0.0016);
+  for(let i=1;i<5;i++){c.beginPath();c.moveTo(x-w/2,wallTop+h*i/5);c.lineTo(x+w/2,wallTop+h*i/5);c.stroke();}
+  for(let i=1;i<10;i++){const px=x-w/2+w*i/10;c.beginPath();c.moveTo(px,wallTop);c.lineTo(px,wallTop+h);c.stroke();}
+  /* شرفات */
+  const mn=11,mw=w/mn;
+  for(let i=0;i<mn;i++){
+    const mx=x-w/2+i*mw;
+    c.fillStyle=stoneL;c.fillRect(mx+mw*0.16,wallTop-H*0.022,mw*0.66,H*0.024);
+    c.fillStyle='rgba(40,30,16,.45)';c.fillRect(mx+mw*0.16,wallTop-H*0.004,mw*0.66,H*0.006);
   }
-  // باب
-  c.fillStyle='#0d0d09';c.beginPath();c.moveTo(x-w*0.05,y);c.lineTo(x-w*0.05,y-h*0.6);c.quadraticCurveTo(x,y-h*0.95,x+w*0.05,y-h*0.6);c.lineTo(x+w*0.05,y);c.closePath();c.fill();
-  // مشاعل
-  const fl=0.7+0.3*Math.sin(performance.now()*0.006);
-  [x-w*0.18,x+w*0.18].forEach((fx,i)=>{
-    const rg=c.createRadialGradient(fx,y-h*0.55,0,fx,y-h*0.55,H*0.09);
-    rg.addColorStop(0,'rgba(255,180,70,'+(0.55*fl)+')');rg.addColorStop(1,'rgba(255,140,40,0)');
-    c.fillStyle=rg;c.beginPath();c.arc(fx,y-h*0.55,H*0.09,0,7);c.fill();
-    c.fillStyle='#ffcf6a';c.beginPath();c.ellipse(fx,y-h*0.55,2.4,5*fl,0,0,7);c.fill();
+  /* برجين بمخاريط */
+  [-1,1].forEach(s2=>{
+    const tx=x+s2*w*0.40, tw=w*0.20, th=h*1.30, ty=wallTop-H*0.05;
+    c.fillStyle=stone;c.fillRect(tx-tw/2,ty-th,tw,th+h*0.05);
+    c.fillStyle=stoneL;c.fillRect(tx-tw/2,ty-th,tw*0.42,th+h*0.05);
+    c.strokeStyle='rgba(58,44,24,.26)';c.lineWidth=Math.max(.6,H*0.0016);
+    for(let i=1;i<4;i++){c.beginPath();c.moveTo(tx-tw/2,ty-th+th*i/4);c.lineTo(tx+tw/2,ty-th+th*i/4);c.stroke();}
+    /* شرفة البرج */
+    for(let i=0;i<3;i++){c.fillStyle=stoneL;c.fillRect(tx-tw*0.5+i*tw*0.34,ty-th-H*0.018,tw*0.26,H*0.02);}
+    /* مخروط تراكوتا */
+    const rg=c.createLinearGradient(tx-tw*0.62,ty-th-H*0.10,tx+tw*0.62,ty-th);
+    rg.addColorStop(0,_day?'#a4402a':'#77301f');rg.addColorStop(1,_day?'#5e2114':'#40170e');
+    c.fillStyle=rg;c.beginPath();c.moveTo(tx-tw*0.62,ty-th-H*0.012);c.lineTo(tx,ty-th-H*0.105);c.lineTo(tx+tw*0.62,ty-th-H*0.012);c.closePath();c.fill();
+    c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.moveTo(tx,ty-th-H*0.105);c.lineTo(tx+tw*0.62,ty-th-H*0.012);c.lineTo(tx+tw*0.10,ty-th-H*0.012);c.closePath();c.fill();
+    /* راية */
+    c.fillStyle=pal.main;c.fillRect(tx+tw*0.18,ty-th+H*0.012,tw*0.30,th*0.34);
+    c.fillStyle=pal.acc;c.fillRect(tx+tw*0.18,ty-th+H*0.012,tw*0.30,H*0.004);
   });
-  c.globalAlpha=1;
+  /* نوافذ مضاءة */
+  for(let i=0;i<6;i++){
+    const wx=x-w*0.36+i*(w*0.145);
+    const fl=0.55+0.45*Math.sin(i*2.1+performance.now()*0.002);
+    c.fillStyle='rgba(255,186,96,'+(0.35+0.35*fl)+')';
+    c.fillRect(wx,wallTop+h*0.26,w*0.022,h*0.10);
+  }
+  /* الباب */
+  c.fillStyle='#20160c';
+  c.beginPath();c.moveTo(x-w*0.058,y);c.lineTo(x-w*0.058,y-h*0.62);c.quadraticCurveTo(x,y-h*0.98,x+w*0.058,y-h*0.62);c.lineTo(x+w*0.058,y);c.closePath();c.fill();
+  c.strokeStyle='rgba(216,169,79,.5)';c.lineWidth=Math.max(1,H*0.0028);c.stroke();
+  /* مشاعل */
+  const fl2=0.7+0.3*Math.sin(performance.now()*0.006);
+  [x-w*0.20,x+w*0.20].forEach(fx=>{
+    const rg2=c.createRadialGradient(fx,y-h*0.55,0,fx,y-h*0.55,H*0.10);
+    rg2.addColorStop(0,'rgba(255,180,70,'+(0.60*fl2)+')');rg2.addColorStop(1,'rgba(255,140,40,0)');
+    c.fillStyle=rg2;c.beginPath();c.arc(fx,y-h*0.55,H*0.10,0,7);c.fill();
+    c.fillStyle='#ffcf6a';c.beginPath();c.ellipse(fx,y-h*0.55,2.2,4.6*fl2,0,0,7);c.fill();
+  });
 }
 
 function warSprite(team,type,tier,pose){
