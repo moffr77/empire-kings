@@ -69,7 +69,7 @@ function openArmy(){setNav("army");
     '<div class="tiny" style="margin-top:4px">يقاوم <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b> · بيضده <b class="gold">'+beatenBy(sel.type)+'</b></div>'+
     '<div class="tiny" style="margin-top:2px">التضاريس: <b class="gold">'+TROOP_INFO[sel.type].terr+'</b></div></div>';
   html+='<div style="flex:1 1 auto;min-height:4px"></div>';
-  html+='<div class="tiny">قوة الوحدة <b class="gold">'+fmt(TROOP[sel.type].atk*TIERM[sel.tier-1])+'</b> · صحة <b class="gold">'+fmt(TROOP[sel.type].hp*TIERM[sel.tier-1])+'</b> · يقاوم <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b></div>';
+  html+='<div class="tiny">قوة الوحدة <b class="gold">'+fmt(TROOP[sel.type].atk*TIERM[sel.tier-1])+'</b> · صحة <b class="gold">'+fmt(TROOP[sel.type].hp*TIERM[sel.tier-1])+'</b></div>';
   html+='<div class="tiny" style="margin-top:2px">السرعة <b class="gold">'+ar(TROOP[sel.type].speed)+'</b> · الحمولة <b class="gold">'+ar(TROOP[sel.type].load)+'</b></div>';
   html+='</div>';
   // العمود الثاني: الكمية والتدريب
@@ -86,7 +86,7 @@ function openArmy(){setNav("army");
   TROOPK.forEach(t=>{
     const tot=armyCount(t);
     html+='<div class="row" style="margin-top:4px">'+troopIcon(t)+'<span style="font-size:11px;width:42px">'+TROOP[t].ar+'</span>'+
-      '<b class="gold">'+fmt(tot)+'</b><span class="sp"></span><span class="tiny">'+[1,2,3,4,5].map(i=>S.army[t][i-1]?('ت'+ar(i)+': '+fmt(S.army[t][i-1])):'').filter(Boolean).join(' · ')+'</span></div>';
+      '<b class="gold">'+fmt(tot)+'</b><span class="sp"></span><span class="tiny">'+[1,2,3,4,5].map(i=>S.army[t][i-1]?(fmt(S.army[t][i-1])+' من رتبة '+ar(i)):'').filter(Boolean).join(' · ')+'</span></div>';
   });
   html+='<div style="flex:1 1 auto;min-height:6px"></div>';
   const pct=Math.min(100,Math.round(armyTotal()/cap*100));

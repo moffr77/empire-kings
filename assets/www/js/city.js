@@ -236,7 +236,7 @@ function openBuilding(key){setNav("city");
   if(key==='wall'){stats.push(['صحة السور',fmt(wallHp())]);stats.push(['عدد الفخاخ',ar(trapCount())]);}
   if(key==='castle'){stats.push(['حد الجيش',fmt(armyCap())]);stats.push(['مبانٍ مفتوحة',ar(Object.keys(BLD).filter(k=>bldLv(k)>0).length)+' من '+ar(Object.keys(BLD).length)]);}
   if(key==='academy'){stats.push(['أقصى تير جنود',ar(maxTier())]);}
-  if(key==='vault'){stats.push(['يحمي لكل مورد',fmt(vaultProtect())]);stats.push(['سعة المخزن لكل مورد',fmt(totalCap())]);}
+
   if(key==='barracks'){stats.push(['حد الجيش',fmt(armyCap())]);stats.push(['أقصى تير جنود',ar(maxTier())]);}
   html+='<div class="brow">'+
     '<div class="bthumb">'+bldThumb(key,Math.max(1,lv),12)+'</div>'+
@@ -247,22 +247,20 @@ function openBuilding(key){setNav("city");
     }).join('')+'</div>';
   if(key==='vault'){
     const cap=totalCap();
-    html+='<div class="sep"></div>';
-    ['food','wood','stone','ore','gold'].forEach(k=>{
+    html+='<div class="tiny" style="margin-top:7px">يحمي لكل مورد <b class="gold">'+fmt(vaultProtect())+'</b> · سعة المخزن <b class="gold">'+fmt(cap)+'</b></div>';
+    html+='<div class="vstrip">'+['food','wood','stone','ore','gold'].map(k=>{
       const v=S.res[k]||0, pc=Math.min(100,Math.round(v/cap*100));
-      html+='<div class="row" style="gap:6px;margin-top:3px">'+icon(k,'ric')+
-        '<span class="tiny" style="width:74px">'+RES[k].ar+'</span>'+
-        '<div class="bar" style="flex:1 1 auto;height:8px"><i style="width:'+pc+'%"></i></div>'+
-        '<span class="tiny" style="width:104px;text-align:left">'+frac(fmt(v),fmt(cap))+'</span></div>';
-    });
+      return '<div class="vcell">'+icon(k,'ric')+'<span class="tiny">'+RES[k].ar+'</span>'+
+        '<b class="gold" style="font-size:10px;margin-top:2px">'+fmt(v)+'</b>'+
+        '<div class="bar" style="width:100%;height:3px;margin-top:2px"><i style="width:'+pc+'%"></i></div></div>';
+    }).join('')+'</div>';
   }
-  html+='<div class="sep"></div>';
   if(maxed){
     html+='<div class="card gold row"><span class="chip g">أقصى مستوى</span><span class="tiny">المبنى مكتمل</span></div>';
   }else{
-    html+='<div class="row" style="justify-content:space-between"><span class="tiny">تكلفة الترقية للمستوى '+ar(lv+1)+'</span><span class="tiny">'+icon('hourglass','sic')+' '+fmtT(btime(key,lv+1)*buildSpeed())+'</span></div>';
-    html+='<div class="costs" style="margin-top:5px">';
+    html+='<div class="costs" style="margin-top:7px;align-items:center">';
     for(const k in c)html+='<span class="cost'+(S.res[k]<c[k]?' no':'')+'">'+icon(k,'ric')+fmt(c[k])+'</span>';
+    html+='<span class="tiny" style="margin-inline-start:auto">'+icon('hourglass','sic')+' '+fmtT(btime(key,lv+1)*buildSpeed())+'</span>';
     html+='</div>';
     if(busy){
       const left=(busy.start+busy.dur*1000-now())/1000;
