@@ -377,3 +377,5 @@ b{font-weight:800}
 .stepb{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;
   background:linear-gradient(180deg,#ffe9b0,#d9a83c);color:#231603;font-size:9.5px;font-weight:800;
   margin-inline-end:6px;vertical-align:-2px;box-shadow:0 1px 3px #0008}
+.uinfo{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(0,0,0,.28));
+  border:1px solid var(--line-soft);border-radius:8px;padding:6px 7px;margin-top:7px}

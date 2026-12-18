@@ -8,6 +8,13 @@ const TROOP={
   sie:{ar:'حصار',atk:138,def:10,hp:5460,speed:3,load:60,beats:'wall',col:'#b6a6c9',acc:'#6b5a86'}
 };
 const TROOPK=['inf','rng','cav','sie'];
+const TROOP_INFO={
+  inf:{d:'بيمتص الضرب عن اللي وراه.',terr:'التحصينات والعرين'},
+  rng:{d:'يضرب من بعيد وبيستنزف الفرسان.',terr:'الغابة +20٪ هجوم'},
+  cav:{d:'أسرع وحدة وأكبر حمولة غنائم.',terr:'السهل المفتوح'},
+  sie:{d:'بيهد الأسوار، بطيء وضربته أتقل حاجة.',terr:'الأرض الصخرية +15٪ هجوم'}
+};
+function beatenBy(t){const k=TROOPK.find(x=>TROOP[x].beats===t);return k?TROOP[k].ar:'مفيش';}
 const TIERM=[1,2,3,4.5,6];
 const TROOP_IC={
   inf:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4" fill="#c9d4e0"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7z" fill="#c9d4e0"/><path d="M17 4l3 3-8 8-2-2z" fill="#cfd6de"/></svg>',
@@ -58,7 +65,10 @@ function openArmy(){setNav("army");
     html+='<button class="tab'+(sel.tier===i?' on':'')+'" data-ti="'+i+'" style="'+(locked?'opacity:.42':'')+'">'+ar(i)+(locked?icon('lock','sic'):'')+'</button>';
   }
   html+='</div>';
-  html+='<div style="flex:1 1 auto;min-height:6px"></div>';
+  html+='<div class="uinfo"><div class="tiny" style="line-height:1.45">'+TROOP_INFO[sel.type].d+'</div>'+
+    '<div class="tiny" style="margin-top:4px">يقاوم <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b> · بيضده <b class="gold">'+beatenBy(sel.type)+'</b></div>'+
+    '<div class="tiny" style="margin-top:2px">التضاريس: <b class="gold">'+TROOP_INFO[sel.type].terr+'</b></div></div>';
+  html+='<div style="flex:1 1 auto;min-height:4px"></div>';
   html+='<div class="tiny">قوة الوحدة <b class="gold">'+fmt(TROOP[sel.type].atk*TIERM[sel.tier-1])+'</b> · صحة <b class="gold">'+fmt(TROOP[sel.type].hp*TIERM[sel.tier-1])+'</b> · يقاوم <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b></div>';
   html+='<div class="tiny" style="margin-top:2px">السرعة <b class="gold">'+ar(TROOP[sel.type].speed)+'</b> · الحمولة <b class="gold">'+ar(TROOP[sel.type].load)+'</b></div>';
   html+='</div>';

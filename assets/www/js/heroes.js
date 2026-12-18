@@ -90,7 +90,7 @@ function openHero(id){
     '<div><div class="tiny">'+d.bio+'</div><div class="row" style="margin-top:4px"><span class="chip">قوة '+fmt(heroPower(h))+'</span><span class="chip">'+TROOP[d.cls].ar+'</span></div></div></div>';
   html+='<div class="row wrap" style="gap:5px;margin-top:7px">'+
     '<span class="chip">المستوى <b class="gold">'+ar(h.lv)+'</b></span>'+
-    '<span class="chip">الرتبة <b class="gold">'+ar(h.rank)+' / 8</b></span>'+
+    '<span class="chip">الرتبة <b class="gold">'+frac(ar(h.rank),ar(8))+'</b></span>'+
     '<span class="chip">الميداليات <b class="gold">'+ar(h.medals)+'</b></span></div>';
   html+='<button class="btn block" id="upRank" '+(h.rank>=8||h.medals<rankCost?'disabled':'')+'>'+(h.rank>=8?'أقصى رتبة':'ترقية الرتبة — '+ar(rankCost)+' ميدالية')+'</button>';
   html+='<button class="btn block ghost" style="margin-top:5px" id="upGrade" '+(h.grade>=4||h.medals<gradeCost?'disabled':'')+'>'+(h.grade>=4?'أقصى درجة':'رفع الدرجة — '+ar(gradeCost)+' ميدالية')+'</button>';
