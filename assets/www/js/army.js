@@ -291,7 +291,7 @@ function simBattle(atk0,def0,skillPow,dur){
       if(s.timer>=2.6){
         s.timer=0;
         const counter=(TROOP[s.type].beats===target.type)?1.35:(TROOP[target.type].beats===s.type?0.78:1);
-        target.hp-=s.atk*0.16*counter*(1-TROOP[target.type].def/(TROOP[target.type].def+220));
+        target.hp-=s.atk*0.32*counter*(1-TROOP[target.type].def/(TROOP[target.type].def+220));
       }
     };
     A.forEach(s=>fight(s,D,1));
@@ -299,15 +299,18 @@ function simBattle(atk0,def0,skillPow,dur){
     aHp=sum(a); dHp=sum(d);
     if(dHp<=0)break;
   }
-  const win=(dHp<=0)||(dHp<aHp*0.65);
-  return {win:win,aHp:aHp,dHp:dHp,aHpMax:a.reduce((x,s)=>x+s.hpMax,0),dHpMax:d.reduce((x,s)=>x+s.hpMax,0),t:t};
+  const aHpMax=a.reduce((x,s)=>x+s.hpMax,0);
+  const dHpMax=d.reduce((x,s)=>x+s.hpMax,0);
+  const win=(dHp<=0)||(dHp<dHpMax*0.65);
+  return {win:win,aHp:aHp,dHp:dHp,aHpMax:aHpMax,dHpMax:dHpMax,t:t,a:a,d:d};
 }
 function previewOutcome(n,formId){
   const su=battleSetup(n,formId);
   const r=simBattle(su.atk,su.def,su.skillPow,40);
+  const atkFinal=(r&&r.a&&r.a.length)?r.a:su.atk;
   const lost={inf:0,rng:0,cav:0,sie:0}; let total=0;
   TROOPK.forEach(t=>{
-    const own=su.atk.filter(x=>x.type===t);
+    const own=atkFinal.filter(x=>x.type===t);
     const alive=own.reduce((x,q)=>x+Math.max(0,q.hp),0);
     const max=own.reduce((x,q)=>x+q.hpMax,0);
     const ratio=max>0?alive/max:1;
@@ -332,7 +335,7 @@ function simWithArmy(nb,type,count,formId){
 function firstWinSize(nb,type,maxCount){
   const cap=Math.max(5,Math.min(maxCount||200,armyCap()));
   for(let n=5;n<=cap;n+=5){
-    const pv=simWithArmy(nb,type||'inf');
+    const pv=simWithArmy(nb,type||'inf',n);
     if(pv&&pv.win)return n;
   }
   return 0;
@@ -363,7 +366,8 @@ function runBattle(cfg){
   const cvs=Q('#bcv');
   const _sum=q=>q.reduce((t,x)=>t+(x.n||0),0);
   const _sa=_sum(cfg.atk)||1,_sd=_sum(cfg.def)||1,_mx=Math.max(_sa,_sd);
-  const st={a:cfg.atk,d:cfg.def,t:0,dur:40,speed:1,done:false,nb:cfg.nb,form:cfg.form,floats:[],fx:[],shots:[],shake:0,skillT:0,skillFlash:0,
+  const cpS=arr=>arr.map(s=>Object.assign({},s));
+  const st={a:cfg.atk,d:cfg.def,cfgA:cpS(cfg.atk),cfgD:cpS(cfg.def),t:0,dur:40,speed:1,done:false,nb:cfg.nb,form:cfg.form,floats:[],fx:[],shots:[],shake:0,skillT:0,skillFlash:0,
     scale:{a:Math.max(2,Math.round(8*Math.sqrt(_sa/_mx))),b:Math.max(2,Math.round(8*Math.sqrt(_sd/_mx)))}};
   st.skillName=cfg.skillName||'صرخة الحرب';
   st.skillPow=(cfg.skillPow!==undefined)?cfg.skillPow:0.05;
@@ -567,7 +571,7 @@ function runBattle(cfg){
         if(s.timer>=2.6){
           s.timer=0;s.atkT=1;
           const counter=(TROOP[s.type].beats===target.type)?1.35:(TROOP[target.type].beats===s.type?0.78:1);
-          const dmg=s.atk*0.16*counter*(1-TROOP[target.type].def/(TROOP[target.type].def+220));
+          const dmg=s.atk*0.32*counter*(1-TROOP[target.type].def/(TROOP[target.type].def+220));
           target.hp-=dmg;
           const tx=target.x*W, ty=(0.17+target.y*0.80)*H-10;
           if(st.floats.length<6)st.floats.push({x:target.x+(Math.random()-.5)*0.02,y:target.y-0.055,txt:fmt(dmg),col:dir>0?'#ffe9a8':'#ffb0a0',life:0.65});
@@ -609,8 +613,15 @@ function runBattle(cfg){
   function finish(){
     if(st.done)return;
     st.done=true;
-    const win=st.dHp<=0||(st.dHp<st.aHp*0.65);
-    const res=resolveBattle(st,win);
+    let res;
+    try{
+      const sim=simBattle(st.cfgA,st.cfgD,st.skillPow,40);
+      const shim=Object.assign({},st,{a:sim.a,d:sim.d,aHp:sim.aHp,dHp:sim.dHp,aHpMax:sim.aHpMax,dHpMax:sim.dHpMax});
+      res=resolveBattle(shim,sim.win);
+    }catch(e){
+      const win=st.dHp<=0||(st.dHp<st.dHpMax*0.65);
+      res=resolveBattle(st,win);
+    }
     setTimeout(()=>{cancelAnimationFrame(raf);draw();showBattleResult(res);},450);
   }
   window.__battleSkip=()=>{st.t=st.dur;step(0.016);};

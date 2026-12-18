@@ -80,7 +80,7 @@ function worldInit(){
     const step=byD[2];
     if(step){step.power=1400;step.lv=2;step.loot=lootOf(1400);}
     const wall=byD[4];
-    if(wall){wall.power=1250;wall.lv=2;wall.type='village';wall.loot=lootOf(1250);}
+    if(wall){wall.power=1700;wall.lv=2;wall.type='village';wall.loot=lootOf(1700);}
   })();
   S.world=spots;
   S.marches=[];
