@@ -699,3 +699,16 @@ html[data-look][data-theme="day"] #turf{filter:brightness(1.04) saturate(1.02) c
     transform:translateX(-50%)!important;margin:0!important;z-index:9!important;
     box-shadow:0 6px 16px rgba(90,60,10,.25)!important}
 }
+
+/* نهاري: لافتات الخريطة وقرص المدينة فاتحين */
+html[data-theme="day"] #mapinner rect.plq{fill:#fdfaf3;fill-opacity:.96}
+html[data-theme="day"] #mapinner text.plt{fill:#241c10}
+html[data-theme="day"] #mapinner .cdisc{fill:#efe3c6}
+html[data-theme="night"] #mapinner rect.plq{fill:rgba(6,5,2,.86)}
+html[data-theme="night"] #mapinner text.plt{fill:#fff6e2}
+html[data-theme="night"] #mapinner .cdisc{fill:#12100a}
+
+/* نهاري: الخريطة تملأ الشاشة ومفيش فراغ تحتها */
+html[data-theme="day"] #mapwrap{background:#efe7d8}
+#view:has(#mapwrap){padding-bottom:10px!important}
+#view>#mapwrap{flex:1 1 auto!important;min-height:0!important}

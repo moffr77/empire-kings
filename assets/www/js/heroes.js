@@ -25,6 +25,7 @@ const HERO_DEFS=[
 ];
 const GRADES=['عادي','غير شائع','نادر','ملحمي','أسطوري'];
 const GRADE_COL=['#b9a98c','#7fd36a','#7ad1ff','#c98bff','#f2c14e'];
+const GRADE_TXT=['#6f6350','#2f7a3a','#1f5f8a','#6a3a9a','#8a5a10'];
 const CHAP_NAMES=['وادي الفجر','قلعة الرمال','ممر الجليد'];
 const STAGES_PER=8;
 const STAGE_TOTAL=24;
@@ -46,7 +47,7 @@ function heroById(i){return S.heroes[i];}
 
 function openHeroes(){setNav("heroes");
   initHeroes();
-  let html='<div class="vhead">'+backBtn()+'<h2>الأبطال</h2><span class="chip">'+ar(S.heroes.length)+' بطل</span><span class="sp"></span><button class="btn sm ghost" id="toCamp" style="border-color:rgba(232,200,119,.45);color:#ffeec2">حملة الأبطال</button></div>';
+  let html='<div class="vhead">'+backBtn()+'<h2>الأبطال</h2><span class="chip">'+ar(S.heroes.length)+' بطل</span><span class="sp"></span><button class="btn sm ghost" id="toCamp">حملة الأبطال</button></div>';
   const teamN=(S.team||[]).length;
   html+='<div class="card gold tstrip"><div class="row" style="gap:6px">'+
     '<b style="font-size:11.5px">فريقك</b><span class="tiny">'+(teamN>=5?'الفريق مكتمل':'مقاعد فاضية: '+ar(5-teamN))+'</span><span class="sp"></span>';
@@ -64,7 +65,7 @@ function openHeroes(){setNav("heroes");
     html+='<div class="card hcard" data-hero="'+h.id+'" style="border-color:'+GRADE_COL[h.grade]+'55">'+
       '<div class="row" style="gap:6px">'+heroAvatar(h.id,38,GRADE_COL[h.grade])+
       '<div style="flex:1 1 auto;min-width:0"><div style="font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(d.short||d.name)+'</div>'+
-      '<div class="tiny" style="color:'+GRADE_COL[h.grade]+';font-size:11px">'+GRADES[h.grade]+' · رتبة '+ar(h.rank)+'</div></div></div>'+
+      '<div class="tiny" style="color:'+GRADE_TXT[h.grade]+';font-size:11px">'+GRADES[h.grade]+' · رتبة '+ar(h.rank)+'</div></div></div>'+
       '<button class="hadd'+(inTeam?' on':'')+'" data-team="'+h.id+'">'+(inTeam?'✓':'+')+'</button></div>';
   });
   html+='</div>';
@@ -281,7 +282,7 @@ function openResearch(){setNav("research");
     const tot=Object.keys(RESEARCH).filter(k=>RESEARCH[k].branch===b).reduce((a,k)=>a+RESEARCH[k].max,0);
     const got=Object.keys(RESEARCH).filter(k=>RESEARCH[k].branch===b).reduce((a,k)=>a+(S.res_nodes[k]||0),0);
     html+='</div>';
-    html+='<div class="tiny" style="padding-top:6px;border-top:1px solid rgba(255,255,255,.07);color:#8d7a55">مبحوث '+frac(ar(got),ar(tot))+'</div>';
+    html+='<div class="tiny" style="padding-top:6px;border-top:1px solid rgba(255,255,255,.07);color:#6f6350">مبحوث '+frac(ar(got),ar(tot))+'</div>';
     html+='</div>';
   }
   html+='</div>';

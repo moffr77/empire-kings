@@ -419,8 +419,8 @@ function worldSvg(){
     lnHtml+='<path class="spln" data-ln="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.6" opacity=".8" stroke-linecap="round" style="display:none"/>';
     lnHtml+='<path class="splink" data-lnk="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-dasharray="4 5" opacity=".55" stroke-linecap="round" style="display:none"/>';
     sb+='<g class="splbl" data-lx="0" data-ly="'+(ly-20+lh/2)+'" data-w="'+lw+'" data-h="'+lh+'" data-pinx="0" data-piny="-70">';
-    sb+='<rect x="'+(-lw/2)+'" y="'+(ly-18)+'" width="'+lw+'" height="'+lh+'" rx="9" fill="rgba(6,5,2,.86)" stroke="'+col+'" stroke-opacity=".7" stroke-width="1.8"/>';
-    sb+='<text x="0" y="'+(ly+7)+'" text-anchor="middle" font-size="24" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+sp.name+'</text></g>';
+    sb+='<rect class="plq" x="'+(-lw/2)+'" y="'+(ly-18)+'" width="'+lw+'" height="'+lh+'" rx="9" fill="rgba(6,5,2,.86)" stroke="'+col+'" stroke-opacity=".7" stroke-width="1.8"/>';
+    sb+='<text class="plt" x="0" y="'+(ly+7)+'" text-anchor="middle" font-size="24" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+sp.name+'</text></g>';
     sb+='</g>';
   });
   s+='<g id="mapLines">'+lnHtml+'</g>'+sb;
@@ -428,7 +428,7 @@ function worldSvg(){
     '<circle r="132" fill="#e8c877" opacity=".05"/>'+
     '<circle r="98" fill="#e8c877" opacity=".07"/>'+
     '<ellipse cx="2" cy="40" rx="66" ry="22" fill="#0a0703" opacity=".45"/>'+
-    '<circle r="64" fill="#12100a" opacity=".82"/>'+
+    '<circle class="cdisc" r="64" fill="#12100a" opacity=".82"/>'+
     '<circle r="64" fill="none" stroke="#d8a94f" stroke-width="3"/>'+
     '<circle r="58" fill="none" stroke="#f1d49a" stroke-width="1.2" opacity=".55"/>'+
     /* حصن المدينة بنفس أسلوب المعسكرات */
@@ -444,8 +444,8 @@ function worldSvg(){
       '<path d="M1 -34 V-48" stroke="#f1d49a" stroke-width="2.6"/>'+
       '<path d="M1 -48 L19 -43 L1 -38 Z" fill="#d8a94f"/>'+
     '</g>'+
-    '<rect x="-58" y="70" width="116" height="34" rx="10" fill="rgba(8,6,2,.9)" stroke="#d8a94f" stroke-width="1.6"/>'+
-    '<text y="94" text-anchor="middle" font-size="24" font-weight="800" fill="#ffeecd" font-family="Tahoma,sans-serif">مدينتك</text></g>';
+    '<rect class="plq" x="-58" y="70" width="116" height="34" rx="10" fill="rgba(8,6,2,.9)" stroke="#d8a94f" stroke-width="1.6"/>'+
+    '<text class="plt" y="94" text-anchor="middle" font-size="24" font-weight="800" fill="#ffeecd" font-family="Tahoma,sans-serif">مدينتك</text></g>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#vign)"/>';
   s+='<rect x="8" y="8" width="'+(W-16)+'" height="'+(H-16)+'" fill="none" stroke="#e8c87733" stroke-width="4" rx="18"/>';
   s+='</svg>';
