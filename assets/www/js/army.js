@@ -276,7 +276,9 @@ function simBattle(atk0,def0,skillPow,dur){
   layoutPure(a,0.19,1,0.335); layoutPure(d,0.81,-1,0.335);
   const DT=1/60, LIM=dur||40;
   const sum=arr=>arr.reduce((x,s)=>x+Math.max(0,s.hp),0);
-  let t=0, skillT=0, aHp=sum(a), dHp=sum(d);
+  const aHpMax=a.reduce((x,s)=>x+s.hpMax,0);
+  const dHpMax=d.reduce((x,s)=>x+s.hpMax,0);
+  let t=0, skillT=0, aHp=sum(a), dHp=sum(d), attWins=null;
   while(t<LIM){
     t+=DT;
     const A=a.filter(x=>x.hp>0), D=d.filter(x=>x.hp>0);
@@ -297,11 +299,11 @@ function simBattle(atk0,def0,skillPow,dur){
     A.forEach(s=>fight(s,D,1));
     D.forEach(s=>fight(s,A,-1));
     aHp=sum(a); dHp=sum(d);
-    if(dHp<=0)break;
+    if(dHp<=0||aHp<=0)break;
+    if(dHp<dHpMax*0.65){attWins=true;break;}
+    if(aHp<aHpMax*0.65){attWins=false;break;}
   }
-  const aHpMax=a.reduce((x,s)=>x+s.hpMax,0);
-  const dHpMax=d.reduce((x,s)=>x+s.hpMax,0);
-  const win=(dHp<=0)||(dHp<dHpMax*0.65);
+  const win=(attWins===null)?(aHp>0&&dHp<=0):(attWins&&aHp>0);
   return {win:win,aHp:aHp,dHp:dHp,aHpMax:aHpMax,dHpMax:dHpMax,t:t,a:a,d:d};
 }
 function previewOutcome(n,formId){
@@ -619,7 +621,7 @@ function runBattle(cfg){
       const shim=Object.assign({},st,{a:sim.a,d:sim.d,aHp:sim.aHp,dHp:sim.dHp,aHpMax:sim.aHpMax,dHpMax:sim.dHpMax});
       res=resolveBattle(shim,sim.win);
     }catch(e){
-      const win=st.dHp<=0||(st.dHp<st.dHpMax*0.65);
+      const win=st.aHp>0&&(st.dHp<=0||(st.dHp<st.dHpMax*0.65));
       res=resolveBattle(st,win);
     }
     setTimeout(()=>{cancelAnimationFrame(raf);draw();showBattleResult(res);},450);
@@ -713,12 +715,17 @@ function raidArmy(power,lv){
 }
 function raidDefenders(){
   const def=sideFromArmy(S.army);
-  const wf=1+wallHp()/20000;
+  const wf=1+wallHp()/12000;
   def.forEach(s=>s.atk*=wf);
-  const tr=trapCount();
-  const militiaN=Math.max(2,Math.round((S.bld.wall||0)*2+trapCount()*0.5));
-  const milHp=militiaN*900, milAtk=militiaN*40+trapCount()*18;
-  def.push({type:'rng',n:militiaN,nMax:militiaN,hp:milHp,hpMax:milHp,atk:milAtk,x:0,y:0,timer:0,tier:1,atkT:0,seed:3});
+  // ميليشيا السور على خطين + فخاخ، عشان الدفاع يبقى له نفس عدد ضربات المهاجم
+  const militiaN=Math.max(3,Math.round((S.bld.wall||1)*2+trapCount()*0.5));
+  const half=Math.max(1,Math.round(militiaN/2));
+  const mk=(type,n,seed)=>{
+    const hp=n*900, atk=n*40+trapCount()*18;
+    return {type:type,n:n,nMax:n,hp:hp,hpMax:hp,atk:atk,x:0,y:0,timer:0,tier:1,atkT:0,seed:seed};
+  };
+  def.push(mk('inf',half,3));
+  def.push(mk('rng',Math.max(1,militiaN-half),5));
   return def;
 }
 function simRaid(raid){
@@ -751,8 +758,8 @@ function simRaid(raid){
 }
 function raidSchedule(){
   // الغارة بتتظبط على دفاعك الحالي: أقرب لقرار من ضريبة، ومش مستحيلة
-  const defBase=armyPower()+wallHp()*2+trapCount()*30;
-  const f=0.85+Math.random()*0.5;
+  const defBase=Math.max(400,armyPower());
+  const f=0.60+Math.random()*0.30;
   const power=Math.max(700,Math.round(defBase*f));
   const lv=clamp(Math.max(1,Math.round(Math.log(Math.max(1,power)/1200)/Math.log(1.32))),1,25);
   return {lv:lv,power:power};
@@ -761,6 +768,8 @@ function maybeRaid(dt){
   if(!S.raidAt)return;
   if(now()<S.raidAt)return;
   if(now()<S.shieldUntil){S.raidAt=now()+1000*60*10;return;}
+  // مفيش غارة على لاعب لسه ماعندوش جيش يدافع بيه
+  if(armyTotal()<10){S.raidAt=now()+1000*60*10;S.raidNext=null;return;}
   const raid=S.raidNext||raidSchedule();
   S.raidNext=null;
   S.raidAt=now()+1000*60*(14+Math.random()*14);
@@ -803,6 +812,7 @@ function showRaidResult(raid,res){
 }
 function raidPreview(){
   if(!S.raidAt)return null;
+  if(armyTotal()<10)return {pending:true};
   if(now()<S.shieldUntil)return {shield:true,left:Math.round((S.shieldUntil-now())/1000)};
   if(!S.raidNext)S.raidNext=raidSchedule();
   const raid=S.raidNext;
