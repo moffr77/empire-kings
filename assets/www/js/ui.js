@@ -1,0 +1,247 @@
+/* ===== ملوك الإمبراطورية — الواجهة العامة ===== */
+'use strict';
+
+let viewOpen=false;
+
+function toast(msg,kind){
+  const box=Q('#toasts');
+  const t=el('div','toast'+(kind?' '+kind:''),msg);
+  box.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';},1700);
+  setTimeout(()=>{if(t.parentNode)t.parentNode.removeChild(t);},2100);
+}
+function showSheet(html){
+  const w=Q('#sheetwrap');
+  w.classList.remove('hidden');
+  Q('#sheet').innerHTML=html;
+  QA('[data-x]').forEach(b=>b.onclick=closeSheet);
+}
+function closeSheet(){
+  Q('#sheetwrap').classList.add('hidden');
+  Q('#sheet').innerHTML='';
+}
+function renderView(html){
+  setTimeout(()=>{try{renderHint();}catch(e){}},0);
+  const v=Q('#view');
+  v.classList.remove('hidden');
+  v.scrollTop=0;
+  v.innerHTML=html;
+  viewOpen=true;
+  QA('[data-back]',v).forEach(b=>b.onclick=closeView);
+  QA('[data-x]',v).forEach(b=>b.onclick=closeView);
+  setNav('');
+}
+function closeView(){
+  const v=Q('#view');
+  v.classList.add('hidden');
+  v.innerHTML='';
+  viewOpen=false;
+  setNav('city');
+  renderAll();
+}
+
+function hydrateIcons(root){
+  QA('.sic[data-ic]',root||document).forEach(e=>{if(!e.innerHTML.trim())e.innerHTML=ICONS[e.dataset.ic]||'';});
+}
+function renderTop(){
+  Q('#lordLv').textContent='المستوى '+ar(S.bld.castle||1);
+  Q('#mightVal').textContent=fmt(might());
+  Q('#gemVal').textContent=fmt(S.gems);
+  Q('#stamVal').textContent=ar(Math.floor(S.stamina));
+  const inc=incomePerHour(),cap=totalCap();
+  let h='';
+  RESK.forEach(k=>{
+    const v=S.res[k];
+    h+='<div class="res'+(v<inc[k]*0.2?' low':'')+'" data-res="'+k+'">'+icon(k,'ric')+'<b>'+fmt(v)+'</b></div>';
+  });
+  Q('#resbar').innerHTML=h;
+  QA('.res').forEach(r=>r.onclick=()=>openResource(r.dataset.res));
+  hydrateIcons();
+}
+function openResource(k){
+  const inc=incomePerHour();
+  const cap=totalCap();
+  showSheet('<div class="sh-head"><div><div class="sh-title">'+RES[k].ar+'</div><div class="sh-sub">'+fmt(S.res[k])+' من '+fmt(cap)+'</div></div><button class="sh-x" data-x="1">✕</button></div>'+
+    '<div class="sh-body"><div class="bar" style="height:9px"><i style="width:'+clamp(S.res[k]/cap*100,0,100)+'%"></i></div>'+
+    '<div class="row" style="margin-top:8px"><span class="tiny">الإنتاج</span><span class="sp"></span><b class="gold">'+fmt(inc[k])+' / ساعة</b></div>'+
+    (k==='food'?'<div class="row" style="margin-top:5px"><span class="tiny">استهلاك الجيش</span><span class="sp"></span><b style="color:#ff9d8c">'+fmt(upkeepPerHour())+' / ساعة</b></div>':'')+
+    '<div class="sep"></div><div class="muted">'+RES[k].ar+' بيتجمع من المباني اللي بتنتجه، وبتاخده كمان غنيمة من الجيران.</div></div>'+
+    '<div class="sh-foot"><button class="btn ghost" data-x="1" style="flex:1">إغلاق</button></div>');
+}
+
+const NAV=[
+  {id:'city',ic:'castle',ar:'المدينة'},
+  {id:'army',ic:'helmet',ar:'الجيش'},
+  {id:'heroes',ic:'hero',ar:'الأبطال'},
+  {id:'research',ic:'book',ar:'البحث'},
+  {id:'nb',ic:'map',ar:'الخريطة'},
+  {id:'more',ic:'gear',ar:'المزيد'}
+];
+function renderNav(){
+  Q('#bottombar').innerHTML=NAV.map(n=>'<button class="nav" data-nav="'+n.id+'"><span class="ni">'+ICONS[n.ic]+'</span><span class="nl">'+n.ar+'</span></button>').join('');
+  QA('[data-nav]').forEach(b=>b.onclick=()=>navTo(b.dataset.nav));
+}
+function setNav(id){
+  QA('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===id));
+}
+function navTo(id){
+  setNav(id);
+  if(id==='city'){closeView();return;}
+  if(id==='army')return openArmy();
+  if(id==='heroes')return openHeroes();
+  if(id==='research')return openResearch();
+  if(id==='nb')return openWorld();
+  if(id==='more')return openMore();
+}
+
+function openMore(){
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>المزيد</h2></div>';
+  html+='<div class="grid2">';
+  html+='<button class="card" data-m="quests"><div class="row">'+icon('check','sic')+'<b>المهام</b></div><div class="tiny">مكافآت جواهر</div></button>';
+  html+='<button class="card" data-m="reports"><div class="row">'+icon('scroll','sic')+'<b>التقارير</b></div><div class="tiny">'+ar(S.reports.length)+' تقرير</div></button>';
+  html+='<button class="card" data-m="help"><div class="row">'+icon('book','sic')+'<b>كيف تلعب</b></div><div class="tiny">الحلقة الأساسية</div></button>';
+  html+='<button class="card" data-m="settings"><div class="row">'+icon('gear','sic')+'<b>الإعدادات</b></div><div class="tiny">حفظ وبدء جديد</div></button>';
+  html+='</div>';
+  html+='<div class="card" style="margin-top:8px"><div class="row"><b>إحصائيات</b></div>'+
+    '<div class="row" style="margin-top:5px"><span class="tiny">معارك</span><span class="sp"></span><b>'+ar(S.stats.battles)+'</b></div>'+
+    '<div class="row" style="margin-top:4px"><span class="tiny">انتصارات</span><span class="sp"></span><b class="gold">'+ar(S.stats.wins)+'</b></div>'+
+    '<div class="row" style="margin-top:4px"><span class="tiny">غنائم</span><span class="sp"></span><b>'+fmt(S.stats.loot)+'</b></div>'+
+    '<div class="row" style="margin-top:4px"><span class="tiny">جنود مدرَّبين</span><span class="sp"></span><b>'+fmt(S.stats.trained)+'</b></div></div>';
+  renderView(html);
+  QA('[data-m]').forEach(b=>b.onclick=()=>{
+    const m=b.dataset.m;
+    if(m==='quests')openQuests();
+    else if(m==='reports')openReports();
+    else if(m==='help')openHelp();
+    else openSettings();
+  });
+}
+
+const QUESTS=[
+  {id:'q_build',ar:'طوّر ٣ مباني',need:3,get:()=>S.stats.built,reward:40},
+  {id:'q_train',ar:'درّب ٥٠ جندي',need:50,get:()=>S.stats.trained,reward:40},
+  {id:'q_win',ar:'اكسب معركة على جار',need:1,get:()=>S.stats.wins,reward:60},
+  {id:'q_stage',ar:'أكمل مرحلة أبطال',need:1,get:()=>S.stage||0,reward:30},
+  {id:'q_res',ar:'ابدأ بحثًا في الأكاديمية',need:1,get:()=>Object.keys(S.res_nodes).reduce((a,k)=>a+(S.res_nodes[k]||0),0),reward:25},
+  {id:'q_castle',ar:'وصّل القلعة للمستوى ٥',need:5,get:()=>S.bld.castle||1,reward:80}
+];
+function openQuests(){
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>المهام</h2><span class="sp"></span><span class="chip">'+icon('gem','sic')+' '+fmt(S.gems)+'</span></div>';
+  QUESTS.forEach(q=>{
+    const cur=Math.min(q.need,q.get());
+    const done=!!S.quests[q.id];
+    html+='<div class="card" style="margin-bottom:7px"><div class="row"><b style="font-size:11.5px">'+q.ar+'</b><span class="sp"></span>'+
+      (done?'<span class="chip g">تم</span>':'<span class="chip">'+ar(cur)+'/'+ar(q.need)+'</span>')+'</div>'+
+      '<div class="bar" style="margin-top:6px"><i style="width:'+(cur/q.need*100)+'%"></i></div>'+
+      '<div class="row" style="margin-top:6px"><span class="tiny">'+icon('gem','sic')+' '+ar(q.reward)+' جوهرة</span><span class="sp"></span>'+
+      '<button class="btn sm '+(done||cur<q.need?'off':'green')+'" data-claim="'+q.id+'">استلام</button></div></div>';
+  });
+  renderView(html);
+  QA('[data-claim]').forEach(b=>b.onclick=()=>claimQuest(b.dataset.claim));
+}
+function claimQuest(id){
+  const q=QUESTS.find(x=>x.id===id);
+  if(!q||S.quests[id])return;
+  if(q.get()<q.need){toast('المهمة لسه ما اكتملتش','bad');return;}
+  S.quests[id]=1;S.gems+=q.reward;S.vipPts+=20;
+  save();renderAll();openQuests();toast('+'+ar(q.reward)+' جوهرة','good');
+}
+function awardQuest(){/* المهام بتتحسب مباشرة من الإحصائيات */}
+
+function openReports(){
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>التقارير</h2></div>';
+  if(!S.reports.length)html+='<div class="card"><div class="muted">مفيش تقارير لسه. اهجم على جار أو استنى غارة.</div></div>';
+  html+='<div class="rgrid">';
+  S.reports.forEach(r=>{
+    const d=new Date(r.t0||r.t);
+    if(r.type==='attack'){
+      const tot=Object.keys(r.lost||{}).reduce((a,k)=>a+(r.lost[k]||0),0);
+      html+='<div class="card" style="margin-bottom:6px"><div class="row"><span class="chip '+(r.win?'g':'r')+'">'+(r.win?'انتصار':'هزيمة')+'</span><b style="font-size:11.5px">هجوم على '+r.nb+'</b><span class="sp"></span><span class="tiny">'+ar(d.getHours())+':'+ar(('0'+d.getMinutes()).slice(-2))+'</span></div>';
+      if(r.terr||r.enemy)html+='<div class="row" style="margin-top:4px;gap:4px;flex-wrap:wrap">'+
+        (r.terr?'<span class="chip" style="font-size:9px">'+r.terr.n+' · '+r.terr.d+'</span>':'')+
+        (r.enemy?'<span class="chip" style="font-size:9px">حامية '+r.enemy+'</span>':'')+
+        (r.skill?'<span class="chip" style="font-size:9px">مهارة: '+r.skill+'</span>':'')+'</div>';
+      if(r.loot)html+='<div class="costs" style="margin-top:5px">'+Object.keys(r.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(r.loot[k])+'</span>').join('')+'</div>';
+      html+='<div class="row" style="margin-top:5px;gap:6px"><span class="tiny">خسائرك</span><b style="font-size:11px;color:'+(tot?'#ff9d8c':'#8fe07a')+'">'+ar(tot)+' جندي</b><span class="sp"></span>'+(r.win?'<span class="tiny" style="color:#8fe07a">قتلت '+ar(r.enemy||0)+'</span>':'')+'</div>';
+      if(tot)html+='<div class="costs" style="margin-top:4px">'+TROOPK.filter(t=>r.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(r.lost[t])+'</span>').join('')+'</div>';
+      html+='</div>';
+    }else{
+      html+='<div class="card" style="margin-bottom:6px"><div class="row"><span class="chip '+(r.win?'g':'r')+'">'+(r.win?'صَدّ':'غارة')+'</span><b style="font-size:11.5px">'+(r.win?'صدّيت غارة':'غارة على قلعتك')+'</b><span class="sp"></span><span class="tiny">'+ar(d.getHours())+':'+ar(('0'+d.getMinutes()).slice(-2))+'</span></div>'+
+        (r.lost&&r.lost.all?'<div class="tiny" style="margin-top:4px">خسرت '+ar(r.lost.all)+' جندي</div>':'<div class="tiny" style="margin-top:4px">بدون خسائر</div>')+'</div>';
+    }
+  });
+  html+='</div>';
+  renderView(html);
+}
+function openHelp(){
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>كيف تلعب</h2></div>';
+  const steps=[
+    ['ابنِ','اضغط على أي مبنى في المدينة وطوّره. القلعة بتطلب السور ومبنى تاني كل مستوى.'],
+    ['درّب','من «الجيش» درّب مشاة ورماة وفرسان وحصار. كل نوع بيقاوم نوع.'],
+    ['اهجم','من «الجيران» اختار قلعة قريبة من قوتك واهجم. خد الغنيمة وارجع طوّر.'],
+    ['طوّر','الغنيمة + الإنتاج = ترقيات أسرع. الأكاديمية بتفتح جنود أعلى.'],
+    ['أبطال','حملة الأبطال بتديك ميداليات ترفع بيها رتب ودرجات أبطالك.']
+  ];
+  steps.forEach((s,i)=>{
+    html+='<div class="card" style="margin-bottom:6px"><div class="row"><span class="chip">'+ar(i+1)+'</span><b>'+s[0]+'</b></div><div class="muted" style="margin-top:4px">'+s[1]+'</div></div>';
+  });
+  html+='<div class="card gold"><div class="tiny">اللعبة أوفلاين بالكامل: مفيش سيرفر ولا شراء. الجواهر بتكسبها من المهام والمراحل.</div></div>';
+  renderView(html);
+}
+function openSettings(){
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>الإعدادات</h2></div>';
+  html+='<div class="card"><div class="row"><b>الحفظ</b><span class="sp"></span><span class="chip g">تلقائي</span></div>'+
+    '<div class="tiny" style="margin-top:5px">اللعبة بتحفظ نفسها على الجهاز بعد كل خطوة.</div></div>';
+  html+='<div class="card" style="margin-top:7px"><div class="row"><b>بدء لعبة جديدة</b></div><div class="tiny" style="margin-top:4px">ده هيمسح كل تقدمك.</div>'+
+    '<button class="btn red block" style="margin-top:7px" id="reset">مسح وبدء جديد</button></div>';
+  html+='<div class="card" style="margin-top:7px"><div class="row"><b>عن اللعبة</b></div><div class="tiny" style="margin-top:4px">ملوك الإمبراطورية — لعبة استراتيجية عربية أوفلاين: مدينة واقتصاد وجيش وأبطال. الإصدار ٠.١</div></div>';
+  renderView(html);
+  Q('#reset').onclick=()=>{
+    if(!confirm('متأكد؟ ده هيمسح كل التقدم.'))return;
+    resetSave();S=freshState();initHeroes();save();renderAll();closeView();toast('لعبة جديدة','good');
+  };
+}
+
+function openLord(){
+  showSheet('<div class="sh-head"><div><div class="sh-title">'+(S.lordName||'السلطان')+'</div><div class="sh-sub">قلعة '+ar(S.bld.castle||1)+' · VIP '+ar(S.vip||1)+'</div></div><button class="sh-x" data-x="1">✕</button></div>'+
+    '<div class="sh-body"><div class="row"><span class="tiny">القوة</span><span class="sp"></span><b class="gold">'+fmt(might())+'</b></div>'+
+    '<div class="row" style="margin-top:5px"><span class="tiny">الجيش</span><span class="sp"></span><b>'+fmt(armyTotal())+' / '+fmt(armyCap())+'</b></div>'+
+    '<div class="row" style="margin-top:5px"><span class="tiny">الجواهر</span><span class="sp"></span><b>'+fmt(S.gems)+'</b></div>'+
+    '<div class="row" style="margin-top:5px"><span class="tiny">الستامينا</span><span class="sp"></span><b>'+ar(Math.floor(S.stamina))+'</b></div>'+
+    '<div class="sep"></div><div class="tiny">الستامينا بترجع لوحدها مع الوقت وبتتصرف في حملة الأبطال.</div></div>'+
+    '<div class="sh-foot"><button class="btn ghost" data-x="1" style="flex:1">إغلاق</button></div>');
+}
+
+function renderAll(){
+  renderTop();
+  renderHint();
+  renderTurf();
+  renderQueues();
+}
+
+function offlineGains(){
+  const dt=Math.min(8*3600,Math.max(0,(now()-(S.ts||now()))/1000));
+  if(dt<60)return;
+  const inc=incomePerHour();
+  const gain={};
+  for(const k in inc)gain[k]=Math.round(inc[k]/3600*dt*0.6);
+  for(const k in gain){
+    S.res[k]=Math.min(totalCap(),S.res[k]+gain[k]);
+  }
+  const txt=Object.keys(gain).map(k=>fmt(gain[k])+' '+RES[k].ar).join(' · ');
+  setTimeout(()=>toast('أهلًا بعودتك! جمعت '+txt,'good'),700);
+}
+
+function renderHint(){
+  const h=Q('#hint');
+  if(!h)return;
+  if(S.hintOff||!Q('#view').classList.contains('hidden')){h.classList.add('hidden');return;}
+  if(!h.dataset.wired){h.dataset.wired='1';h.onclick=()=>{S.hintOff=1;h.classList.add('hidden');save();};}
+  let msg='';
+  if(!S.bld.barracks||S.stats.built<1)msg='<b>١</b> اضغط على القلعة في نص المدينة وطوّرها';
+  else if(armyTotal()<10)msg='<b>٢</b> افتح «الجيش» ودرّب أول دفعة جنود';
+  else if(S.stats.battles<1)msg='<b>٣</b> من «الجيران» اهجم على قلعة قريبة وخد غنيمتها';
+  else if((S.stage||0)<1)msg='<b>٤</b> جرّب «الأبطال» وابدأ حملة المراحل';
+  if(msg){h.innerHTML=msg;h.classList.remove('hidden');}
+  else h.classList.add('hidden');
+}

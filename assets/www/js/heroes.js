@@ -1,0 +1,251 @@
+/* ===== ملوك الإمبراطورية — الأبطال والحملة والأبحاث ===== */
+'use strict';
+
+const HERO_DEFS=[
+  {name:'سيف الدين',short:'سيف الدين',title:'قائد المشاة',cls:'inf',col:'#e8c48a',bio:'يقف في الصف الأول ويحمي من خلفه'},
+  {name:'نجمة الصحراء',short:'نجمة',title:'رامية النخبة',cls:'rng',col:'#a9d18a',bio:'تضرب من بعيد وتنهك الفرسان'},
+  {name:'فارس الفجر',short:'الفجر',title:'قائد الفرسان',cls:'cav',col:'#f2c14e',bio:'أسرع هجوم على المشاة'},
+  {name:'مهندس الحصار',short:'المهندس',title:'خبير الحصار',cls:'sie',col:'#b6a6c9',bio:'يهد السور والفخاخ'},
+  {name:'الحكيم',short:'الحكيم',title:'مستشار القلعة',cls:'rng',col:'#7ad1ff',bio:'يزيد سرعة البحث والبناء'},
+  {name:'أسد الشمال',short:'أسد',title:'حامي السور',cls:'inf',col:'#9fc6e8',bio:'يصمد أمام الحصار ويحمي الجدار'},
+  {name:'ظل الليل',short:'ظل',title:'قاطع الطرق',cls:'cav',col:'#8b7fb8',bio:'يضرب مؤخرة الجيش ويسرق الغنائم'},
+  {name:'صقر البادية',short:'الصقر',title:'قناص الرمال',cls:'rng',col:'#e0b070',bio:'دقة عالية على المسافات البعيدة'},
+  {name:'حديدة',short:'حديدة',title:'صانعة الأسلحة',cls:'sie',col:'#c9a0a0',bio:'تقوّي الحصار وتصلح العتاد'},
+  {name:'أميرة الواحة',short:'الواحة',title:'سيدة المؤن',cls:'inf',col:'#8fd6b0',bio:'تزيد إنتاج الطعام وتخفض الاستهلاك'},
+  {name:'شيخ القبيلة',short:'الشيخ',title:'كبير المستشارين',cls:'inf',col:'#d8c8a0',bio:'يقلل تكلفة البناء والبحث'},
+  {name:'رعد الصحراء',short:'رعد',title:'قائد المنجنيق',cls:'sie',col:'#d8a45a',bio:'ضرباته تهز الأسوار'},
+  {name:'ليلى الفرسان',short:'ليلى',title:'فارسة السهول',cls:'cav',col:'#f0a0b8',bio:'هجوم صاعق على المشاة'},
+  {name:'حكيم الجبل',short:'حكيم الجبل',title:'عالم الفلك',cls:'rng',col:'#9fb8f0',bio:'يزيد سرعة الأبحاث كثيرًا'},
+  {name:'ذئب الحدود',short:'الذئب',title:'كشّاف الحدود',cls:'cav',col:'#a8b0a0',bio:'يكشف قوة الجيران قبل الهجوم'},
+  {name:'نور القلعة',short:'نور',title:'قائدة الحرس',cls:'inf',col:'#ffd9a0',bio:'ترفع دفاع المدينة كلها'},
+  {name:'تاجر الشرق',short:'التاجر',title:'سيد القوافل',cls:'inf',col:'#c8d89a',bio:'يزيد الغنائم من كل غزوة'},
+  {name:'صائدة الجليد',short:'الصائدة',title:'رامية الشمال',cls:'rng',col:'#a8d8e8',bio:'تجمّد العدو قبل الهجوم'},
+  {name:'أمير الحرب',short:'أمير الحرب',title:'قائد الجيوش',cls:'cav',col:'#e8a05a',bio:'يزيد قوة كل الأسراب'},
+  {name:'سلطانة الجنوب',short:'السلطانة',title:'ملكة الرمال',cls:'sie',col:'#e0c0f0',bio:'تحوّل الحصار إلى سلاح فتاك'}
+];
+const GRADES=['عادي','غير شائع','نادر','ملحمي','أسطوري'];
+const GRADE_COL=['#b9a98c','#7fd36a','#7ad1ff','#c98bff','#f2c14e'];
+const CHAP_NAMES=['وادي الفجر','قلعة الرمال','ممر الجليد'];
+const STAGES_PER=8;
+const STAGE_TOTAL=24;
+
+function initHeroes(){
+  if(S.heroes&&S.heroes.length)return;
+  S.heroes=HERO_DEFS.map((h,i)=>({id:i,lv:1,rank:1,grade:0,exp:0,medals:i<3?30:0}));
+  S.team=[0,1];
+}
+function heroPower(h){
+  if(!h)return 0;
+  return Math.round(h.lv*35+h.rank*260+h.grade*380+100);
+}
+function teamPower(){
+  let p=0;(S.team||[]).forEach(i=>{p+=heroPower(S.heroes[i]);});
+  return Math.round(p);
+}
+function heroById(i){return S.heroes[i];}
+
+function openHeroes(){
+  initHeroes();
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>الأبطال</h2><span class="sp"></span><button class="btn sm green" id="toCamp">حملة الأبطال</button></div>';
+  html+='<div class="card gold" style="margin-bottom:7px"><div class="row"><b>فريقك</b><span class="sp"></span><span class="tiny">'+((S.team||[]).length>=5?'الفريق مكتمل':'فاضي '+ar(5-(S.team||[]).length))+'</span></div>'+
+    '<div class="row" style="gap:5px;margin-top:6px;flex-wrap:wrap">';
+  for(let i=0;i<5;i++){
+    const id=(S.team||[])[i];
+    const h=id!=null?S.heroes[id]:null;
+    html+='<button class="card" data-slot="'+i+'" style="width:44px;height:48px;padding:2px;display:grid;place-items:center;'+(h?'border-color:'+GRADE_COL[h.grade]+'66':'')+'">'+
+      (h?'<div style="text-align:center">'+heroAvatar(h.id,32,GRADE_COL[h.grade])+'<div class="tiny" style="margin-top:1px;font-size:8px">'+(HERO_DEFS[h.id].short||HERO_DEFS[h.id].name)+'</div></div>':'<span class="tiny">فاضي</span>')+'</button>';
+  }
+  html+='</div></div>';
+  html+='<div class="grid2" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px">';
+  S.heroes.forEach(h=>{
+    const d=HERO_DEFS[h.id];
+    const inTeam=(S.team||[]).indexOf(h.id)>=0;
+    html+='<div class="card hcard" data-hero="'+h.id+'" style="border-color:'+GRADE_COL[h.grade]+'55">'+
+      '<div class="row" style="gap:6px">'+heroAvatar(h.id,36,GRADE_COL[h.grade])+
+      '<div style="flex:1 1 auto;min-width:0"><div style="font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(d.short||d.name)+'</div>'+
+      '<div class="tiny" style="color:'+GRADE_COL[h.grade]+';font-size:9px">'+GRADES[h.grade]+' · رتبة '+ar(h.rank)+'</div></div></div>'+
+      '<button class="hadd'+(inTeam?' on':'')+'" data-team="'+h.id+'">'+(inTeam?'✓':'+')+'</button></div>';
+  });
+  html+='</div>';
+  html+='<div style="height:10px"></div>';
+  renderView(html);
+  const sh=Q('#view');
+  QA('[data-hero]',sh).forEach(b=>b.onclick=()=>openHero(+b.dataset.hero));
+  QA('[data-team]',sh).forEach(b=>b.onclick=()=>toggleTeam(+b.dataset.team));
+  Q('#toCamp').onclick=()=>openCampaign();
+}
+function toggleTeam(id){
+  const i=(S.team||[]).indexOf(id);
+  if(i>=0)S.team.splice(i,1);
+  else if((S.team||[]).length<5)S.team.push(id);
+  else{toast('الفريق كامل (٥)','bad');return;}
+  save();openHeroes();
+}
+function openHero(id){
+  const h=S.heroes[id],d=HERO_DEFS[id];
+  const rankCost=h.rank*25,gradeCost=(h.grade+1)*40;
+  let html='<div class="sh-head"><div><div class="sh-title">'+d.name+'</div><div class="sh-sub">'+d.title+' · '+GRADES[h.grade]+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
+  html+='<div class="row" style="gap:9px"><div style="width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 30%,'+d.col+',#2a1c0a);display:grid;place-items:center;font-size:26px;border:2px solid '+GRADE_COL[h.grade]+'">'+icon('hero','sic')+'</div>'+
+    '<div><div class="tiny">'+d.bio+'</div><div class="row" style="margin-top:4px"><span class="chip">قوة '+fmt(heroPower(h))+'</span><span class="chip">'+TROOP[d.cls].ar+'</span></div></div></div>';
+  html+='<div class="sep"></div>';
+  html+='<div class="row"><span class="tiny">المستوى</span><span class="sp"></span><b class="gold">'+ar(h.lv)+'</b></div>';
+  html+='<div class="row" style="margin-top:5px"><span class="tiny">الرتبة</span><span class="sp"></span><b class="gold">'+ar(h.rank)+' / ٨</b></div>';
+  html+='<div class="row" style="margin-top:5px"><span class="tiny">الميداليات</span><span class="sp"></span><b class="gold">'+ar(h.medals)+'</b></div>';
+  html+='<div class="sep"></div>';
+  html+='<button class="btn block" id="upRank" '+(h.rank>=8||h.medals<rankCost?'disabled':'')+'>'+(h.rank>=8?'أقصى رتبة':'ترقية الرتبة — '+ar(rankCost)+' ميدالية')+'</button>';
+  html+='<button class="btn block ghost" style="margin-top:6px" id="upGrade" '+(h.grade>=4||h.medals<gradeCost?'disabled':'')+'>'+(h.grade>=4?'أقصى درجة':'رفع الدرجة — '+ar(gradeCost)+' ميدالية')+'</button>';
+  html+='<button class="btn block ghost" style="margin-top:6px" id="trainHero">تدريب بالذهب (٥٠٠ ذهب = مستوى)</button>';
+  html+='</div><div class="sh-foot"><button class="btn ghost" data-x="1" style="flex:1">إغلاق</button></div>';
+  showSheet(html);
+  Q('#upRank').onclick=()=>{if(h.medals<rankCost)return;h.medals-=rankCost;h.rank++;save();renderAll();openHero(id);toast('رتبة أعلى!','good');};
+  Q('#upGrade').onclick=()=>{if(h.medals<gradeCost)return;h.medals-=gradeCost;h.grade++;save();renderAll();openHero(id);toast('درجة أعلى!','good');};
+  Q('#trainHero').onclick=()=>{
+    if(S.res.gold<500){toast('ذهب غير كافي','bad');return;}
+    S.res.gold-=500;h.lv++;save();renderAll();openHero(id);
+  };
+}
+
+function stageInfo(i){
+  const power=Math.round(420*Math.pow(1.32,i));
+  const hero=Math.floor(i/STAGES_PER);
+  return {i:i,power:power,hero:Math.min(4,hero),medals:2+Math.floor(i/4),gems:i%3===2?5:0,
+    chap:Math.floor(i/STAGES_PER),name:'مرحلة '+ar((i%STAGES_PER)+1)};
+}
+function openCampaign(){
+  initHeroes();
+  const done=S.stage||0;
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>حملة الأبطال</h2><span class="sp"></span><span class="chip">'+ar(done)+' / '+ar(STAGE_TOTAL)+'</span></div>';
+  for(let c=0;c<3;c++){
+    html+='<div class="card" style="margin-bottom:7px"><div class="row"><b>'+CHAP_NAMES[c]+'</b><span class="sp"></span><span class="tiny">'+ar(Math.max(0,Math.min(STAGES_PER,done-c*STAGES_PER)))+' / '+ar(STAGES_PER)+'</span></div>';
+    html+='<div class="stages" style="margin-top:6px">';
+    for(let j=0;j<STAGES_PER;j++){
+      const i=c*STAGES_PER+j;
+      const st=stageInfo(i);
+      const locked=i>done;
+      const stars=S.stars[i]||0;
+      html+='<button class="stage'+(i<=done?' on':'')+'" data-stage="'+i+'" style="'+(locked?'opacity:.42':'')+'">'+
+        '<b>'+ar(j+1)+'</b><span>'+(stars?'★'.repeat(stars):(locked?'🔒':'·'))+'</span></button>';
+    }
+    html+='</div></div>';
+  }
+  html+='<div class="muted">كل مرحلة تفتح اللي بعدها. الفوز بيمنح ميداليات وجواهر ترفع بيها أبطالك.</div>';
+  renderView(html);
+  QA('[data-stage]').forEach(b=>b.onclick=()=>openStage(+b.dataset.stage));
+}
+function openStage(i){
+  const st=stageInfo(i);
+  if(i>(S.stage||0)){toast('أكمل المرحلة السابقة الأول','bad');return;}
+  const h=S.heroes[st.hero];
+  const tp=teamPower();
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>'+CHAP_NAMES[st.chap]+' — '+st.name+'</h2></div>';
+  html+='<div class="card gold"><div class="row"><span class="chip">قوة العدو</span><span class="sp"></span><b class="gold">'+fmt(st.power)+'</b></div>'+
+    '<div class="row" style="margin-top:5px"><span class="chip">قوة فريقك</span><span class="sp"></span><b>'+fmt(tp)+'</b></div>'+
+    '<div class="tiny" style="margin-top:5px">الجائزة: '+ar(st.medals)+' ميدالية لـ'+HERO_DEFS[st.hero].name+(st.gems?' + '+ar(st.gems)+' جوهرة':'')+'</div></div>';
+  html+='<div class="row" style="gap:5px;margin-top:8px">';
+  (S.team||[]).forEach(id=>{
+    const hh=S.heroes[id],d=HERO_DEFS[id];
+    html+='<div class="card" style="flex:1;text-align:center;padding:5px"><div>'+icon('hero','sic')+'</div><div class="tiny">'+d.name.split(' ')[0]+'</div></div>';
+  });
+  html+='</div>';
+  html+='<button class="btn red block" style="margin-top:10px" id="fight">ابدأ المعركة</button>';
+  renderView(html);
+  Q('#fight').onclick=()=>heroBattle(i);
+}
+function heroBattle(i){
+  const st=stageInfo(i);
+  const tp=teamPower();
+  const ratio=tp/Math.max(1,st.power);
+  const win=ratio>0.85||Math.random()<clamp((ratio-0.5)*1.4,0.05,0.95);
+  const stars=!win?0:ratio>1.35?3:ratio>1.05?2:1;
+  let html='<div style="position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#241608,#080502)">'+
+    '<div style="text-align:center"><div id="hbanim" style="font-size:34px">⚔️</div><div id="hbtext" class="gold" style="margin-top:8px;font-size:15px;font-weight:800">المعركة...</div></div></div>';
+  renderView(html);
+  let t=0;
+  const iv=setInterval(()=>{
+    t++;
+    const b=Q('#hbanim');
+    if(b)b.textContent=t%2?'⚔️':'🛡️';
+    if(t>=3){
+      clearInterval(iv);
+      if(win){
+        if(stars>(S.stars[i]||0))S.stars[i]=stars;
+        if(i===(S.stage||0))S.stage=i+1;
+        S.heroes[st.hero].medals+=st.medals;
+        if(st.gems)S.gems+=st.gems;
+        S.heroes[st.hero].lv+=1;
+        awardQuest('stage');
+        save();
+        showHeroResult(true,stars,st);
+      }else{
+        save();showHeroResult(false,0,st);
+      }
+    }
+  },500);
+}
+function showHeroResult(win,stars,st){
+  const box=Q('#sheetwrap');
+  const html='<div class="sheet" style="width:min(420px,94%);border-radius:16px;border-bottom:1.6px solid var(--line)">'+
+    '<div class="sh-head"><div class="sh-title">'+(win?'انتصار':'هزيمة')+'</div></div>'+
+    '<div class="sh-body" style="text-align:center">'+
+    '<div style="font-size:26px">'+(win?'🏆':'💀')+'</div>'+
+    (win?'<div class="gold" style="margin-top:6px;font-size:18px">'+'★'.repeat(stars)+'</div>':'')+
+    '<div class="tiny" style="margin-top:6px">'+(win?'+'+ar(st.medals)+' ميدالية لـ'+HERO_DEFS[st.hero].name+(st.gems?' · +'+ar(st.gems)+' جوهرة':''):'قوّي فريقك وارجع')+'</div>'+
+    '</div><div class="sh-foot"><button class="btn block" id="hclose">تمام</button></div></div>';
+  box.classList.remove('hidden');
+  box.innerHTML='<div id="sheet">'+html+'</div>';
+  Q('#hclose').onclick=()=>{closeSheet();openCampaign();};
+}
+
+/* ===== الأبحاث ===== */
+const RESEARCH={
+  eco_build:{ar:'سرعة البناء',branch:'eco',max:10,cost:{gold:300},time:90,desc:'كل مستوى يقلل وقت البناء ٥٪'},
+  eco_prod:{ar:'إنتاج الموارد',branch:'eco',max:10,cost:{gold:400},time:120,desc:'كل مستوى يزيد الإنتاج ٥٪'},
+  eco_store:{ar:'سعة التخزين',branch:'eco',max:10,cost:{gold:350},time:110,desc:'كل مستوى يزيد سعة المخازن ١٠٪'},
+  mil_atk:{ar:'هجوم الجيش',branch:'mil',max:10,cost:{gold:500},time:150,desc:'كل مستوى يزيد هجوم الجنود ٤٪'},
+  mil_def:{ar:'دفاع الجيش',branch:'mil',max:10,cost:{gold:450},time:140,desc:'كل مستوى يقلل ضرر العدو ٣٪'},
+  mil_hp:{ar:'صحة الجيش',branch:'mil',max:10,cost:{gold:450},time:140,desc:'كل مستوى يزيد صحة الجنود ٤٪'},
+  def_wall:{ar:'صحة السور',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد صحة السور ٨٪'},
+  def_trap:{ar:'قوة الفخاخ',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد الفخاخ ٦٪'}
+};
+const BRANCHES={eco:'الاقتصاد',mil:'الجيش',def:'الدفاع'};
+
+function openResearch(){
+  if(!S.bld.academy){toast('ابني الأكاديمية الأول','bad');return;}
+  const lvl=S.bld.academy;
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>الأبحاث</h2><span class="sp"></span><span class="chip">أكاديمية '+ar(lvl)+'</span></div>';
+  if(S.rq){
+    const left=(S.rq.start+S.rq.dur*1000-now())/1000;
+    html+='<div class="card gold" style="margin-bottom:7px"><div class="row"><span class="chip">بحث جاري</span><span class="sp"></span><b class="gold">'+fmtT(left)+'</b></div>'+
+      '<div class="bar" style="margin-top:5px"><i style="width:'+pctOf(S.rq)+'%"></i></div></div>';
+  }
+  for(const b in BRANCHES){
+    html+='<div class="card" style="margin-bottom:7px"><b>'+BRANCHES[b]+'</b>';
+    for(const k in RESEARCH){
+      const r=RESEARCH[k];
+      if(r.branch!==b)continue;
+      const lv2=S.res_nodes[k]||0;
+      const c=researchCost(k,lv2);
+      const maxed=lv2>=r.max;
+      html+='<div class="row" style="margin-top:6px;gap:6px"><div style="flex:1 1 auto"><div style="font-size:11.5px">'+r.ar+' <b class="gold">'+ar(lv2)+'/'+ar(r.max)+'</b></div><div class="tiny">'+r.desc+'</div></div>'+
+        '<button class="btn sm '+(maxed?'off':'')+'" data-res="'+k+'" '+(maxed||S.rq?'disabled':'')+'>'+(maxed?'تم':icon(k.startsWith('eco')?'book':'shield','sic')+' '+fmt(c.gold))+'</button></div>';
+    }
+    html+='</div>';
+  }
+  renderView(html);
+  QA('[data-res]').forEach(b=>b.onclick=()=>startResearch(b.dataset.res));
+}
+function researchCost(k,lv){
+  const r=RESEARCH[k];
+  return {gold:Math.round(r.cost.gold*Math.pow(1.6,lv))};
+}
+function startResearch(k){
+  if(S.rq){toast('بحث واحد في المرة','bad');return;}
+  const lv=S.res_nodes[k]||0;
+  if(lv>=RESEARCH[k].max){toast('وصل لأقصى مستوى','bad');return;}
+  const c=researchCost(k,lv);
+  if(S.res.gold<c.gold){toast('ذهب غير كافي','bad');return;}
+  S.res.gold-=c.gold;
+  const dur=Math.round(RESEARCH[k].time*Math.pow(1.35,lv)/(1+0.05*(S.bld.academy||0)));
+  S.rq={key:k,start:now(),dur:dur};
+  save();renderAll();openResearch();toast('بدأ البحث');
+}

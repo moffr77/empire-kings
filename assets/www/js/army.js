@@ -1,0 +1,562 @@
+/* ===== ملوك الإمبراطورية — الجيش، التدريب، المعركة ===== */
+'use strict';
+
+const TROOP={
+  inf:{ar:'مشاة',atk:100,def:16,hp:4370,speed:5,load:40,beats:'rng',col:'#c9d4e0',acc:'#8a99ab'},
+  rng:{ar:'رماة',atk:120,def:12,hp:4100,speed:7,load:32,beats:'cav',col:'#a9d18a',acc:'#5f8a45'},
+  cav:{ar:'فرسان',atk:132,def:14,hp:4600,speed:10,load:30,beats:'inf',col:'#e8c48a',acc:'#a97a34'},
+  sie:{ar:'حصار',atk:138,def:10,hp:5460,speed:3,load:60,beats:'wall',col:'#b6a6c9',acc:'#6b5a86'}
+};
+const TROOPK=['inf','rng','cav','sie'];
+const TIERM=[1,2,3,4.5,6];
+const TROOP_IC={
+  inf:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4" fill="#c9d4e0"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7z" fill="#c9d4e0"/><path d="M17 4l3 3-8 8-2-2z" fill="#cfd6de"/></svg>',
+  rng:'<svg viewBox="0 0 24 24"><path d="M6 3c8 0 12 6 12 12" stroke="#a9d18a" stroke-width="2" fill="none"/><path d="M6 3v18" stroke="#8a6a3a" stroke-width="1.6"/><path d="M6 3l12 12" stroke="#e8d7ae" stroke-width="1"/><path d="M18 15l-3 1 2 2z" fill="#cfd6de"/></svg>',
+  cav:'<svg viewBox="0 0 24 24"><path d="M4 20c0-4 3-6 6-6h4c3 0 5 2 5 5" fill="#e8c48a"/><path d="M14 9c0-2 1.5-4 4-4 1 0 2 .4 2 .4l-1 3" fill="#e8c48a"/><circle cx="7" cy="8" r="2.6" fill="#e8c48a"/></svg>',
+  sie:'<svg viewBox="0 0 24 24"><rect x="4" y="12" width="16" height="5" rx="1" fill="#b6a6c9"/><path d="M12 12V6l-3 3M12 6l3 3" stroke="#8a7aa0" stroke-width="2" fill="none"/><circle cx="7" cy="19" r="2.4" fill="#6b5a86"/><circle cx="17" cy="19" r="2.4" fill="#6b5a86"/></svg>'
+};
+function troopIcon(t){return '<span class="sic">'+TROOP_IC[t]+'</span>';}
+
+function armyCount(type){return S.army[type].reduce((a,b)=>a+b,0);}
+function armyTotal(){return TROOPK.reduce((a,t)=>a+armyCount(t),0);}
+function armyPower(){
+  let p=0;
+  TROOPK.forEach(t=>{for(let i=0;i<5;i++)p+=S.army[t][i]*(TROOP[t].atk*TIERM[i]);});
+  return Math.round(p);
+}
+function unitCost(type,tier){
+  const m=TIERM[tier-1];
+  return {food:Math.round(10*m),wood:Math.round(7*m),stone:Math.round(4*m),gold:Math.round(3*m)};
+}
+function trainTimePerUnit(type,tier){return 0.9*TIERM[tier-1];}
+function batchCap(){return Math.max(10,Math.round(40*Math.pow(1.15,Math.max(1,S.bld.barracks||1))));}
+
+function openArmy(){
+  const maxT=maxTier();
+  const sel=openArmy.sel||{type:'inf',tier:1,qty:10};
+  if(sel.tier>maxT)sel.tier=maxT;
+  openArmy.sel=sel;
+  const cap=armyCap();
+  const free=Math.max(0,cap-armyTotal());
+  const c=unitCost(sel.type,sel.tier);
+  const affordMax=Math.max(1,Math.min(free,batchCap(),...Object.keys(c).map(k=>Math.floor(S.res[k]/c[k]))));
+  if(sel.qty>affordMax)sel.qty=affordMax;
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>الجيش</h2><span class="sp"></span>'+
+    '<span class="chip">'+fmt(armyTotal())+' / '+fmt(cap)+'</span></div>';
+  html+='<div class="armywrap">';
+  // العمود الأول: النوع والتير
+  html+='<div class="armycol">';
+  html+='<div class="grid2" style="grid-template-columns:1fr 1fr;gap:4px">';
+  TROOPK.forEach(t=>{
+    html+='<button class="tab'+(sel.type===t?' on':'')+'" data-tt="'+t+'" style="display:flex;align-items:center;gap:4px;justify-content:flex-start">'+troopIcon(t)+'<span>'+TROOP[t].ar+'</span></button>';
+  });
+  html+='</div>';
+  html+='<div class="row wrap" style="gap:4px;margin-top:6px">';
+  for(let i=1;i<=5;i++){
+    const locked=i>maxT;
+    html+='<button class="tab'+(sel.tier===i?' on':'')+'" data-ti="'+i+'" style="'+(locked?'opacity:.42':'')+'">T'+ar(i)+(locked?' 🔒':'')+'</button>';
+  }
+  html+='</div>';
+  html+='<div class="tiny" style="margin-top:6px">قوة الوحدة <b class="gold">'+fmt(TROOP[sel.type].atk*TIERM[sel.tier-1])+'</b> · صحة <b class="gold">'+fmt(TROOP[sel.type].hp*TIERM[sel.tier-1])+'</b> · يقاوم <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b></div>';
+  html+='<div class="tiny" style="margin-top:2px">جيشك: '+TROOPK.map(t=>armyCount(t)?(TROOP[t].ar+' '+fmt(armyCount(t))):'').filter(Boolean).join(' · ')+'</div>';
+  html+='</div>';
+  // العمود الثاني: الكمية والتدريب
+  html+='<div class="armycol">';
+  html+='<div class="row"><span class="tiny">الكمية</span><span class="sp"></span><b class="gold" style="font-size:15px">'+ar(sel.qty)+'</b></div>';
+  html+='<input id="qty" type="range" min="1" max="'+affordMax+'" value="'+sel.qty+'" style="width:100%;accent-color:#e8c877;margin:4px 0">';
+  html+='<div class="row" style="gap:4px"><button class="btn sm ghost" data-q="-10" style="flex:1">−١٠</button><button class="btn sm ghost" data-q="10" style="flex:1">+١٠</button><button class="btn sm ghost" data-q="max" style="flex:1.3">الأقصى</button></div>';
+  html+='<div class="costs" style="margin-top:6px">'+Object.keys(c).map(k=>'<span class="cost'+(S.res[k]<c[k]*sel.qty?' no':'')+'">'+icon(k,'ric')+fmt(c[k]*sel.qty)+'</span>').join('')+'</div>';
+  html+='<div class="tiny" style="margin-top:4px">'+icon('hourglass','sic')+' '+fmtT(trainTimePerUnit(sel.type,sel.tier)*sel.qty)+' · أقصى دفعة '+ar(batchCap())+'</div>';
+  html+='<button class="btn green block" style="margin-top:6px" id="doTrain" '+(S.tq?'disabled':'')+'>'+(S.tq?'الطابور مشغول':'درّب '+ar(sel.qty)+' '+TROOP[sel.type].ar)+'</button>';
+  html+='</div>';
+  html+='</div>';
+  html+='<div class="card" style="margin-top:7px"><div class="row"><b style="font-size:11.5px">جيشك</b><span class="sp"></span><span class="tiny">قوة '+fmt(armyPower())+'</span></div>';
+  TROOPK.forEach(t=>{
+    const tot=armyCount(t);
+    html+='<div class="row" style="margin-top:4px">'+troopIcon(t)+'<span style="font-size:11px;width:42px">'+TROOP[t].ar+'</span>'+
+      '<b class="gold">'+fmt(tot)+'</b><span class="sp"></span><span class="tiny">'+[1,2,3,4,5].map(i=>S.army[t][i-1]?('ت'+ar(i)+': '+fmt(S.army[t][i-1])):'').filter(Boolean).join(' · ')+'</span></div>';
+  });
+  html+='</div>';
+  renderView(html);
+  const sh=Q('#view');
+  QA('[data-tt]',sh).forEach(b=>b.onclick=()=>{sel.type=b.dataset.tt;sel.qty=10;openArmy();});
+  QA('[data-ti]',sh).forEach(b=>b.onclick=()=>{const i=+b.dataset.ti;if(i>maxTier()){toast('افتحه بترقية الأكاديمية','bad');return;}sel.tier=i;openArmy();});
+  const rg=Q('#qty',sh);
+  if(rg)rg.oninput=()=>{sel.qty=+rg.value;const b=Q('#doTrain',sh);if(b)b.innerHTML='درّب '+ar(sel.qty)+' '+TROOP[sel.type].ar;};
+  QA('[data-q]',sh).forEach(b=>b.onclick=()=>{
+    const v=b.dataset.q;
+    if(v==='max')sel.qty=affordMax;
+    else sel.qty=clamp(sel.qty+parseInt(v,10),1,affordMax);
+    openArmy();
+  });
+  const dt=Q('#doTrain',sh);
+  if(dt)dt.onclick=()=>{trainTroops(sel.type,sel.tier,sel.qty);openArmy();};
+}
+function trainTroops(type,tier,qty){
+  if(S.tq){toast('طابور التدريب مشغول','bad');return false;}
+  if(qty<1)return false;
+  const c=unitCost(type,tier),tot={};
+  for(const k in c)tot[k]=c[k]*qty;
+  if(!canPay(tot)){toast('موارد غير كافية','bad');return false;}
+  if(armyTotal()+qty>armyCap()){toast('حد الجيش '+fmt(armyCap()),'bad');return false;}
+  pay(tot);
+  const manorB=1+0.05*(S.bld.manor||0);
+  const dur=Math.max(2,Math.round(trainTimePerUnit(type,tier)*qty/manorB));
+  S.tq={type:type,tier:tier,n:qty,start:now(),dur:dur};
+  save();renderAll();toast('بدأ تدريب '+ar(qty)+' '+TROOP[type].ar);
+  return true;
+}
+
+/* ===== الجيران ===== */
+function openNeighbors(){
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>الجيران</h2><span class="sp"></span><span class="chip">'+ar(S.stats.wins)+' انتصار</span></div>';
+  html+='<div class="muted" style="margin-bottom:6px">اغزُ قلعة جار، خد غنيمته، وارجع طوّر بيها. النوع والتشكيل بيفرقوا أكتر من العدد.</div>';
+  S.nb.forEach(n=>{
+    const pct=Math.round(n.might/Math.max(1,might())*100);
+    const tone=pct>135?'r':pct>85?'':'g';
+    html+='<div class="nbcard"><div class="nbthumb">'+bldThumb('castle',Math.min(25,Math.max(1,n.lv)),10)+'</div>'+
+      '<div class="nbinfo"><div class="row" style="gap:5px"><b style="font-size:11.5px">'+n.name+'</b><span class="chip '+tone+'" style="font-size:9px">قلعة '+ar(n.lv)+'</span></div>'+
+      '<div class="tiny" style="margin-top:2px">قوة '+fmt(n.might)+' · سور '+fmt(n.wallHp)+' · فخاخ '+ar(n.traps)+(n.scouted?' · <span class="gold">غنيمة '+fmt(n.loot.food+n.loot.wood+n.loot.stone+n.loot.ore+n.loot.gold)+'</span>':'')+'</div></div>'+
+      '<div class="nbbtns"><button class="btn sm ghost" data-scout="'+n.id+'">كشف</button><button class="btn sm" data-atk="'+n.id+'">هجوم</button></div></div>';
+  });
+  renderView(html);
+  const sh=Q('#view');
+  QA('[data-scout]',sh).forEach(b=>b.onclick=()=>{scout(+b.dataset.scout);openNeighbors();});
+  QA('[data-atk]',sh).forEach(b=>b.onclick=()=>openBattlePrep(+b.dataset.atk));
+}
+function scout(id){
+  const n=S.nb[id];
+  if(S.res.gold<200){toast('ذهب غير كافي','bad');return;}
+  S.res.gold-=200;n.scouted=true;save();renderAll();toast('تقرير كشف: '+n.name,'good');
+}
+
+/* ===== تجهيز المعركة ===== */
+const FORMS=[
+  {id:'inf_ph',ar:'صف المشاة',lead:'inf',bonus:'inf'},
+  {id:'rng_ph',ar:'صف الرماة',lead:'rng',bonus:'rng'},
+  {id:'cav_ph',ar:'صف الفرسان',lead:'cav',bonus:'cav'},
+  {id:'inf_wg',ar:'إسفين المشاة',lead:'inf',bonus:'rng'},
+  {id:'rng_wg',ar:'إسفين الرماة',lead:'rng',bonus:'cav'},
+  {id:'cav_wg',ar:'إسفين الفرسان',lead:'cav',bonus:'inf'}
+];
+function openBattlePrep(id){
+  const n=S.nb[id];
+  if(armyTotal()<5){toast('درّب جنود الأول','bad');return;}
+  const form=openBattlePrep.form||FORMS[0].id;
+  openBattlePrep.form=form;
+  const hero=S.heroes&&S.heroes[S.team[0]];
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>هجوم على '+n.name+'</h2></div>';
+  html+='<div class="card gold"><div class="row"><span class="chip">قوة جارك</span><span class="sp"></span><b class="gold">'+fmt(n.might)+'</b></div>'+
+    '<div class="row" style="margin-top:5px"><span class="chip">قوتك</span><span class="sp"></span><b>'+fmt(armyPower())+'</b></div>'+
+    '<div class="tiny" style="margin-top:5px">جيشك: '+TROOPK.map(t=>armyCount(t)?(TROOP[t].ar+' '+fmt(armyCount(t))):'').filter(Boolean).join(' · ')+'</div></div>';
+  html+='<div class="card" style="margin-top:7px"><b>التشكيل</b><div class="grid3" style="margin-top:6px">';
+  FORMS.forEach(f=>{
+    html+='<button class="tab'+(form===f.id?' on':'')+'" data-f="'+f.id+'" style="text-align:center">'+f.ar+'<div class="tiny" style="margin-top:2px">'+TROOP[f.bonus].ar+'</div></button>';
+  });
+  html+='</div></div>';
+  if(hero)html+='<div class="card" style="margin-top:7px"><div class="row">'+icon('hero','sic')+'<b>'+hero.name+'</b><span class="sp"></span><span class="tiny">يقود الجيش +'+ar(5+hero.rank*3)+'% هجوم</span></div></div>';
+  html+='<button class="btn red block" style="margin-top:10px" id="go">ابدأ المعركة</button>';
+  renderView(html);
+  QA('[data-f]').forEach(b=>b.onclick=()=>{openBattlePrep.form=b.dataset.f;openBattlePrep(id);});
+  Q('#go').onclick=()=>startBattle(n,form);
+}
+
+/* ===== محرك المعركة ===== */
+function sideFromArmy(troops){
+  const sq=[];
+  TROOPK.forEach(t=>{
+    let total=0,hp=0,atk=0;
+    for(let i=0;i<5;i++){
+      const n=troops[t][i]||0;
+      if(!n)continue;
+      total+=n;hp+=n*TROOP[t].hp*TIERM[i];atk+=n*TROOP[t].atk*TIERM[i];
+    }
+    if(!total)return;
+    const per=total;
+    for(let s=0;s<1;s++){
+      const n=Math.min(per,total-s*per);
+      if(n<=0)break;
+      let tier=1;for(let i=0;i<5;i++){if((troops[t][i]||0)>0)tier=i+1;}
+      sq.push({type:t,n:n,nMax:n,hp:hp*(n/total),hpMax:hp*(n/total),atk:atk*(n/total),x:0,y:0,timer:0,tier:tier,atkT:0,seed:(sq.length*37)%11});
+    }
+  });
+  return sq;
+}
+function enemyArmy(n){
+  const t={inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]};
+  const total=Math.round(60+n.lv*55);
+  const tier=n.lv>=18?4:n.lv>=12?3:n.lv>=6?2:1;
+  const mix=[0.4,0.3,0.2,0.1];
+  TROOPK.forEach((k,i)=>{t[k][tier-1]=Math.round(total*mix[i]);});
+  return t;
+}
+function startBattle(n,formId){
+  const atk=sideFromArmy(S.army);
+  const def=sideFromArmy(enemyArmy(n));
+  const form=FORMS.find(f=>f.id===formId)||FORMS[0];
+  atk.forEach(s=>{if(s.type===form.bonus)s.atk*=1.18;});
+  const hero=S.heroes&&S.heroes[S.team[0]];
+  const heroBonus=hero?(1+(5+hero.rank*3)/100):1;
+  atk.forEach(s=>s.atk*=heroBonus);
+  const wallFactor=1+(n.wallHp||0)/20000;
+  def.forEach(s=>s.atk*=wallFactor);
+  const TER={forest:{n:'غابة',d:'الرماة +٢٠٪'},castle:{n:'تحصينات',d:'الدفاع +١٥٪'},village:{n:'سهل مفتوح',d:'بدون تعديل'},mine:{n:'أرض صخرية',d:'الحصار +١٥٪'},monster:{n:'عرين',d:'الوحوش +١٠٪'},neutral:{n:'سهل مفتوح',d:'بدون تعديل'}};
+  const terr=TER[n.terrain]||TER.neutral;
+  if(n.terrain==='forest')def.filter(s=>s.type==='rng').forEach(s=>s.atk*=1.2);
+  if(n.terrain==='castle')def.forEach(s=>s.atk*=1.15);
+  if(n.terrain==='mine')atk.filter(s=>s.type==='sie').forEach(s=>s.atk*=1.15);
+  if(n.terrain==='monster')def.forEach(s=>s.atk*=1.1);
+  n.terr=terr;
+  runBattle({atk:atk,def:def,nb:n,form:form});
+}
+
+function runBattle(cfg){
+  const view=Q('#view');
+  view.classList.remove('hidden');
+  view.innerHTML='<div id="bat" style="position:absolute;inset:0;overflow:hidden">'+
+    '<canvas id="bcv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>'+
+    '<div id="btop" style="position:absolute;top:6px;left:8px;right:8px;z-index:3"></div>'+
+    '<div id="bbot" style="position:absolute;bottom:6px;left:8px;right:8px;z-index:3;display:flex;gap:6px"></div>'+
+    '<div id="bres" class="hidden" style="position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:6px;background:#000000aa"></div>'+
+    '</div>';
+  const cvs=Q('#bcv');
+  const st={a:cfg.atk,d:cfg.def,t:0,dur:40,speed:1,done:false,nb:cfg.nb,form:cfg.form,floats:[],fx:[],shots:[],shake:0,skillT:0,skillFlash:0};
+  const leadHero=(S.team&&S.team.length)?S.heroes[S.team[0]]:null;
+  const leadDef=leadHero?HERO_DEFS[leadHero.id]:null;
+  const SKILLS={inf:'صرخة الحرب',rng:'وابل السهام',cav:'اندفاع الفرسان',sie:'هزة الأرض'};
+  st.skillName=leadDef?(SKILLS[leadDef.cls]||'صرخة الحرب'):'صرخة الحرب';
+  const SKILL_EF={inf:0.05,rng:0.09,cav:0.07,sie:0.11};
+  st.skillPow=leadDef?(SKILL_EF[leadDef.cls]||0.05):0.05;
+  const ORD=['cav','inf','rng','sie'];
+  const layout=(arr,base,dir,yBase)=>{
+    const seen={};
+    arr.forEach(s=>{
+      const lane=Math.max(0,ORD.indexOf(s.type));
+      const k=seen[s.type]=(seen[s.type]===undefined?0:seen[s.type]+1);
+      s.lane=lane;s.sub=k;
+      s.x=base;
+      s.y=yBase+lane*0.196+k*0.010;
+      s.goal=base+dir*0.15;
+    });
+  };
+  layout(st.a,0.19,1,0.335);
+  layout(st.d,0.81,-1,0.335);
+  st.aHp=st.a.reduce((x,s)=>x+s.hpMax,0);st.dHp=st.d.reduce((x,s)=>x+s.hpMax,0);
+  st.aHpMax=st.aHp;st.dHpMax=st.dHp;
+  Q('#btop').innerHTML='<div class="btbar"><div class="row" style="gap:6px;align-items:center">'+
+    '<div style="flex:1.2;min-width:0"><div class="tiny" style="color:#c9f7b8">جيشك '+fmt(st.aHpMax)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:100%"></i></div></div>'+
+    '<div style="flex:1.2;min-width:0"><div class="tiny" style="color:#ffc2b4;text-align:left">'+st.nb.name+' '+fmt(st.dHpMax)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:100%"></i></div></div>'+
+    (st.nb.terr?'<span class="chip" style="font-size:9px">'+st.nb.terr.n+' · '+st.nb.terr.d+'</span>':'')+
+    '<span class="chip" id="bskill" style="font-size:9px">'+st.skillName+'</span>'+
+    '<button class="btn sm ghost" id="bspd" style="min-height:24px;padding:3px 8px;font-size:10px">سرعة عادية</button>'+
+    '<button class="btn sm ghost" id="bskip" style="min-height:24px;padding:3px 8px;font-size:10px">تخطي</button>'+
+    '</div></div>';
+  Q('#bbot').innerHTML='';
+  let speed=1;
+  const SPD=['سرعة عادية','سرعة سريعة','سرعة قصوى'];
+  Q('#bspd').onclick=()=>{speed=speed===1?2:speed===2?4:1;Q('#bspd').textContent=SPD[speed===1?0:speed===2?1:2];};
+  Q('#bskip').onclick=()=>{st.t=st.dur;step(0.016);};
+
+  function resize(){
+    const r=view.getBoundingClientRect();
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    cvs.width=Math.round(r.width*dpr);cvs.height=Math.round(r.height*dpr);
+    st.W=r.width;st.H=r.height;st.dpr=dpr;
+  }
+  resize();
+  window.addEventListener('resize',resize);
+
+  const ctx=cvs.getContext('2d');
+  let last=performance.now(),raf=0,TT=0;
+  function pose(s){
+    if(s.atkT>0.62)return 1;
+    if(s.atkT>0.12)return 2;
+    return 0;
+  }
+  function drawSquad(s,team,dir){
+    const W=st.W,H=st.H;
+    const px=s.x*W, py=(s.y)*H;
+    const n=Math.max(1,Math.ceil(s.n));
+    const shown=Math.min(8,n);
+    const cols=Math.min(8,shown);
+    const rows=Math.ceil(shown/cols);
+    const persp=0.72+clamp(s.y,0,1)*0.55;
+    const sp=clamp(H*0.085,10,22)*persp*(1+(s.tier-1)*0.03);
+    const spr=warSprite(team,s.type,s.tier,pose(s));
+    for(let i=0;i<rows;i++){
+      for(let j=0;j<cols;j++){
+        if(i*cols+j>=shown)continue;
+        const bx=px+(j-(cols-1)/2)*sp*1.15*dir;
+        const by=py+(i-(rows-1)/2)*sp*0.62;
+        const bob=Math.sin(TT*4.2+s.seed+i*1.7+j*0.9)*0.6;
+        const w=sp*1.42,h=sp*1.78;
+        ctx.save();
+        ctx.translate(bx,by+bob);
+        if(dir<0)ctx.scale(-1,1);
+        ctx.drawImage(spr,-w/2,-h*0.94,w,h);
+        ctx.restore();
+      }
+    }
+    const ban=warBanner(team);
+    const bxp=px-(cols/2+0.30)*sp*1.15*dir, byp=py-sp*0.30;
+    ctx.save();ctx.translate(bxp,byp);
+    if(dir<0)ctx.scale(-1,1);
+    ctx.globalAlpha=.9;
+    ctx.drawImage(ban,-sp*0.55,-sp*2.0,sp*1.15,sp*2.4);
+    ctx.restore();ctx.globalAlpha=1;
+    if(s.sub===0){
+      const bw=Math.max(22,cols*sp*1.02);
+      const by2=py+((rows-1)/2)*sp*0.62+sp*0.52;
+      st.bars.push({x:px-bw/2,y:by2,w:bw,f:clamp(s.hp/s.hpMax,0,1),dir:dir});
+    }
+  }
+  function draw(){
+    const W=st.W,H=st.H;
+    ctx.setTransform(st.dpr,0,0,st.dpr,0,0);
+    ctx.save();
+    if(st.shake>0.05){ctx.translate((Math.random()-.5)*st.shake,(Math.random()-.5)*st.shake);}
+    warBg(ctx,W,H,TT,'#332e3f','#1c2113');
+    warCastle(ctx,W,H,'b');
+    const all=[];
+    st.a.forEach(s=>{if(s.hp>0)all.push({s:s,team:'a',dir:1});});
+    st.d.forEach(s=>{if(s.hp>0)all.push({s:s,team:'b',dir:-1});});
+    all.sort((p,q)=>p.s.y-q.s.y);
+    st.bars=[];
+    all.forEach(o=>drawSquad(o.s,o.team,o.dir));
+    st.bars.forEach(b=>{
+      ctx.globalAlpha=.85;
+      ctx.fillStyle='rgba(8,10,14,.72)';ctx.fillRect(b.x-1,b.y-1,b.w+2,5);
+      ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(b.x,b.y,b.w,3);
+      ctx.fillStyle=b.dir>0?'#7ff06a':'#ff8d76';
+      ctx.fillRect(b.x,b.y,b.w*b.f,3);
+      ctx.globalAlpha=1;
+    });
+    // مقذوفات
+    st.shots.forEach(sh=>{
+      const k=clamp(sh.t/sh.dur,0,1);
+      const x=sh.x0+(sh.x1-sh.x0)*k, y=sh.y0+(sh.y1-sh.y0)*k-(sh.arc?Math.sin(k*Math.PI)*sh.arc:0);
+      if(sh.kind==='arrow'){
+        ctx.strokeStyle='rgba(230,220,190,.9)';ctx.lineWidth=1.4;
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-(sh.x1-sh.x0)*0.06,y-(sh.y1-sh.y0)*0.06+3);ctx.stroke();
+      }else{
+        ctx.fillStyle='#6d7176';ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill();
+        ctx.fillStyle='rgba(255,200,120,.25)';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();
+      }
+    });
+    // جزيئات
+    st.fx.forEach(f=>{
+      ctx.globalAlpha=clamp(f.life/f.max,0,1);
+      ctx.fillStyle=f.col;
+      if(f.kind==='spark'){ctx.fillRect(f.x,f.y,f.r,f.r);}
+      else{ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill();}
+      ctx.globalAlpha=1;
+    });
+    st.floats.forEach(f=>{
+      const a=clamp(f.life,0,1);
+      ctx.globalAlpha=a;
+      ctx.font='bold 13px Tahoma';ctx.textAlign='center';
+      const tw=ctx.measureText(f.txt).width+10;
+      ctx.fillStyle='rgba(8,5,2,.78)';
+      const rx=f.x*W-tw/2, ry=f.y*H-14;
+      ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(rx,ry,tw,18,7);else ctx.rect(rx,ry,tw,18);
+      ctx.fill();
+      ctx.strokeStyle=f.col+'66';ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x*W,f.y*H);
+      ctx.globalAlpha=1;
+    });
+    ctx.restore();
+  }
+
+  function burst(x,y,n,col,kind,spd){
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2, v=(0.4+Math.random())*(spd||90);
+      st.fx.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:0.55,max:0.55,r:kind==='spark'?1.8:1.6+Math.random()*1.8,col:col,kind:kind});
+    }
+  }
+  function step(dt){
+    if(st.done)return;
+    st.t+=dt;
+    st.shake=Math.max(0,st.shake-dt*26);
+    st.fx.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=260*dt;f.life-=dt;});
+    st.fx=st.fx.filter(f=>f.life>0);
+    st.shots.forEach(s=>s.t+=dt);
+    st.shots=st.shots.filter(s=>s.t<s.dur);
+    st.a.forEach(s=>{if(s.atkT>0)s.atkT=Math.max(0,s.atkT-dt*1.9);});
+    st.d.forEach(s=>{if(s.atkT>0)s.atkT=Math.max(0,s.atkT-dt*1.9);});
+    const A=st.a.filter(x=>x.hp>0),D=st.d.filter(x=>x.hp>0);
+    if(!A.length||!D.length||st.t>=st.dur){finish();return;}
+    // مهارة البطل كل ٩ ثواني
+    st.skillFlash=Math.max(0,st.skillFlash-dt);
+    st.skillT+=dt;
+    if(st.skillT>=9&&D.length){
+      st.skillT=0;st.skillFlash=1.6;st.shake=5;
+      D.forEach(t=>{
+        t.hp-=t.hpMax*st.skillPow;
+        const tx=t.x*st.W,ty=(0.235+t.y*0.72)*st.H-12;
+        burst(tx,ty,7,'#ffd27a','spark',150);
+      });
+      const sk=Q('#bskill');
+      if(sk){sk.textContent='مهارة البطل: '+st.skillName+'!';sk.classList.add('on');setTimeout(()=>sk.classList.remove('on'),1600);}
+    }
+    const W=st.W,H=st.H;
+    const fight=(s,foes,dir,dt2)=>{
+      const target=foes.reduce((best,x)=>Math.abs(x.y-s.y)<Math.abs(best.y-s.y)?x:best,foes[0]);
+      const need=(s.goal-s.x)*dir;
+      if(need>0.002){s.x+=dir*Math.min(0.16*dt2,need);}
+      else{
+        s.timer+=dt2;
+        if(s.timer>=2.6){
+          s.timer=0;s.atkT=1;
+          const counter=(TROOP[s.type].beats===target.type)?1.35:(TROOP[target.type].beats===s.type?0.78:1);
+          const dmg=s.atk*0.16*counter*(1-TROOP[target.type].def/(TROOP[target.type].def+220));
+          target.hp-=dmg;
+          const tx=target.x*W, ty=(0.17+target.y*0.80)*H-10;
+          if(st.floats.length<6)st.floats.push({x:target.x+(Math.random()-.5)*0.02,y:target.y-0.055,txt:fmt(dmg),col:dir>0?'#ffe9a8':'#ffb0a0',life:0.65});
+          if(s.type==='rng'){
+            st.shots.push({x0:s.x*W,y0:(0.235+s.y*0.72)*H-16,x1:tx,y1:ty,t:0,dur:0.22,arc:H*0.05,kind:'arrow'});
+          }else if(s.type==='sie'){
+            st.shots.push({x0:s.x*W,y0:(0.235+s.y*0.72)*H-20,x1:tx,y1:ty,t:0,dur:0.5,arc:H*0.28,kind:'stone'});
+            st.shake=6;
+          }
+          burst(tx,ty,6,'#b3261e','blood',80);
+          burst(tx,ty,3,'#ffd27a','spark',120);
+          if(target.hp<=0){burst(tx,ty,14,'#8e1a14','blood',130);burst(tx,ty,6,'#c9a15a','spark',160);}
+        }
+      }
+    };
+    A.forEach(s=>fight(s,D,1,dt));
+    D.forEach(s=>fight(s,A,-1,dt));
+    st.aHp=Math.max(0,A.reduce((x,s)=>x+Math.max(0,s.hp),0));
+    st.dHp=Math.max(0,D.reduce((x,s)=>x+Math.max(0,s.hp),0));
+    st.floats.forEach(f=>f.life-=dt*1.5);
+    st.floats=st.floats.filter(f=>f.life>0);
+  }
+  function loop(ts){
+    const dt=Math.min(0.05,(ts-last)/1000)*speed;
+    last=ts;TT+=dt;
+    if(!st.done)step(dt);
+    draw();
+    const a=Q('#ahp'),d=Q('#dhp');
+    if(a)a.style.width=(clamp(st.aHp/st.aHpMax,0,1)*100)+'%';
+    if(d)d.style.width=(clamp(st.dHp/st.dHpMax,0,1)*100)+'%';
+    if(!st.done)raf=requestAnimationFrame(loop);
+  }
+  raf=requestAnimationFrame(loop);
+
+  function finish(){
+    if(st.done)return;
+    st.done=true;
+    const win=st.dHp<=0||(st.dHp<st.aHp*0.65);
+    const res=resolveBattle(st,win);
+    setTimeout(()=>{cancelAnimationFrame(raf);draw();showBattleResult(res);},450);
+  }
+  window.__battleSkip=()=>{st.t=st.dur;step(0.016);};
+}
+
+function resolveBattle(st,win){
+  const nb=st.nb;
+  const lost={inf:0,rng:0,cav:0,sie:0};
+  const ratios={};
+  TROOPK.forEach(t=>{
+    const own=st.a.filter(s=>s.type===t);
+    const alive=own.reduce((x,s)=>x+Math.max(0,s.hp),0);
+    const max=own.reduce((x,s)=>x+s.hpMax,0);
+    ratios[t]=max>0?alive/max:1;
+  });
+  TROOPK.forEach(t=>{
+    const total=armyCount(t);
+    const dead=Math.round(total*(1-(ratios[t]||1)));
+    lost[t]=dead;
+    if(dead>0){
+      const save=Math.min(dead,Math.round(dead*0.25*Math.min(1,(S.bld.infirmary||0)/10)));
+      let rem=dead-save;
+      for(let i=4;i>=0&&rem>0;i--){
+        const take=Math.min(S.army[t][i],rem);
+        S.army[t][i]-=take;rem-=take;
+      }
+    }
+  });
+  S.stats.battles++;
+  let loot=null;
+  if(win){
+    S.stats.wins++;
+    loot={};
+    for(const k in nb.loot)loot[k]=Math.round(nb.loot[k]*0.35);
+    gainRes(loot);
+    S.stats.loot+=Object.keys(loot).reduce((a,k)=>a+loot[k],0);
+    nb.beaten=(nb.beaten||0)+1;
+    nb.might=Math.round(nb.might*0.88);
+    if(nb.spotId!==undefined&&typeof spotById==='function'){
+      const sp=spotById(nb.spotId);
+      if(sp){sp.taken=true;sp.power=Math.round(sp.power*0.5);sp.loot={food:0,wood:0,stone:0,ore:0,gold:0};}
+    }
+    addReport({type:'attack',win:true,nb:nb.name,loot:loot,lost:lost,t:now(),terr:(nb.terr||null),skill:(st.skillName||''),enemy:fmt(nb.might||0)});
+    awardQuest('win');
+  }else{
+    addReport({type:'attack',win:false,nb:nb.name,loot:null,lost:lost,t:now(),terr:(nb.terr||null),skill:(st.skillName||''),enemy:fmt(nb.might||0)});
+  }
+  save();
+  return {win:win,loot:loot,lost:lost,nb:nb};
+}
+
+function showBattleResult(res){
+  const box=Q('#bres');
+  if(!box)return;
+  box.classList.remove('hidden');
+  let h='<div class="sheet" style="width:min(520px,96%);max-height:100%;border-radius:14px;border:1.6px solid var(--line)">'+
+    '<div class="sh-head"><div class="sh-title">'+(res.win?'انتصار':'هزيمة')+'</div></div>'+
+    '<div class="sh-body">';
+  if(res.nb&&res.nb.terr)h+='<div class="row" style="justify-content:center;margin:2px 0 6px"><span class="chip">التضاريس: '+res.nb.terr.n+' · '+res.nb.terr.d+'</span></div>';
+  if(res.loot){
+    h+='<div class="card gold"><div class="row"><b>الغنيمة</b></div><div class="costs" style="margin-top:6px">'+
+      Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(res.loot[k])+'</span>').join('')+'</div></div>';
+  }
+  h+='<div class="card" style="margin-top:7px"><div class="row"><b>خسائرك</b><span class="sp"></span><span class="tiny">'+fmt(Object.keys(res.lost).reduce((a,k)=>a+res.lost[k],0))+' جندي</span></div>'+
+    '<div class="costs" style="margin-top:6px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div></div>';
+  h+='</div><div class="sh-foot"><button class="btn block" id="bback">عودة للمدينة</button></div></div>';
+  box.innerHTML=h;
+  Q('#bback').onclick=()=>{closeView();renderAll();};
+}
+
+/* ===== الدفاع: غارات AI ===== */
+function maybeRaid(dt){
+  if(!S.raidAt)return;
+  if(now()<S.raidAt)return;
+  if(now()<S.shieldUntil){S.raidAt=now()+1000*60*10;return;}
+  S.raidAt=now()+1000*60*(14+Math.random()*14);
+  aiRaid();
+}
+function aiRaid(){
+  const attackerLv=clamp(Math.round((S.bld.castle||1)*0.9+Math.random()*3),1,25);
+  const power=1200*Math.pow(1.32,attackerLv);
+  const wall=wallHp();
+  const def=armyPower()*0.35+wall*2+trapCount()*30+1200;
+  const win=def>power;
+  if(!win){
+    let lost=Math.round(armyTotal()*(0.1+Math.random()*0.12));
+    let rem=lost;
+    TROOPK.forEach(t=>{
+      for(let i=4;i>=0&&rem>0;i--){
+        const take=Math.min(S.army[t][i],rem);
+        S.army[t][i]-=take;rem-=take;
+      }
+    });
+    const steal={},vault=vaultProtect();
+    for(const k of RESK){
+      const free=Math.max(0,S.res[k]-vault);
+      const take=Math.round(free*0.08);
+      if(take>0){S.res[k]-=take;steal[k]=take;}
+    }
+    addReport({type:'raid',win:false,lv:attackerLv,lost:{all:lost},steal:steal,t:now()});
+    toast('غارة على قلعتك! خسرت '+ar(lost)+' جندي','bad');
+  }else{
+    addReport({type:'raid',win:true,lv:attackerLv,lost:{all:0},t:now()});
+    toast('صدّيت غارة على قلعتك','good');
+  }
+  save();renderAll();
+}
+function addReport(r){
+  S.reports.unshift(r);
+  if(S.reports.length>30)S.reports.pop();
+}

@@ -1,0 +1,256 @@
+/* ===== ملوك الإمبراطورية — النواة: أدوات، بيانات، حالة، اقتصاد ===== */
+'use strict';
+const Q=(s,r)=>(r||document).querySelector(s);
+const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
+function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
+const AD='٠١٢٣٤٥٦٧٨٩';
+function ar(v){return String(v).replace(/[0-9]/g,d=>AD[+d]).replace(/\./g,'٫');}
+function fmt(n){
+  n=Math.floor(Number(n)||0);
+  const a=Math.abs(n);
+  if(a===0)return ar(0);
+  if(a<100000)return ar(String(a).replace(/\B(?=(\d{3})+(?!\d))/g,'٬'));
+  if(a<1e6)return ar(Math.round(a/1000))+' ألف';
+  if(a<1e9)return ar(Math.round(a/1e6))+' مليون';
+  return ar((Math.round(a/1e7)/100).toString())+' مليار';
+}
+function fmtT(s){
+  s=Math.max(0,Math.round(Number(s)||0));
+  if(s<60)return ar(s)+'ث';
+  const m=Math.floor(s/60),ss=s%60;
+  if(m<60)return ar(m)+'د'+(ss?(' '+ar(ss)+'ث'):'');
+  const h=Math.floor(m/60),mm=m%60;
+  if(h<24)return ar(h)+'س'+(mm?(' '+ar(mm)+'د'):'');
+  const d=Math.floor(h/24),hh=h%24;
+  return ar(d)+'ي'+(hh?(' '+ar(hh)+'س'):'');
+}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function now(){return Date.now();}
+function shade(hex,amt){
+  let c=hex.replace('#','');
+  if(c.length===3)c=c.split('').map(x=>x+x).join('');
+  let r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16);
+  r=clamp(Math.round(r+(amt>0?(255-r)*amt:r*amt)),0,255);
+  g=clamp(Math.round(g+(amt>0?(255-g)*amt:g*amt)),0,255);
+  b=clamp(Math.round(b+(amt>0?(255-b)*amt:b*amt)),0,255);
+  return '#'+[r,g,b].map(x=>('0'+x.toString(16)).slice(-2)).join('');
+}
+
+/* ===== الموارد ===== */
+const RES={
+  food:{ar:'طعام',col:'#8fd14f'},
+  wood:{ar:'خشب',col:'#c98b4b'},
+  stone:{ar:'حجر',col:'#a9b2bd'},
+  ore:{ar:'خام',col:'#7fb2c9'},
+  gold:{ar:'ذهب',col:'#f2c14e'}
+};
+const RESK=['food','wood','stone','ore','gold'];
+
+/* ===== المباني ===== */
+const BLD={
+  castle:{ar:'القلعة الرئيسية',desc:'قلب المملكة، كل مستوى يفتح مباني وجنودًا أكثر',max:25,gx:6.9,gy:4.4,w:2.6,d:2.6,h:2.6,
+    base:{wood:900,stone:700,gold:300},bt:45,unlock:0},
+  wall:{ar:'السور',desc:'يحمي المدينة ويفعّل الفخاخ',max:25,gx:2.2,gy:1.4,w:11.6,d:11.4,h:0.9,
+    base:{wood:600,stone:900,gold:200},bt:40,unlock:0,ring:true},
+  farm:{ar:'مزرعة الطعام',desc:'تنتج الطعام لجيشك',max:25,gx:0.7,gy:4.4,w:2.0,d:2.0,h:0.9,prod:'food',rate:1400,
+    base:{wood:400,stone:200,gold:100},bt:30,unlock:0},
+  lumber:{ar:'المنشرة',desc:'تنتج الخشب للبناء',max:25,gx:13.7,gy:3.0,w:2.0,d:2.0,h:0.9,prod:'wood',rate:1300,
+    base:{wood:200,stone:400,gold:100},bt:30,unlock:0},
+  mine:{ar:'منجم الحديد',desc:'ينتج الخام والحجر',max:25,gx:13.8,gy:9.0,w:2.0,d:2.0,h:0.9,prod:'ore',rate:1000,stone:true,
+    base:{wood:350,stone:350,gold:120},bt:30,unlock:0},
+  gold:{ar:'منجم الذهب',desc:'ينتج الذهب',max:25,gx:0.5,gy:8.6,w:2.0,d:2.0,h:0.9,prod:'gold',rate:620,
+    base:{wood:450,stone:400,gold:150},bt:40,unlock:3},
+  barracks:{ar:'الثكنات',desc:'تدرّب المشاة',max:25,gx:3.2,gy:4.6,w:1.4,d:1.4,h:1.0,
+    base:{wood:700,stone:500,gold:250},bt:50,unlock:0},
+  stable:{ar:'إسطبل الفرسان',desc:'يسرّع تدريب الفرسان ويقوّيهم',max:25,gx:5.0,gy:7.3,w:1.8,d:1.6,h:1.0,
+    base:{wood:800,stone:500,gold:300},bt:55,unlock:4},
+  range:{ar:'ميدان الرماية',desc:'يسرّع تدريب الرماة ويقوّيهم',max:25,gx:8.0,gy:7.5,w:1.6,d:1.8,h:0.9,
+    base:{wood:750,stone:450,gold:280},bt:55,unlock:4},
+  workshop:{ar:'ورشة الحصار',desc:'تبني معدات الحصار وتقوّيها',max:25,gx:10.6,gy:7.3,w:1.4,d:1.4,h:1.0,
+    base:{wood:800,stone:800,gold:400},bt:75,unlock:10},
+  academy:{ar:'الأكاديمية',desc:'الأبحاث وجنود أعلى',max:25,gx:4.8,gy:2.4,w:1.4,d:1.4,h:1.2,
+    base:{wood:800,stone:600,gold:300},bt:60,unlock:0},
+  manor:{ar:'قاعة التحالف',desc:'ترفع قوة الجيش وسرعة التدريب',max:25,gx:11.5,gy:3.9,w:1.4,d:1.4,h:1.0,
+    base:{wood:900,stone:700,gold:400},bt:70,unlock:3},
+  vault:{ar:'المستودع',desc:'يزيد سعة التخزين ويحمي الموارد',max:25,gx:11.4,gy:5.7,w:1.4,d:1.4,h:0.9,
+    base:{wood:600,stone:900,gold:250},bt:60,unlock:5},
+  infirmary:{ar:'المستشفى',desc:'يعالج الجرحى بدل القتلى',max:25,gx:2.9,gy:6.8,w:1.4,d:1.4,h:0.9,
+    base:{wood:700,stone:600,gold:300},bt:65,unlock:6},
+  embassy:{ar:'السفارة',desc:'تزيد غنائم الغزو وتقلل خسائر الدفاع',max:25,gx:6.5,gy:9.0,w:1.4,d:1.4,h:1.0,
+    base:{wood:900,stone:700,gold:500},bt:80,unlock:12},
+  watchtower:{ar:'برج المراقبة',desc:'ينذر بالهجوم ويقلل قوة العدو',max:25,gx:10.4,gy:2.2,w:1.3,d:1.3,h:2.0,
+    base:{wood:500,stone:900,gold:250},bt:60,unlock:8}
+};
+const BLDK=Object.keys(BLD);
+
+const CASTLE_REQ={
+  2:['wall',1],3:['farm',2],4:['lumber',2],5:['gold',2],6:['barracks',5],
+  7:['wall',6],8:['academy',7],9:['manor',8],10:['barracks',9],11:['watchtower',10],
+  12:['wall',11],13:['infirmary',12],14:['academy',13],15:['vault',14],16:['manor',15],
+  17:['watchtower',16],18:['barracks',17],19:['infirmary',18],20:['academy',19],
+  21:['manor',20],22:['wall',21],23:['vault',22],24:['workshop',23],25:['academy',24]
+};
+
+function cost(b,lvl){
+  const d=BLD[b], f=Math.pow(1.42,lvl-1), out={};
+  for(const k in d.base) out[k]=Math.round(d.base[k]*f/10)*10;
+  return out;
+}
+function btime(b,lvl){
+  const d=BLD[b];
+  return Math.round(d.bt*Math.pow(1.34,lvl-1));
+}
+function prodRate(b,lvl){
+  const d=BLD[b];
+  if(!d.prod)return 0;
+  const castleLv=S.bld.castle||1;
+  return Math.round(d.rate*Math.pow(Math.max(1,lvl),1.55)*(1+0.02*(castleLv-1)));
+}
+function capOf(lvl){return Math.round(7000*Math.pow(Math.max(1,lvl),1.85));}
+function storageCap(){return capOf(S.bld.castle||1);}
+
+/* ===== الحالة ===== */
+const SAVE_KEY='qal3a_save_v1';
+let S=null;
+
+function freshNeighbors(){
+  const names=['لورد الظلام','أمير الرمال','سيدة الحديد','فارس النار','شيخ الجبال','ملك البحر','سيف الشمال','ظل الواحة','حاكم القلاع','تاج الفجر'];
+  const out=[];
+  for(let i=0;i<10;i++){
+    const lv=Math.min(25,2+i*2+Math.floor(Math.random()*2));
+    out.push({id:i,name:names[i],lv:lv,might:Math.round(1200*Math.pow(1.35,lv)*(0.85+Math.random()*0.3)),
+      loot:{food:Math.round(900*lv*1.6),wood:Math.round(800*lv*1.6),stone:Math.round(700*lv*1.6),ore:Math.round(500*lv*1.6),gold:Math.round(300*lv*1.6)},
+      wallHp:Math.round(600*lv*1.4),traps:lv*6,scouted:false,beaten:0});
+  }
+  return out;
+}
+
+function freshState(){
+  return {
+    v:1,ts:now(),created:now(),
+    res:{food:7000,wood:8000,stone:6000,ore:4000,gold:5000},
+    gems:150,stamina:40,staminaTs:now(),vip:1,vipPts:0,
+    bld:{castle:1,wall:1,farm:1,lumber:1,mine:1,gold:0,barracks:1,academy:1,manor:0,vault:0,infirmary:0,watchtower:0,workshop:0,stable:0,range:0,embassy:0},
+    bq:[],rq:null,tq:null,
+    army:{inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]},
+    res_nodes:{eco_build:0,eco_prod:0,eco_store:0,mil_atk:0,mil_def:0,mil_hp:0,def_wall:0,def_trap:0},
+    heroes:null,team:[0,1],stage:0,stars:{},medals:{},
+    nb:freshNeighbors(),
+    reports:[],quests:{},raids:0,
+    shieldUntil:0,raidAt:now()+1000*60*22,
+    seen:{},
+    stats:{battles:0,wins:0,loot:0,trained:0,built:0},
+    tut:0
+  };
+}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function load(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return false;
+    const d=JSON.parse(raw);
+    if(!d||!d.bld)return false;
+    S=d;
+    if(!S.res_nodes)S.res_nodes={eco_build:0,eco_prod:0,eco_store:0,mil_atk:0,mil_def:0,mil_hp:0,def_wall:0,def_trap:0};
+    if(!S.nb||!S.nb.length)S.nb=freshNeighbors();
+    if(!S.army)S.army={inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]};
+    if(!S.stars)S.stars={};
+    if(!S.medals)S.medals={};
+    return true;
+  }catch(e){return false;}
+}
+function resetSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
+
+/* ===== اقتصاد ===== */
+function bldLv(k){return S.bld[k]||0;}
+function totalCap(){return storageCap();}
+function prodBonus(){return 1+0.05*(S.res_nodes.eco_prod||0)+0.01*(S.vip-1);}
+function buildSpeed(){return 1/(1+0.05*(S.res_nodes.eco_build||0));}
+
+function incomePerHour(){
+  const out={food:0,wood:0,stone:0,ore:0,gold:0};
+  BLDK.forEach(k=>{
+    const d=BLD[k],lv=bldLv(k);
+    if(d.prod&&lv>0) out[d.prod]+=prodRate(k,lv);
+    if(d.stone&&lv>0) out.stone+=prodRate(k,lv)*0.85;
+  });
+  const pb=prodBonus();
+  for(const k in out)out[k]=Math.round(out[k]*pb);
+  return out;
+}
+function upkeepPerHour(){
+  let n=0;
+  for(const t in S.army)for(let i=0;i<5;i++)n+=S.army[t][i];
+  return Math.round(n*0.35);
+}
+function canPay(r){
+  for(const k in r){if((S.res[k]||0)<r[k])return false;}
+  return true;
+}
+function pay(r){for(const k in r){S.res[k]-=r[k];}}
+function gainRes(r){
+  for(const k in r){S.res[k]=Math.min(totalCap()*2,(S.res[k]||0)+r[k]);}
+}
+
+function tickEconomy(dt){
+  const inc=incomePerHour(), up=upkeepPerHour();
+  const cap=totalCap();
+  for(const k in inc){
+    let rate=inc[k];
+    if(k==='food')rate-=up;
+    if(rate<=0&&k==='food'){continue;}
+    S.res[k]=clamp(S.res[k]+(rate/3600)*dt,0,cap);
+  }
+  S.stamina=Math.min(60,S.stamina+dt/180);
+  if(typeof maybeRaid==='function')maybeRaid(dt);
+}
+
+/* ===== القوة ===== */
+function might(){
+  let m=0;
+  for(const k of BLDK)m+=(S.bld[k]||0)*45;
+  for(const t in S.army)for(let i=0;i<5;i++)m+=S.army[t][i]*[2,8,24,36,48][i];
+  for(const k in S.res_nodes)m+=(S.res_nodes[k]||0)*60;
+  (S.heroes||[]).forEach(h=>{m+=h.lv*30+h.rank*220+(h.grade||0)*400;});
+  return Math.round(m);
+}
+
+/* ===== الطوابير ===== */
+function buildQueueFull(){return S.bq.length>=2;}
+
+function reqFor(key,lvl){
+  if(key==='castle')return CASTLE_REQ[lvl]||null;
+  if(key==='wall')return lvl>(S.bld.castle||1)?['castle',lvl]:null;
+  return lvl>(S.bld.castle||1)?['castle',lvl]:null;
+}
+function startBuild(key){
+  const lv=bldLv(key);
+  if(lv>=BLD[key].max){toast('وصل لأقصى مستوى','bad');return false;}
+  if(buildQueueFull()){toast('طابور البناء مشغول','bad');return false;}
+  const req=reqFor(key,lv+1);
+  if(req&&bldLv(req[0])<req[1]){toast('محتاج '+BLD[req[0]].ar+' مستوى '+ar(req[1]),'bad');return false;}
+  const c=cost(key,lv+1);
+  if(!canPay(c)){toast('موارد غير كافية','bad');return false;}
+  pay(c);
+  const dur=Math.max(3,Math.round(btime(key,lv+1)*buildSpeed()));
+  S.bq.push({key:key,to:lv+1,start:now(),dur:dur});
+  S.stats.built++;
+  save();renderAll();
+  toast('بدأ تطوير '+BLD[key].ar+' ← '+ar(lv+1));
+  return true;
+}
+function processQueues(){
+  const t=now();
+  if(S.bq.length){
+    S.bq=S.bq.filter(j=>{
+      if(t>=j.start+j.dur*1000){S.bld[j.key]=j.to;return false;}
+      return true;
+    });
+  }
+  if(S.rq&&t>=S.rq.start+S.rq.dur*1000){
+    S.res_nodes[S.rq.key]=(S.res_nodes[S.rq.key]||0)+1;S.rq=null;
+  }
+  if(S.tq&&t>=S.tq.start+S.tq.dur*1000){
+    S.army[S.tq.type][S.tq.tier-1]+=S.tq.n;S.stats.trained+=S.tq.n;S.tq=null;
+  }
+}
