@@ -21,33 +21,28 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch the web build from the release zip
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Stage the web build from the repository
         id: web
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          api="https://api.github.com/repos/${GITHUB_REPOSITORY}/releases"
-          tag_input="${{ inputs.tag }}"
-          if [ -z "$tag_input" ]; then tag_input="${{ github.event.release.tag_name }}"; fi
-          if [ -n "$tag_input" ]; then ep="$api/tags/$tag_input"; else ep="$api/latest"; fi
-          curl -sSL -H "Authorization: Bearer $GH_TOKEN" "$ep" > rel.json
-          TAG=$(jq -r '.tag_name // empty' rel.json)
-          URL=$(jq -r '[.assets[] | select(.name|endswith(".zip"))][0].browser_download_url // empty' rel.json)
-          test -n "$TAG"
-          test -n "$URL"
-          VNAME="${TAG#v}"
+          VNAME=$(cat VERSION 2>/dev/null || echo 0.2.0)
           VCODE=$(printf '%s' "$VNAME" | awk -F. '{printf "%d", ($1*10000)+($2*100)+($3+0)}')
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then TAG="v$VNAME"; fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "vname=$VNAME" >> "$GITHUB_OUTPUT"
           echo "vcode=$VCODE" >> "$GITHUB_OUTPUT"
-          echo "wrapping $TAG as $VNAME ($VCODE) from $URL"
-          curl -sSL -o web.zip "$URL"
-          rm -rf extracted assets
-          mkdir -p extracted assets
-          unzip -q -o web.zip -d extracted
-          if [ -d extracted/assets/www ]; then cp -R extracted/assets/www/. assets/; else cp -R extracted/. assets/; fi
+          rm -rf /tmp/web && mkdir -p /tmp/web
+          cp -R assets/www/. /tmp/web/
+          rm -f /tmp/web/js/test.js
+          sed -i '/js\/test\.js/d' /tmp/web/index.html
+          rm -rf assets && mkdir -p assets
+          cp -R /tmp/web/. assets/
           test -f assets/index.html
+          ! grep -q 'js/test.js' assets/index.html
           ls assets | head -20
 
       - name: Write the Android wrapper sources
@@ -284,7 +279,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release upload "${{ steps.web.outputs.tag }}" "$APK" --repo "${GITHUB_REPOSITORY}" --clobber
+          TAG="${{ steps.web.outputs.tag }}"
+          if ! gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "${GITHUB_REPOSITORY}" --title "EMPIRE KINGS ${{ steps.web.outputs.vname }}" --notes "بناء تلقائي من المستودع — إصدار ${{ steps.web.outputs.vname }}" || true
+          fi
+          gh release upload "$TAG" "$APK" --repo "${GITHUB_REPOSITORY}" --clobber
 
       - name: Keep the APK as an artifact
         uses: actions/upload-artifact@v4
