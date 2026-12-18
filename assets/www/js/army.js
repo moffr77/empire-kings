@@ -208,6 +208,7 @@ function enemyArmy(n){
   return t;
 }
 function startBattle(n,formId){
+  if(typeof sfx==='function')sfx('battle');
   const atk=sideFromArmy(S.army);
   const def=sideFromArmy(enemyArmy(n));
   const form=FORMS.find(f=>f.id===formId)||FORMS[0];
@@ -280,8 +281,8 @@ function runBattle(cfg){
   st.aHpMax=st.aHp;st.dHpMax=st.dHp;
   st.hpScale=Math.max(st.aHpMax,st.dHpMax)||1;
   Q('#btop').innerHTML='<div class="btbar"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">'+
-    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#c9f7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">جيشك '+fmt(st.aHpMax)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:'+Math.round(st.aHpMax/st.hpScale*100)+'%"></i></div></div>'+
-    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#ffc2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+st.nb.name+' '+fmt(st.dHpMax)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:'+Math.round(st.dHpMax/st.hpScale*100)+'%"></i></div></div>'+
+    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#c9f7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">صحة جيشك '+fmt(st.aHpMax)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:'+Math.round(st.aHpMax/st.hpScale*100)+'%"></i></div></div>'+
+    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#ffc2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">صحة العدو '+fmt(st.dHpMax)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:'+Math.round(st.dHpMax/st.hpScale*100)+'%"></i></div></div>'+
     (st.nb.terr?'<span class="chip" style="font-size:11px">'+st.nb.terr.n+(st.nb.terr.d?' · '+st.nb.terr.d:'')+'</span>':'')+
     '<span class="chip" id="bskill" style="font-size:11px">'+st.skillName+'</span>'+
     '<button class="btn sm ghost" id="bspd" style="min-height:24px;padding:3px 8px;font-size:11px">سرعة عادية</button>'+

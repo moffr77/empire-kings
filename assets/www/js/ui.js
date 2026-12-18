@@ -1,7 +1,7 @@
 /* ===== ملوك الإمبراطورية — الواجهة العامة ===== */
 'use strict';
 
-let viewOpen=false;
+let viewOpen=false, curNav='city';
 
 function toast(msg,kind){
   const box=Q('#toasts');
@@ -61,6 +61,7 @@ function closeView(){
   v.classList.remove('hasmore');
   v.innerHTML='';
   viewOpen=false;
+  curNav='city';
   setNav('city');
   renderAll();
 }
@@ -110,7 +111,7 @@ function setNav(id){
   QA('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===id));
 }
 function navTo(id){
-  setNav(id);
+  setNav(id);curNav=id;
   if(id==='city'){closeView();return;}
   if(id==='army')return openArmy();
   if(id==='heroes')return openHeroes();
@@ -214,13 +215,25 @@ function openHelp(){
   renderView(html);
 }
 function openSettings(){
+  if(!S.sound)S.sound={on:true,vol:0.6};
   let html='<div class="vhead">'+backBtn()+'<h2>الإعدادات</h2></div>';
-  html+='<div class="card"><div class="row"><b>الحفظ</b><span class="sp"></span><span class="chip g">تلقائي</span></div>'+
+  html+='<div class="card"><div class="row">'+icon('gear','sic')+'<b>المؤثرات الصوتية</b><span class="sp"></span><span class="chip '+(S.sound.on?'g':'')+'" id="sndTag">'+(S.sound.on?'شغالة':'مقفولة')+'</span></div>'+
+    '<div class="row" style="margin-top:8px;gap:9px"><button class="btn sm" id="sndToggle" style="min-width:96px">'+(S.sound.on?'اقفل الصوت':'شغّل الصوت')+'</button>'+
+    '<input id="sndVol" type="range" min="0" max="100" value="'+Math.round((S.sound.vol==null?0.6:S.sound.vol)*100)+'" style="flex:1;accent-color:#e8c877;opacity:'+(S.sound.on?'1':'.45')+'"></div>'+
+    '<div class="tiny" style="margin-top:5px">أصوات مولّدة جوه اللعبة — مفيش ملفات صوت ولا إنترنت.</div></div>';
+  html+='<div class="card" style="margin-top:7px"><div class="row"><b>الحفظ</b><span class="sp"></span><span class="chip g">تلقائي</span></div>'+
     '<div class="tiny" style="margin-top:5px">اللعبة بتحفظ نفسها على الجهاز بعد كل خطوة.</div></div>';
   html+='<div class="card" style="margin-top:7px"><div class="row"><b>بدء لعبة جديدة</b></div><div class="tiny" style="margin-top:4px">ده هيمسح كل تقدمك.</div>'+
     '<button class="btn red block" style="margin-top:7px" id="reset">مسح وبدء جديد</button></div>';
   html+='<div class="card" style="margin-top:7px"><div class="row"><b>عن اللعبة</b></div><div class="tiny" style="margin-top:4px">ملوك الإمبراطورية — لعبة استراتيجية عربية أوفلاين: مدينة واقتصاد وجيش وأبطال. الإصدار <b class="gold" id="appVer">'+APP_VER+'</b></div></div>';
   renderView(html);
+  const st=Q('#sndToggle');
+  if(st)st.onclick=()=>{S.sound.on=!S.sound.on;save();sfx('tap');openSettings();};
+  const sv=Q('#sndVol');
+  if(sv){
+    sv.oninput=()=>{S.sound.vol=(+sv.value)/100;};
+    sv.onchange=()=>{save();sfx('tap');};
+  }
   Q('#reset').onclick=()=>{
     if(!confirm('متأكد؟ ده هيمسح كل التقدم.'))return;
     resetSave();S=freshState();initHeroes();save();renderAll();closeView();toast('لعبة جديدة','good');

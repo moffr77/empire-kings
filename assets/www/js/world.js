@@ -77,7 +77,11 @@ function openWorld(){setNav("nb");
   const wrap=Q('#mapwrap'),inner=Q('#mapinner');
   let sc=0.42,tx=0,ty=0;
   const syncLabels=()=>{
-    const vw=wrap.clientWidth,vh=wrap.clientHeight,show=sc>=0.34,GAP=10;
+    const vw=wrap.clientWidth;
+    const wr=wrap.getBoundingClientRect();
+    const visBottom=Math.max(120,Math.min(wrap.clientHeight,window.innerHeight-54-wr.top));
+    const vh=Math.min(wrap.clientHeight,visBottom);
+    const show=sc>=0.34,GAP=10;
     const items=[];
     QA('.splbl',inner).forEach(g=>{
       const sp=g.parentNode, ln=inner.querySelector('.spln[data-ln="'+sp.dataset.spot+'"]');
@@ -100,7 +104,15 @@ function openWorld(){setNav("nb");
       }
       return a;
     };
-    const fits=(x0,y0,w,h)=>x0>=8&&y0>=8&&x0+w<=vw-8&&y0+h<=vh-10;
+    const cvsX0=Math.max(6,tx), cvsX1=Math.min(vw-6,tx+MAPW*sc);
+    const cvsY0=Math.max(6,ty), cvsY1=Math.min(vh-10,ty+MAPH*sc);
+    const fits=(x0,y0,w,h)=>{
+      const wide=(cvsX1-cvsX0)>w+12, tall=(cvsY1-cvsY0)>h+12;
+      const bx0=wide?cvsX0:6, bx1=wide?cvsX1:vw-6, by0=tall?cvsY0:6, by1=tall?cvsY1:vh-14;
+      if(!(x0>=bx0&&y0>=by0&&x0+w<=bx1&&y0+h<=by1))return false;
+      if(x0<106&&y0+h>by1-96)return false;
+      return true;
+    };
     items.forEach(it=>{
       const vs=it.lh+GAP, hs=it.lw*0.62, cands=[[0,0]];
       [-1,0,1].forEach(ix=>[-1,0,1].forEach(iy=>{if(ix||iy)cands.push([ix*hs,iy*vs]);}));
@@ -163,6 +175,8 @@ function openWorld(){setNav("nb");
   sc=Math.max(fitSc(),Math.min(0.5,wrap.clientWidth/1500));
   center();
   if(window.ResizeObserver)new ResizeObserver(()=>syncLabels()).observe(wrap);
+  setTimeout(()=>{try{syncLabels();}catch(e){}},260);
+  setTimeout(()=>{try{syncLabels();}catch(e){}},1100);
   Q('#zin').onclick=()=>zoomAt(1.25);
   Q('#zout').onclick=()=>zoomAt(1/1.25);
   let drag=false,lx=0,ly=0;
@@ -283,6 +297,11 @@ function openSpot(id){
     '<div style="flex:1"><div class="row"><span class="tiny">قوة الحامية</span><span class="sp"></span><b class="gold">'+fmt(sp.power)+'</b></div>'+
     '<div class="row" style="margin-top:3px"><span class="tiny">قوة جيشك</span><span class="sp"></span><b style="color:'+(might()>sp.power?'#8fe07a':'#ff9d8c')+'">'+fmt(might())+'</b></div>'+
     '<div class="row" style="margin-top:3px"><span class="tiny">المسافة</span><span class="sp"></span><b class="gold">'+ar(mapDist(S.home,sp))+' فرسخ</b></div></div></div>';
+  const rr=might()/Math.max(1,sp.power);
+  const rrTxt=rr<0.75?'جيشك أضعف من الحامية '+ar(Math.round((1/Math.max(rr,0.01))*10)/10)+'× — غالبًا هتخسر. درّب أكتر الأول.'
+    :rr<1.1?'الحامية قريبة من قوتك — المعركة مفتوحة على الاتنين.'
+    :'جيشك أقوى '+ar(Math.round(rr*10)/10)+'× — فرصة الفوز عالية.';
+  html+='<div class="tiny" style="margin-top:6px;line-height:1.6;color:'+(rr<0.75?'#ff9d8c':rr<1.1?'#ffcf8a':'#9fe08a')+'">'+rrTxt+'</div>';
   html+='<div class="sep"></div>';
   html+='<div class="row"><span class="tiny">وقت الوصول</span><span class="sp"></span><b class="gold">'+fmtT(sec)+'</b></div>';
   html+='<div class="row" style="margin-top:4px"><span class="tiny">الغنيمة المتوقعة</span><span class="sp"></span><b class="gold">'+fmt(lootTotal)+'</b></div>';

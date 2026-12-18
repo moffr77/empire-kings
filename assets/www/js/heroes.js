@@ -152,12 +152,13 @@ function openStage(i){
   if(i>(S.stage||0)){toast('أكمل المرحلة السابقة الأول','bad');return;}
   const h=S.heroes[st.hero];
   const tp=teamPower();
+  const stars=S.stars&&S.stars[i]?S.stars[i]:0;
   let html='<div class="vhead">'+backBtn()+'<h2>'+CHAP_NAMES[st.chap]+' — '+st.name+'</h2></div>';
   html+='<div class="card gold" style="padding:5px 8px"><div class="sgrid" style="margin-top:0;gap:5px">'+
     '<div class="sbox" style="padding:3px 8px"><span>قوة العدو</span><b class="gold" style="font-size:13px">'+fmt(st.power)+'</b></div>'+
     '<div class="sbox" style="padding:3px 8px"><span>قوة فريقك</span><b style="font-size:13px;color:'+(tp>=st.power?'#8fe07a':'#ff9d8c')+'">'+fmt(tp)+'</b></div></div></div>';
-  html+='<div class="tiny" style="margin-top:6px">فريقك في المعركة ('+ar((S.team||[]).length)+')</div>';
-  html+='<div class="row" style="gap:5px;margin-top:3px;width:100%">';
+  html+='<div class="row" style="gap:5px;margin-top:6px;width:100%;align-items:center">'+
+    '<span class="tiny" style="flex:none">فريقك ('+ar((S.team||[]).length)+')</span>';
   (S.team||[]).forEach(id=>{
     const d=HERO_DEFS[id],hh=S.heroes[id];
     html+='<div class="card" style="flex:1 1 0;display:flex;align-items:center;gap:5px;padding:4px 6px;min-width:0">'+
@@ -169,15 +170,19 @@ function openStage(i){
   const diff=st.power/Math.max(1,tp);
   const dl=diff<0.7?'سهلة':diff<1.05?'متوازنة':diff<1.5?'صعبة':'خطيرة';
   const dc=diff<0.7?'#8fe07a':diff<1.05?'#f0d08a':diff<1.5?'#ffb066':'#ff8a78';
-  const stars=S.stars&&S.stars[i]?S.stars[i]:0;
   const foeId=((S.team||[]).indexOf(st.hero)>=0)?(HERO_DEFS.map((_,x)=>x).find(x=>(S.team||[]).indexOf(x)<0)||st.hero):st.hero;
+  const t3=Math.ceil(st.power*1.35), t2=Math.ceil(st.power*1.05);
+  const tip=tp<st.power*0.85?'جيشك أضعف من العدو — درّب أبطالك أو ارفع رتبهم الأول.'
+    :tp<st.power*1.05?'معركة متقاربة — ممكن تكسب وممكن تخسر.'
+    :'عندك أفضلية واضحة — المعركة في متناولك.';
   html+='<div class="card" style="margin-top:6px;padding:5px 8px">'+
     '<div class="row" style="align-items:center;gap:5px">'+
     '<span class="sic" style="width:18px;height:18px;flex:none">'+ICONS.hero+'</span>'+
     '<span style="flex:1;min-width:0;font-weight:800;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+HERO_DEFS[foeId].name+'</span>'+
     '<span class="tiny" style="font-size:11px;flex:none">'+fmt(st.medals)+' ميدالية</span>'+
     '<span class="tiny" style="font-size:11px;flex:none">'+fmt(st.gems||0)+' جوهرة</span>'+
-    '<span class="tiny" style="font-size:11px;font-weight:800;flex:none;color:'+dc+'">'+dl+'</span></div></div>';
+    '<span class="tiny" style="font-size:11px;font-weight:800;flex:none;color:'+dc+'">'+dl+'</span></div>'+
+    '<div class="row" style="margin-top:3px"><span class="tiny">3 نجوم عند '+fmt(t3)+'</span><span class="sp"></span><span class="tiny" style="color:'+dc+'">'+tip+'</span><span class="tiny">أفضل: '+(stars?'★'.repeat(stars):'—')+'</span></div></div>';
   html+='<div class="stkfoot"><button class="btn green block" id="fight">ابدأ المعركة</button></div>';
   renderView(html);
   Q('#fight').onclick=()=>heroBattle(i);

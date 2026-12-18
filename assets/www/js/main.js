@@ -50,12 +50,13 @@ function loop(ts){
   const dt=Math.min(2,(ts-__last)/1000);
   __last=ts;
   const before={...S.bld};
-  processQueues();
+  const qDone=processQueues();
   tickEconomy(dt);
   if(typeof tickMarches==='function')tickMarches();
   let changed=false;
   for(const k in S.bld)if(S.bld[k]!==before[k])changed=true;
   if(changed)renderTurf();
+  if(qDone){renderAll();refreshLiveViews();}
   if(ts-__lastTop>700){
     __lastTop=ts;
     renderTop();
@@ -65,8 +66,14 @@ function loop(ts){
   requestAnimationFrame(loop);
 }
 function refreshLiveViews(){
-  // تحديث الأزرار الحية بدون إعادة بناء الشاشة
-  QA('#view [data-live]').forEach(()=>{});
+  if(!viewOpen)return;
+  if(Q('#bcv'))return;
+  const w=Q('#sheetwrap');
+  if(w&&!w.classList.contains('hidden'))return;
+  if(curNav==='army')openArmy();
+  else if(curNav==='heroes')openHeroes();
+  else if(curNav==='research')openResearch();
+  else if(curNav==='more')openMore();
 }
 
 /* أدوات للاختبار والتشخيص */

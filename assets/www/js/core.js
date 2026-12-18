@@ -4,7 +4,7 @@ const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
 const AD='٠١٢٣٤٥٦٧٨٩';
-const APP_VER='0.4.0';
+const APP_VER='0.4.1';
 /* أرقام الواجهة: 0-9 لاتينية بفواصل — العربية-الهندية بقت متشابهة في الخط */
 function ar(v){return String(v);}
 /* كسر رقمي معزول اتجاهيًا: يمنع قلب «3 / 24» في السياق العربي */
@@ -146,7 +146,7 @@ function freshState(){
     nb:freshNeighbors(),
     reports:[],quests:{},raids:0,
     shieldUntil:0,raidAt:now()+1000*60*22,
-    seen:{},
+    seen:{},sound:{on:true,vol:0.6},
     stats:{battles:0,wins:0,loot:0,trained:0,built:0},
     tut:0
   };
@@ -260,16 +260,25 @@ function startBuild(key){
 }
 function processQueues(){
   const t=now();
+  let doneN=0;
   if(S.bq.length){
     S.bq=S.bq.filter(j=>{
-      if(t>=j.start+j.dur*1000){S.bld[j.key]=j.to;return false;}
+      if(t>=j.start+j.dur*1000){
+        S.bld[j.key]=j.to;doneN++;
+        if(typeof toast==='function')toast('خلص تطوير '+BLD[j.key].ar+' ← مستوى '+ar(j.to),'good');
+        return false;
+      }
       return true;
     });
   }
   if(S.rq&&t>=S.rq.start+S.rq.dur*1000){
-    S.res_nodes[S.rq.key]=(S.res_nodes[S.rq.key]||0)+1;S.rq=null;
+    S.res_nodes[S.rq.key]=(S.res_nodes[S.rq.key]||0)+1;S.rq=null;doneN++;
   }
   if(S.tq&&t>=S.tq.start+S.tq.dur*1000){
-    S.army[S.tq.type][S.tq.tier-1]+=S.tq.n;S.stats.trained+=S.tq.n;S.tq=null;
+    const q=S.tq;
+    S.army[q.type][q.tier-1]+=q.n;S.stats.trained+=q.n;S.tq=null;doneN++;
+    if(typeof toast==='function')toast('خلص تدريب '+ar(q.n)+' '+TROOP[q.type].ar,'good');
   }
+  if(doneN&&typeof sfx==='function')sfx('done');
+  return doneN;
 }
