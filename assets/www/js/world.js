@@ -20,36 +20,63 @@ const SPOT_NAMES={
 };
 
 function worldInit(){
-  if(S.world&&S.world.length)return;
+  if(S.world&&S.world.length&&S.worldV===2)return;
   let seed=1337;
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
   const spots=[];
   let id=0;
+  const home={x:MAPW*0.5,y:MAPH*0.62};
+  const cl=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+  const lootOf=pw=>({food:Math.round(pw*1.0),wood:Math.round(pw*0.85),stone:Math.round(pw*0.7),ore:Math.round(pw*0.45),gold:Math.round(pw*0.2)});
+  const nameFor=(type,i)=>(SPOT_NAMES[type]||['موقع'])[i%((SPOT_NAMES[type]||['موقع']).length)];
+  const rings=[
+    {n:6,d0:200,d1:360,pw:[550,900],types:['monster','monster','village']},
+    {n:8,d0:420,d1:640,pw:[1300,2300],types:['village','monster','castle']},
+    {n:10,d0:720,d1:1000,pw:[3800,6800],types:['castle','village','forest']},
+    {n:12,d0:1050,d1:1400,pw:[9000,16000],types:['castle','mine','forest']}
+  ];
+  let ni={};
+  rings.forEach((r,ri)=>{
+    for(let i=0;i<r.n;i++){
+      const ang=(i/r.n)*Math.PI*2+ri*0.62;
+      const d=r.d0+rnd()*(r.d1-r.d0);
+      const x=Math.round(cl(home.x+Math.cos(ang)*d,140,MAPW-140));
+      const y=Math.round(cl(home.y+Math.sin(ang)*d,140,MAPH-140));
+      if(spots.some(sp=>Math.abs(sp.x-x)<150&&Math.abs(sp.y-y)<110))continue;
+      const type=r.types[Math.floor(rnd()*r.types.length)];
+      const pw=Math.round(r.pw[0]+rnd()*(r.pw[1]-r.pw[0]));
+      const nm=nameFor(type,ni[type]=(ni[type]||0));
+      ni[type]=(ni[type]||0)+1;
+      spots.push({id:id++,type:type,name:nm,x:x,y:y,lv:Math.max(1,Math.round(pw/700)),power:pw,loot:lootOf(pw),taken:false});
+    }
+  });
   const put=(type,n)=>{
     for(let i=0;i<n;i++){
       let x,y,tries=0;
       do{
-        x=120+rnd()*(MAPW-240);y=120+rnd()*(MAPH-240);tries++;
-      }while(tries<40&&spots.some(s=>Math.abs(s.x-x)<320&&Math.abs(s.y-y)<230));
-      const lv=type==='monster'?2+Math.floor(rnd()*14):type==='castle'?2+Math.floor(rnd()*20):1+Math.floor(rnd()*8);
-      const nm=(SPOT_NAMES[type]||['موقع'])[i%((SPOT_NAMES[type]||['موقع']).length)];
-      spots.push({id:id++,type:type,name:nm,x:Math.round(x),y:Math.round(y),lv:lv,
-        power:Math.round((type==='monster'?900:700)*lv*(1+rnd()*0.5)),
-        loot:{food:Math.round(300*lv*(1+rnd())),wood:Math.round(260*lv*(1+rnd())),stone:Math.round(200*lv*(1+rnd())),ore:Math.round(160*lv*(1+rnd())),gold:Math.round(90*lv*(1+rnd()))},
-        taken:false});
+        const ang=rnd()*Math.PI*2, d=1450+rnd()*750;
+        x=cl(home.x+Math.cos(ang)*d,140,MAPW-140);
+        y=cl(home.y+Math.sin(ang)*d,140,MAPH-140);
+        tries++;
+      }while(tries<60&&spots.some(sp=>Math.abs(sp.x-x)<190&&Math.abs(sp.y-y)<140));
+      const pw=Math.round((type==='castle'?15000:type==='monster'?9000:6000)*(0.8+rnd()*0.9));
+      const nm=nameFor(type,ni[type]=(ni[type]||0));
+      ni[type]=(ni[type]||0)+1;
+      spots.push({id:id++,type:type,name:nm,x:Math.round(x),y:Math.round(y),lv:Math.max(6,Math.round(pw/700)),power:pw,loot:lootOf(pw),taken:false});
     }
   };
-  put('castle',12);put('village',14);put('mine',10);put('forest',8);put('monster',10);put('neutral',6);
+  put('castle',6);put('village',6);put('mine',5);put('forest',4);put('monster',4);put('neutral',3);
   S.world=spots;
   S.marches=[];
-  S.home={x:MAPW*0.5,y:MAPH*0.62};
+  S.home=home;
+  S.worldV=2;
   save();
 }
 function spotById(id){return (S.world||[]).find(s=>s.id===id);}
 function mapDist(a,b){return Math.round(Math.hypot(a.x-b.x,a.y-b.y)/10);}
 function marchSeconds(spot){
   const d=mapDist(S.home,spot);
-  return Math.max(30,Math.round(d*12));
+  return Math.max(20,Math.round(d*4));
 }
 function openWorld(){setNav("nb");
   worldInit();
@@ -295,9 +322,9 @@ function openSpot(id){
   let html='<div class="sh-head"><div><div class="sh-title">'+sp.name+'</div><div class="sh-sub">'+t.ar+' · مستوى '+ar(sp.lv)+' · إحداثيات '+ar(sp.x)+'، '+ar(sp.y)+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
   html+='<div class="row" style="gap:8px"><div style="width:56px;height:56px;border-radius:12px;background:radial-gradient(circle at 40% 30%,'+t.col+'55,#120c05);display:grid;place-items:center;border:1px solid '+t.col+'88">'+icon(t.ic==='hut'?'castle':t.ic==='tree'?'tree':t.ic==='mine'?'stone':t.ic==='claw'?'sword':t.ic==='drop'?'food':'flag','sic')+'</div>'+
     '<div style="flex:1"><div class="row"><span class="tiny">قوة الحامية</span><span class="sp"></span><b class="gold">'+fmt(sp.power)+'</b></div>'+
-    '<div class="row" style="margin-top:3px"><span class="tiny">قوة جيشك</span><span class="sp"></span><b style="color:'+(might()>sp.power?'#8fe07a':'#ff9d8c')+'">'+fmt(might())+'</b></div>'+
+    '<div class="row" style="margin-top:3px"><span class="tiny">قوة جيشك</span><span class="sp"></span><b style="color:'+(armyPower()>sp.power?'#8fe07a':'#ff9d8c')+'">'+fmt(armyPower())+'</b></div>'+
     '<div class="row" style="margin-top:3px"><span class="tiny">المسافة</span><span class="sp"></span><b class="gold">'+ar(mapDist(S.home,sp))+' فرسخ</b></div></div></div>';
-  const rr=might()/Math.max(1,sp.power);
+  const rr=armyPower()/Math.max(1,sp.power);
   const rrTxt=rr<0.75?'جيشك أضعف من الحامية '+ar(Math.round((1/Math.max(rr,0.01))*10)/10)+'× — غالبًا هتخسر. درّب أكتر الأول.'
     :rr<1.1?'الحامية قريبة من قوتك — المعركة مفتوحة على الاتنين.'
     :'جيشك أقوى '+ar(Math.round(rr*10)/10)+'× — فرصة الفوز عالية.';
@@ -309,7 +336,8 @@ function openSpot(id){
   if(sp.taken)html+='<div class="muted" style="margin-top:8px">الموقع ده تحت سيطرتك — بيدفع لك جزية كل ساعة.</div>';
   html+='</div><div class="sh-foot">';
   html+='<button class="btn ghost" data-x="1" style="flex:0 0 auto">إغلاق</button>';
-  html+='<button class="btn green" id="marchBtn" style="flex:1">'+(sp.taken?'إرسال حامية':'أرسل جيش ('+fmtT(sec)+')')+'</button>';
+  const btnCls=(!sp.taken&&rr<0.95)?'ghost':'green';
+  html+='<button class="btn '+btnCls+'" id="marchBtn" style="flex:1'+(btnCls==='ghost'?';border-color:#ff9d6f88;color:#ffc9bd':'')+'">'+(sp.taken?'إرسال حامية':'أرسل جيش ('+fmtT(sec)+')')+'</button>';
   html+='</div>';
   showSheet(html);
   Q('#marchBtn').onclick=()=>{sendMarch(sp.id);closeSheet();};

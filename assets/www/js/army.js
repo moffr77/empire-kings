@@ -75,11 +75,12 @@ function openArmy(){setNav("army");
   // العمود الثاني: الكمية والتدريب
   html+='<div class="armycol">';
   html+='<div class="row"><span class="tiny">الكمية</span><span class="sp"></span><b class="gold" style="font-size:15px">'+ar(sel.qty)+'</b></div>';
-  html+='<input id="qty" type="range" min="1" max="'+affordMax+'" value="'+sel.qty+'" style="width:100%;accent-color:#e8c877;margin:4px 0">';
+  if(sel.qty>affordMax)sel.qty=Math.max(1,affordMax);
+  html+='<input id="qty" type="range" min="1" max="'+affordMax+'" value="'+sel.qty+'" dir="ltr" style="width:100%;accent-color:#e8c877;margin:4px 0">';
   html+='<div class="row" style="gap:4px"><button class="btn sm ghost" data-q="-10" style="flex:1">−10</button><button class="btn sm ghost" data-q="10" style="flex:1">+10</button><button class="btn sm ghost" data-q="max" style="flex:1.3">الأقصى</button></div>';
   html+='<div class="costs" style="margin-top:6px">'+Object.keys(c).map(k=>'<span class="cost'+(S.res[k]<c[k]*sel.qty?' no':'')+'">'+icon(k,'ric')+fmt(c[k]*sel.qty)+'</span>').join('')+'</div>';
   html+='<div class="tiny" style="margin-top:4px">'+icon('hourglass','sic')+' '+fmtT(trainTimePerUnit(sel.type,sel.tier)*sel.qty)+'</div>';
-  html+='<div class="tiny" style="margin-top:2px">أقصى عدد تقدر تدرّبه دلوقتي <b class="gold">'+ar(affordMax)+'</b></div>';
+  html+='<div class="tiny" style="margin-top:2px">الأقصى اللي تقدر عليه دلوقتي <b class="gold">'+ar(affordMax)+'</b> وحدة</div>';
   html+='<button class="btn green block" style="margin-top:6px" id="doTrain" '+(S.tq?'disabled':'')+'>'+(S.tq?'الطابور مشغول':'درّب '+ar(sel.qty)+' '+TROOP[sel.type].ar)+'</button>';
   html+='</div>';
   html+='<div class="armycol"><div class="row"><b style="font-size:11.5px">جيشك</b><span class="sp"></span><span class="tiny">قوة '+fmt(armyPower())+'</span></div>';
@@ -280,9 +281,10 @@ function runBattle(cfg){
   st.aHp=st.a.reduce((x,s)=>x+s.hpMax,0);st.dHp=st.d.reduce((x,s)=>x+s.hpMax,0);
   st.aHpMax=st.aHp;st.dHpMax=st.dHp;
   st.hpScale=Math.max(st.aHpMax,st.dHpMax)||1;
+  st.a0=Math.max(1,armyPower());st.p0=Math.max(1,Math.round(st.nb.might||st.nb.power||1));st.pScale=Math.max(st.a0,st.p0);
   Q('#btop').innerHTML='<div class="btbar"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">'+
-    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#c9f7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">صحة جيشك '+fmt(st.aHpMax)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:'+Math.round(st.aHpMax/st.hpScale*100)+'%"></i></div></div>'+
-    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#ffc2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">صحة العدو '+fmt(st.dHpMax)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:'+Math.round(st.dHpMax/st.hpScale*100)+'%"></i></div></div>'+
+    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#c9f7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">قوتك '+fmt(st.a0)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:'+Math.round((st.aHp/st.aHpMax)*(st.a0/st.pScale)*100)+'%"></i></div></div>'+
+    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#ffc2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">قوة العدو '+fmt(st.p0)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:'+Math.round((st.dHp/st.dHpMax)*(st.p0/st.pScale)*100)+'%"></i></div></div>'+
     (st.nb.terr?'<span class="chip" style="font-size:11px">'+st.nb.terr.n+(st.nb.terr.d?' · '+st.nb.terr.d:'')+'</span>':'')+
     '<span class="chip" id="bskill" style="font-size:11px">'+st.skillName+'</span>'+
     '<button class="btn sm ghost" id="bspd" style="min-height:24px;padding:3px 8px;font-size:11px">سرعة عادية</button>'+
@@ -476,8 +478,8 @@ function runBattle(cfg){
     if(!st.done)step(dt);
     draw();
     const a=Q('#ahp'),d=Q('#dhp');
-    if(a)a.style.width=(clamp(st.aHp/st.hpScale,0,1)*100)+'%';
-    if(d)d.style.width=(clamp(st.dHp/st.hpScale,0,1)*100)+'%';
+    if(a)a.style.width=(clamp((st.aHp/st.aHpMax)*(st.a0/st.pScale),0,1)*100)+'%';
+    if(d)d.style.width=(clamp((st.dHp/st.dHpMax)*(st.p0/st.pScale),0,1)*100)+'%';
     if(!st.done)raf=requestAnimationFrame(loop);
   }
   raf=requestAnimationFrame(loop);
@@ -535,7 +537,7 @@ function resolveBattle(st,win){
     addReport({type:'attack',win:false,nb:nb.name,loot:null,lost:lost,t:now(),terr:(nb.terr||null),skill:(st.skillName||''),enemy:fmt(nb.might||0)});
   }
   save();
-  return {win:win,loot:loot,lost:lost,nb:nb};
+  return {win:win,loot:loot,lost:lost,nb:nb,a0:st.a0,p0:st.p0,dFrac:(st.dHpMax?st.dHp/st.dHpMax:0)};
 }
 
 function showBattleResult(res){
@@ -552,6 +554,15 @@ function showBattleResult(res){
   }
   h+='<div class="card" style="margin-top:7px"><div class="row"><b>خسائرك</b><span class="sp"></span><span class="tiny">'+fmt(Object.keys(res.lost).reduce((a,k)=>a+res.lost[k],0))+' جندي</span></div>'+
     '<div class="costs" style="margin-top:6px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div></div>';
+  const p0=Math.max(1,res.p0||(res.nb&&res.nb.might)||1), a0=Math.max(1,res.a0||armyPower());
+  const eLoss=Math.round((1-(res.dFrac==null?1:res.dFrac))*100);
+  h+='<div class="card" style="margin-top:7px"><div class="row"><b>ليه؟</b><span class="sp"></span><span class="tiny">'+(res.win?'كسبت':'خسرت')+'</span></div>'+
+    '<div class="row" style="margin-top:4px"><span class="tiny">قوتك وقت المعركة</span><span class="sp"></span><b class="gold">'+fmt(a0)+'</b></div>'+
+    '<div class="row" style="margin-top:3px"><span class="tiny">قوة العدو</span><span class="sp"></span><b class="gold">'+fmt(p0)+'</b></div>'+
+    '<div class="row" style="margin-top:3px"><span class="tiny">العدو خسر من قوته</span><span class="sp"></span><b style="color:#8fe07a">'+ar(eLoss)+'٪</b></div>'+
+    '<div class="tiny" style="margin-top:6px;line-height:1.6">'+(res.win
+      ?'قوتك كانت أعلى من العدو '+ar(Math.round(a0/p0*10)/10)+'× — كمل على الأهداف اللي حواليها.'
+      :'قوتك كانت '+ar(Math.round(a0/p0*100))+'٪ من قوة العدو. درّب جيش أكبر أو اختار هدف أضعف — الخريطة فيها معسكرات قريبة أضعف من دي.')+'</div></div>';
   h+='</div><div class="sh-foot"><button class="btn block" id="bback">عودة للمدينة</button></div></div>';
   box.innerHTML=h;
   Q('#bback').onclick=()=>{closeView();renderAll();};
