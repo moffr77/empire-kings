@@ -3,7 +3,7 @@
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.5.4';
+const APP_VER='0.6.0';
 /* أرقام الواجهة: 0-9 لاتينية بفواصل — العربية-الهندية بقت متشابهة في الخط */
 function ar(v){return String(v);}
 /* كسر رقمي معزول اتجاهيًا: يمنع قلب «3 / 24» في السياق العربي */
@@ -143,7 +143,7 @@ function freshState(){
     heroes:null,team:[0,1],stage:0,stars:{},medals:{},
     nb:freshNeighbors(),
     reports:[],quests:{},raids:0,
-    shieldUntil:0,raidAt:now()+1000*60*22,
+    shieldUntil:0,raidAt:now()+1000*60*22,raidNext:null,
     seen:{},sound:{on:true,vol:0.6},
     stats:{battles:0,wins:0,loot:0,trained:0,built:0},
     tut:0
@@ -160,6 +160,7 @@ function load(){
     if(!S.res_nodes)S.res_nodes={eco_build:0,eco_prod:0,eco_store:0,mil_atk:0,mil_def:0,mil_hp:0,def_wall:0,def_trap:0};
     if(!S.nb||!S.nb.length)S.nb=freshNeighbors();
     if(!S.army)S.army={inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]};
+    if(!S.raidNext)S.raidNext=null;
     if(!S.stars)S.stars={};
     if(!S.medals)S.medals={};
     return true;

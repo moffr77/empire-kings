@@ -254,8 +254,32 @@ function openLord(){
 function renderAll(){
   renderTop();
   renderHint();
+  renderRaidBar();
   renderTurf();
   renderQueues();
+}
+function renderRaidBar(){
+  const el=Q('#raidbar');
+  if(!el)return;
+  const viewOpen=!Q('#view').classList.contains('hidden');
+  if(viewOpen||typeof raidPreview!=='function'){el.classList.add('hidden');return;}
+  let pv=null;
+  try{pv=raidPreview();}catch(e){pv=null;}
+  if(!pv){el.classList.add('hidden');return;}
+  const mm=ss=>fmtT(ss);
+  if(pv.shield){
+    el.className='shield';
+    el.innerHTML='<span>درع فعّال</span><b>'+mm(pv.left)+'</b><span>— الغارات موقوفة</span>';
+  }else{
+    el.className=pv.hold?'hold':'risk';
+    const verdict=pv.hold?'تصدّها'
+      :((pv.loss>0?'هتخسر ~'+fmt(pv.loss)+' جندي':'')+(pv.loss>0&&pv.steal>0?' · ':'')+(pv.steal>0?'هيسرقوا ~'+fmt(pv.steal):''));
+    el.innerHTML='<span>غارة في </span><b>'+mm(pv.left)+'</b>'+
+      '<span> · قوتها <b>'+fmt(pv.power)+'</b></span>'+
+      '<span> · دفاعك <b>'+fmt(pv.defPower)+'</b></span>'+
+      '<span> · '+verdict+'</span>';
+  }
+  el.classList.remove('hidden');
 }
 
 function offlineGains(){

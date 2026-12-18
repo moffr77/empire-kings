@@ -86,15 +86,24 @@ function openHero(id){
   const h=S.heroes[id],d=HERO_DEFS[id];
   const rankCost=h.rank*25,gradeCost=(h.grade+1)*40;
   let html='<div class="sh-head"><div><div class="sh-title">'+d.name+'</div><div class="sh-sub">'+d.title+' · '+GRADES[h.grade]+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
-  html+='<div class="row" style="gap:9px"><div style="width:56px;height:56px;border-radius:50%;display:grid;place-items:center">'+heroAvatar(h.id,56,GRADE_COL[h.grade])+'</div>'+
-    '<div><div class="tiny">'+d.bio+'</div><div class="row" style="margin-top:4px"><span class="chip">قوة '+fmt(heroPower(h))+'</span><span class="chip">'+TROOP[d.cls].ar+'</span></div></div></div>';
-  html+='<div class="row wrap" style="gap:5px;margin-top:7px">'+
-    '<span class="chip">المستوى <b class="gold">'+ar(h.lv)+'</b></span>'+
-    '<span class="chip">الرتبة <b class="gold">'+frac(ar(h.rank),ar(8))+'</b></span>'+
-    '<span class="chip">الميداليات <b class="gold">'+ar(h.medals)+'</b></span></div>';
-  html+='<button class="btn block" id="upRank" '+(h.rank>=8||h.medals<rankCost?'disabled':'')+'>'+(h.rank>=8?'أقصى رتبة':'ترقية الرتبة — '+ar(rankCost)+' ميدالية')+'</button>';
-  html+='<button class="btn block ghost" style="margin-top:5px" id="upGrade" '+(h.grade>=4||h.medals<gradeCost?'disabled':'')+'>'+(h.grade>=4?'أقصى درجة':'رفع الدرجة — '+ar(gradeCost)+' ميدالية')+'</button>';
-  html+='<button class="btn block ghost sm" style="margin-top:5px" id="trainHero">تدريب بالذهب (500 ذهب = مستوى)</button>';
+  html+='<div style="display:flex;gap:10px;align-items:stretch;flex-wrap:wrap">'+
+    '<div style="flex:0 0 128px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:12px;background:linear-gradient(180deg,#ffffff0d,#00000038);border:1px solid var(--line-soft)">'+
+      heroAvatar(h.id,104,GRADE_COL[h.grade])+
+      '<div class="tiny" style="text-align:center;line-height:1.35">'+d.name+'<br>'+GRADES[h.grade]+'</div>'+
+    '</div>'+
+    '<div style="flex:1 1 250px;min-width:0">'+
+      '<div class="tiny" style="line-height:1.6">'+d.bio+'</div>'+
+      '<div class="row wrap" style="gap:5px;margin-top:6px">'+
+        '<span class="chip">قوة <b class="gold">'+fmt(heroPower(h))+'</b></span>'+
+        '<span class="chip">'+TROOP[d.cls].ar+'</span>'+
+        '<span class="chip">المستوى <b class="gold">'+ar(h.lv)+'</b></span>'+
+        '<span class="chip">الرتبة <b class="gold">'+frac(ar(h.rank),ar(8))+'</b></span>'+
+        '<span class="chip">الميداليات <b class="gold">'+ar(h.medals)+'</b></span>'+
+      '</div>'+
+      '<button class="btn block" style="margin-top:8px" id="upRank" '+(h.rank>=8||h.medals<rankCost?'disabled':'')+'>'+(h.rank>=8?'أقصى رتبة':'ترقية الرتبة — '+ar(rankCost)+' ميدالية')+'</button>'+
+      '<button class="btn block ghost" style="margin-top:5px" id="upGrade" '+(h.grade>=4||h.medals<gradeCost?'disabled':'')+'>'+(h.grade>=4?'أقصى درجة':'رفع الدرجة — '+ar(gradeCost)+' ميدالية')+'</button>'+
+      '<button class="btn block ghost sm" style="margin-top:5px" id="trainHero">تدريب بالذهب (500 ذهب = مستوى)</button>'+
+    '</div></div>';
   html+='</div><div class="sh-foot"><button class="btn ghost" data-x="1" style="flex:1">إغلاق</button></div>';
   showSheet(html);
   Q('#upRank').onclick=()=>{if(h.medals<rankCost)return;h.medals-=rankCost;h.rank++;save();renderAll();openHero(id);toast('رتبة أعلى!','good');};

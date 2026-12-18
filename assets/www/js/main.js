@@ -61,6 +61,7 @@ function loop(ts){
     __lastTop=ts;
     renderTop();
     renderQueues();
+    if(typeof renderRaidBar==='function')renderRaidBar();
     if(viewOpen)refreshLiveViews();
   }
   requestAnimationFrame(loop);

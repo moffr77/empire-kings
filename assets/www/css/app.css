@@ -237,6 +237,13 @@ b{font-weight:800}
   color:#ffeecd;font-size:11px;font-weight:800;box-shadow:0 6px 18px #000b;text-align:center;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;animation:pulse 1.8s ease-in-out infinite}
 #hint b{color:#ffe08a}
+#raidbar{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:26;max-width:94%;
+  padding:5px 11px;border-radius:11px;font-size:11.5px;font-weight:800;display:flex;gap:7px;align-items:center;
+  white-space:normal;flex-wrap:wrap;justify-content:center;row-gap:2px;line-height:1.45;box-shadow:0 5px 16px #000a}
+#raidbar.hold{background:linear-gradient(180deg,#14300fee,#0a1a07ee);border:1px solid #6cc25a99;color:#c8f7b8}
+#raidbar.risk{background:linear-gradient(180deg,#3a1a10ee,#1a0a06ee);border:1px solid #ff8f7099;color:#ffc9bd}
+#raidbar.shield{background:linear-gradient(180deg,#12233aee,#0a1018ee);border:1px solid #6d8ea899;color:#cfe3f5}
+#raidbar b{color:#ffe9b0}
 #hint.wide{white-space:normal;border-radius:14px;padding:8px 11px;max-width:min(94%,420px);cursor:default}
 #hint .hcard{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
 #hint .hcard-t{font-size:13px;font-weight:800;color:#ffe08a}

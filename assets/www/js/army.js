@@ -690,42 +690,114 @@ function showBattleResult(res){
   Q('#bback').onclick=()=>{closeView();renderAll();};
 }
 
-/* ===== الدفاع: غارات AI ===== */
+/* ===== الدفاع: غارات AI — بتحسب بنفس محاكاة المعركة ===== */
+function raidArmy(power,lv){
+  const t={inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]};
+  const tier=lv>=18?4:lv>=12?3:lv>=6?2:1;
+  const AVG=116, tm=TIERM[tier-1];
+  const total=Math.max(4,Math.round(Math.max(200,power)/(AVG*tm)));
+  const mix=[0.35,0.3,0.25,0.1];
+  TROOPK.forEach((k,i)=>{t[k][tier-1]=Math.max(1,Math.round(total*mix[i]));});
+  return t;
+}
+function raidDefenders(){
+  const def=sideFromArmy(S.army);
+  const wf=1+wallHp()/20000;
+  def.forEach(s=>s.atk*=wf);
+  const tr=trapCount();
+  const militiaN=Math.max(2,Math.round((S.bld.wall||0)*2+trapCount()*0.5));
+  const milHp=militiaN*900, milAtk=militiaN*40+trapCount()*18;
+  def.push({type:'rng',n:militiaN,nMax:militiaN,hp:milHp,hpMax:milHp,atk:milAtk,x:0,y:0,timer:0,tier:1,atkT:0,seed:3});
+  return def;
+}
+function simRaid(raid){
+  const atk=sideFromArmy(raidArmy(raid.power,raid.lv));
+  const def=raidDefenders();
+  const atkPower=Math.round(atk.reduce((a,s)=>a+(s.atk||0),0));
+  const defPower=Math.round(def.reduce((a,s)=>a+(s.atk||0),0));
+  const r=simBattle(atk,def,0.05,90);
+  const lost={inf:0,rng:0,cav:0,sie:0}; let total=0;
+  TROOPK.forEach(t=>{
+    const own=def.filter(x=>x.type===t);
+    const alive=own.reduce((x,q)=>x+Math.max(0,q.hp),0);
+    const max=own.reduce((x,q)=>x+q.hpMax,0);
+    const ratio=max>0?alive/max:1;
+    const frac=r.win?Math.max(0.3,1-ratio):Math.max(0,1-ratio);
+    const dead=Math.round(armyCount(t)*frac);
+    lost[t]=dead; total+=dead;
+  });
+  let steal={},stealTotal=0;
+  if(r.win){
+    const vault=vaultProtect();
+    for(const k of RESK){
+      const free=Math.max(0,S.res[k]-vault);
+      const take=Math.round(free*0.08);
+      if(take>0){steal[k]=take;stealTotal+=take;}
+    }
+  }
+  return {raidWins:r.win,lost:lost,lostTotal:total,steal:steal,stealTotal:stealTotal,
+    atkPower:atkPower,defPower:defPower,wallHp:wallHp(),traps:trapCount()};
+}
+function raidSchedule(){
+  // الغارة بتتظبط على دفاعك الحالي: أقرب لقرار من ضريبة، ومش مستحيلة
+  const defBase=armyPower()+wallHp()*2+trapCount()*30;
+  const f=0.85+Math.random()*0.5;
+  const power=Math.max(700,Math.round(defBase*f));
+  const lv=clamp(Math.max(1,Math.round(Math.log(Math.max(1,power)/1200)/Math.log(1.32))),1,25);
+  return {lv:lv,power:power};
+}
 function maybeRaid(dt){
   if(!S.raidAt)return;
   if(now()<S.raidAt)return;
   if(now()<S.shieldUntil){S.raidAt=now()+1000*60*10;return;}
+  const raid=S.raidNext||raidSchedule();
+  S.raidNext=null;
   S.raidAt=now()+1000*60*(14+Math.random()*14);
-  aiRaid();
+  aiRaid(raid);
 }
-function aiRaid(){
-  const attackerLv=clamp(Math.round((S.bld.castle||1)*0.9+Math.random()*3),1,25);
-  const power=1200*Math.pow(1.32,attackerLv);
-  const wall=wallHp();
-  const def=armyPower()*0.35+wall*2+trapCount()*30+1200;
-  const win=def>power;
-  if(!win){
-    let lost=Math.round(armyTotal()*(0.1+Math.random()*0.12));
-    let rem=lost;
+function aiRaid(raid){
+  raid=raid||{lv:Math.max(1,Math.round((S.bld.castle||1)*0.9)),power:Math.round(1200*Math.pow(1.32,Math.max(1,Math.round((S.bld.castle||1)*0.9))))};
+  const res=simRaid(raid);
+  if(res.lostTotal>0){
+    let rem=res.lostTotal;
     TROOPK.forEach(t=>{
       for(let i=4;i>=0&&rem>0;i--){
         const take=Math.min(S.army[t][i],rem);
         S.army[t][i]-=take;rem-=take;
       }
     });
-    const steal={},vault=vaultProtect();
-    for(const k of RESK){
-      const free=Math.max(0,S.res[k]-vault);
-      const take=Math.round(free*0.08);
-      if(take>0){S.res[k]-=take;steal[k]=take;}
-    }
-    addReport({type:'raid',win:false,lv:attackerLv,lost:{all:lost},steal:steal,t:now()});
-    toast('غارة على قلعتك! خسرت '+ar(lost)+' جندي','bad');
-  }else{
-    addReport({type:'raid',win:true,lv:attackerLv,lost:{all:0},t:now()});
-    toast('صدّيت غارة على قلعتك','good');
   }
+  if(res.raidWins)for(const k in res.steal)S.res[k]=Math.max(0,S.res[k]-res.steal[k]);
+  S.raids=(S.raids||0)+1;
+  addReport({type:'raid',win:!res.raidWins,lv:raid.lv,lost:{all:res.lostTotal},steal:res.steal,t:now()});
   save();renderAll();
+  showRaidResult(raid,res);
+}
+function showRaidResult(raid,res){
+  const stolen=res.stealTotal;
+  let h='<div class="sh-head"><div><div class="sh-title">'+(res.raidWins?'غارة نجحت':'صدّيت الغارة')+'</div>'+
+    '<div class="sh-sub">قوة الغارة '+fmt(res.atkPower)+' · دفاعك '+fmt(res.defPower)+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
+  h+='<div class="row" style="gap:8px"><div class="card" style="flex:1;margin:0"><div class="tiny">قوة الغارة</div><div class="row"><b class="gold" style="font-size:15px">'+fmt(res.atkPower)+'</b><span class="sp"></span><span class="tiny">مستوى '+ar(raid.lv)+'</span></div></div>'+
+    '<div class="card" style="flex:1;margin:0"><div class="tiny">دفاعك</div><div class="row"><b style="font-size:15px;color:'+(res.raidWins?'#ff9d8c':'#9fe08a')+'">'+fmt(res.defPower)+'</b><span class="sp"></span><span class="tiny">سور '+fmt(res.wallHp)+' · فخاخ '+ar(res.traps)+'</span></div></div></div>';
+  h+='<div class="row" style="margin-top:7px"><span class="tiny">خسائرك</span><span class="sp"></span><span class="tiny">'+fmt(res.lostTotal)+' جندي</span></div>';
+  h+='<div class="costs" style="margin-top:3px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div>';
+  if(stolen>0){
+    h+='<div class="row" style="margin-top:7px"><span class="tiny">اتسرق</span><span class="sp"></span><span class="tiny">'+fmt(stolen)+'</span></div>';
+    h+='<div class="costs" style="margin-top:3px">'+Object.keys(res.steal).map(k=>'<span class="cost no">'+icon(k,'ric')+fmt(res.steal[k])+'</span>').join('')+'</div>';
+  }
+  h+='<div class="tiny" style="margin-top:7px;line-height:1.6;color:'+(res.raidWins?'#ff9d8c':'#9fe08a')+'">'+
+    (res.raidWins?'الغارة عدّت — جيشك كان أضعف من اللي جالك. درّب أكتر أو رقّي السور والفخاخ.':'جيشك وسورك صدّوها. الغارة الجاية بتيجي بعد شوية — راقب العدّاد في المدينة.')+'</div>';
+  h+='</div><div class="sh-foot"><button class="btn block" data-x="1">تمام</button></div>';
+  showSheet(h);
+}
+function raidPreview(){
+  if(!S.raidAt)return null;
+  if(now()<S.shieldUntil)return {shield:true,left:Math.round((S.shieldUntil-now())/1000)};
+  if(!S.raidNext)S.raidNext=raidSchedule();
+  const raid=S.raidNext;
+  const r=simRaid(raid);
+  return {shield:false,left:Math.max(0,Math.round((S.raidAt-now())/1000)),power:r.atkPower,lv:raid.lv,
+    defPower:r.defPower,hold:!r.raidWins,loss:r.lostTotal,steal:r.stealTotal};
 }
 function addReport(r){
   S.reports.unshift(r);
