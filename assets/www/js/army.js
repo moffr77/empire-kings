@@ -65,9 +65,9 @@ function openArmy(){setNav("army");
     html+='<button class="tab'+(sel.tier===i?' on':'')+'" data-ti="'+i+'" style="'+(locked?'opacity:.42':'')+'">'+ar(i)+(locked?icon('lock','sic'):'')+'</button>';
   }
   html+='</div>';
-  html+='<div class="uinfo"><div class="tiny" style="line-height:1.45">'+TROOP_INFO[sel.type].d+'</div>'+
-    '<div class="tiny" style="margin-top:4px">يقاوم <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b> · بيضده <b class="gold">'+beatenBy(sel.type)+'</b></div>'+
-    '<div class="tiny" style="margin-top:2px">التضاريس: <b class="gold">'+TROOP_INFO[sel.type].terr+'</b></div></div>';
+  html+='<div class="uinfo"><div class="udesc">'+TROOP_INFO[sel.type].d+'</div>'+
+    '<div class="udesc" style="margin-top:4px">قوي ضد <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b> · ضعيف أمام <b class="gold">'+beatenBy(sel.type)+'</b></div>'+
+    '<div class="udesc" style="margin-top:3px">أحسن تضاريس <b class="gold">'+TROOP_INFO[sel.type].terr+'</b></div></div>';
   html+='<div style="flex:1 1 auto;min-height:4px"></div>';
   html+='<div class="tiny">قوة الوحدة <b class="gold">'+fmt(TROOP[sel.type].atk*TIERM[sel.tier-1])+'</b> · صحة <b class="gold">'+fmt(TROOP[sel.type].hp*TIERM[sel.tier-1])+'</b></div>';
   html+='<div class="tiny" style="margin-top:2px">السرعة <b class="gold">'+ar(TROOP[sel.type].speed)+'</b> · الحمولة <b class="gold">'+ar(TROOP[sel.type].load)+'</b></div>';
@@ -217,7 +217,7 @@ function startBattle(n,formId){
   atk.forEach(s=>s.atk*=heroBonus);
   const wallFactor=1+(n.wallHp||0)/20000;
   def.forEach(s=>s.atk*=wallFactor);
-  const TER={forest:{n:'غابة',d:'الرماة +20٪'},castle:{n:'تحصينات',d:'الدفاع +15٪'},village:{n:'سهل مفتوح',d:'بدون تعديل'},mine:{n:'أرض صخرية',d:'الحصار +١٥٪'},monster:{n:'عرين',d:'الوحوش +١٠٪'},neutral:{n:'سهل مفتوح',d:'بدون تعديل'}};
+  const TER={forest:{n:'غابة',d:'الرماة +20٪'},castle:{n:'تحصينات',d:'الدفاع +15٪'},village:{n:'أرض مفتوحة',d:''},mine:{n:'أرض صخرية',d:'الحصار +١٥٪'},monster:{n:'عرين',d:'الوحوش +١٠٪'},neutral:{n:'أرض مفتوحة',d:''}};
   const terr=TER[n.terrain]||TER.neutral;
   if(n.terrain==='forest')def.filter(s=>s.type==='rng').forEach(s=>s.atk*=1.2);
   if(n.terrain==='castle')def.forEach(s=>s.atk*=1.15);
@@ -278,11 +278,12 @@ function runBattle(cfg){
   layout(st.d,0.81,-1,0.335);
   st.aHp=st.a.reduce((x,s)=>x+s.hpMax,0);st.dHp=st.d.reduce((x,s)=>x+s.hpMax,0);
   st.aHpMax=st.aHp;st.dHpMax=st.dHp;
+  st.hpScale=Math.max(st.aHpMax,st.dHpMax)||1;
   Q('#btop').innerHTML='<div class="btbar"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">'+
-    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#c9f7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">جيشك '+fmt(st.aHpMax)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:100%"></i></div></div>'+
-    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#ffc2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+st.nb.name+' '+fmt(st.dHpMax)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:100%"></i></div></div>'+
-    (st.nb.terr?'<span class="chip" style="font-size:9px">'+st.nb.terr.n+' · '+st.nb.terr.d+'</span>':'')+
-    '<span class="chip" id="bskill" style="font-size:9px">'+st.skillName+'</span>'+
+    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#c9f7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">جيشك '+fmt(st.aHpMax)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:'+Math.round(st.aHpMax/st.hpScale*100)+'%"></i></div></div>'+
+    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#ffc2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+st.nb.name+' '+fmt(st.dHpMax)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:'+Math.round(st.dHpMax/st.hpScale*100)+'%"></i></div></div>'+
+    (st.nb.terr?'<span class="chip" style="font-size:10px">'+st.nb.terr.n+(st.nb.terr.d?' · '+st.nb.terr.d:'')+'</span>':'')+
+    '<span class="chip" id="bskill" style="font-size:10.5px">'+st.skillName+'</span>'+
     '<button class="btn sm ghost" id="bspd" style="min-height:24px;padding:3px 8px;font-size:10px">سرعة عادية</button>'+
     '<button class="btn sm ghost" id="bskip" style="min-height:24px;padding:3px 8px;font-size:10px">تخطي</button>'+
     '</div></div>';
@@ -474,8 +475,8 @@ function runBattle(cfg){
     if(!st.done)step(dt);
     draw();
     const a=Q('#ahp'),d=Q('#dhp');
-    if(a)a.style.width=(clamp(st.aHp/st.aHpMax,0,1)*100)+'%';
-    if(d)d.style.width=(clamp(st.dHp/st.dHpMax,0,1)*100)+'%';
+    if(a)a.style.width=(clamp(st.aHp/st.hpScale,0,1)*100)+'%';
+    if(d)d.style.width=(clamp(st.dHp/st.hpScale,0,1)*100)+'%';
     if(!st.done)raf=requestAnimationFrame(loop);
   }
   raf=requestAnimationFrame(loop);
@@ -543,7 +544,7 @@ function showBattleResult(res){
   let h='<div class="sheet" style="width:min(520px,96%);max-height:calc(100% - 10px);border-radius:14px;border:1.6px solid var(--line)">'+
     '<div class="sh-head"><div class="sh-title">'+(res.win?'انتصار':'هزيمة')+'</div></div>'+
     '<div class="sh-body">';
-  if(res.nb&&res.nb.terr)h+='<div class="row" style="justify-content:center;margin:2px 0 6px"><span class="chip">التضاريس: '+res.nb.terr.n+' · '+res.nb.terr.d+'</span></div>';
+  if(res.nb&&res.nb.terr)h+='<div class="row" style="justify-content:center;margin:2px 0 6px"><span class="chip">التضاريس: '+res.nb.terr.n+(res.nb.terr.d?' · '+res.nb.terr.d:'')+'</span></div>';
   if(res.loot){
     h+='<div class="card gold"><div class="row"><b>الغنيمة</b></div><div class="costs" style="margin-top:6px">'+
       Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(res.loot[k])+'</span>').join('')+'</div></div>';
