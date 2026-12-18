@@ -119,7 +119,7 @@ jobs:
           </manifest>
           XML
           cat > "src/$PKGDIR/MainActivity.java" <<'JAVA'
-          package com.qal3a.majd;
+          package com.empirekings.game;
 
           import android.annotation.SuppressLint;
           import android.app.Activity;
@@ -258,12 +258,12 @@ jobs:
           echo "platform: $JAR"
           "$BT/aapt2" compile --dir res -o out/res.zip
           "$BT/aapt2" link -o out/base.apk -I "$JAR" --manifest AndroidManifest.xml out/res.zip --min-sdk-version 24 --target-sdk-version 34 -A assets
-          javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -d out/obj src/com/qal3a/majd/MainActivity.java
+          javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -d out/obj src/com/empirekings/game/MainActivity.java
           "$BT/d8" --lib "$JAR" --min-api 24 --output out/dex $(find out/obj -name "*.class")
           cp out/base.apk out/unsigned.apk
           ( cd out && zip -q -j unsigned.apk dex/classes.dex )
           "$BT/zipalign" -f 4 out/unsigned.apk out/aligned.apk
-          APK="qal3at-almajd-${{ steps.web.outputs.vname }}.apk"
+          APK="empire-kings-${{ steps.web.outputs.vname }}.apk"
           echo "building $APK"
           "$BT/apksigner" sign --ks "$HOME/qal3a.jks" --ks-pass "file:/tmp/kspass" --key-pass "file:/tmp/keypass" --ks-key-alias "$(cat /tmp/alias)" --min-sdk-version 24 --v1-signing-enabled=true --v2-signing-enabled=true --v3-signing-enabled=true --out "$APK" out/aligned.apk
           "$BT/apksigner" verify --verbose "$APK"
@@ -281,5 +281,5 @@ jobs:
       - name: Keep the APK as an artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qal3at-almajd-apk
+          name: empire-kings-apk
           path: "*.apk"
