@@ -38,11 +38,11 @@ function propsSvg(){
 function wallParts(){
   const d=BLD.wall,x=d.gx,y=d.gy,w=d.w,dd=d.d,lv=S.bld.wall||0;
   const th=0.42,h=BLD.wall.h+lv*0.05;
-  const C='#a8967a', CT='#c2b291', CL='#8a7a60';
+  const C='#bda87e', CT='#d6c298', CL='#8f7c5c';
   let back='',front='';
   const wallSeg=(bx,by,bw,bd,tgt)=>{
     tgt+=box(bx,by,bw,bd,h,C,{top:CT,left:CL,hi:1});
-    {const n=8, tones=['#b3a483','#bfb190','#a89978','#b8a988'], mc='#b3a483';
+    {const n=8, tones=['#c0ab81','#cdb995','#b29d76','#c6b28c'], mc='#b3a483';
      const mw=Math.max(0.16,bw/n*0.62), md=Math.max(0.16,bd/n*0.62);
      for(let i=0;i<n;i++){const t=i/n;
        tgt+=poly([P(bx+t*bw+0.12,by+bd-0.17, h),P(bx+t*bw+0.12+mw,by+bd-0.17,h),P(bx+t*bw+0.12+mw,by+bd-0.17+0.2,h),P(bx+t*bw+0.12,by+bd-0.17+0.2,h)],'rgba(28,16,4,.20)');
@@ -65,18 +65,18 @@ function wallParts(){
     }
     [0.18,0.5,0.82].forEach(t=>{
       o+=poly([P(bx+bw+0.26,by+bd*t-0.19,h*0.92),P(bx+bw+0.26,by+bd*t+0.19,h*0.92),P(bx+bw+0.26,by+bd*t+0.19,0),P(bx+bw+0.26,by+bd*t-0.19,0)],'rgba(25,14,3,.22)');
-      o+=box(bx+bw-0.08,by+bd*t-0.19,0.34,0.38,h*0.92,'#a4947a',{top:'#c6b794',left:'#82735c',hi:1});
+      o+=box(bx+bw-0.08,by+bd*t-0.19,0.34,0.38,h*0.92,'#b7a37c',{top:'#d8c69c',left:'#8d7a5c',hi:1});
     });
     [0.34,0.66].forEach(t=>{
       o+=poly([P(bx+bw*t-0.19,by+bd+0.26,h*0.92),P(bx+bw*t+0.19,by+bd+0.26,h*0.92),P(bx+bw*t+0.19,by+bd+0.26,0),P(bx+bw*t-0.19,by+bd+0.26,0)],'rgba(25,14,3,.2)');
-      o+=box(bx+bw*t-0.19,by+bd-0.08,0.38,0.34,h*0.92,'#a4947a',{top:'#c6b794',left:'#82735c',hi:1});
+      o+=box(bx+bw*t-0.19,by+bd-0.08,0.38,0.34,h*0.92,'#b7a37c',{top:'#d8c69c',left:'#8d7a5c',hi:1});
     });
     return o;
   };
   const tower=(tx,ty,flag)=>{
     const t=0.98,H=h+0.34;
     let o='';
-    o+=box(tx,ty,t,t,H,'#b3a184',{top:'#d3c4a4',left:'#8b7c63',hi:1});
+    o+=box(tx,ty,t,t,H,'#c1ab84',{top:'#dcc9a2',left:'#96825f',hi:1});
     o+=poly([P(tx+t,ty,0.22),P(tx+t,ty+t,0.22),P(tx+t,ty+t,0),P(tx+t,ty,0)],'rgba(30,20,8,.3)');
     o+=poly([P(tx,ty+t,0.22),P(tx+t,ty+t,0.22),P(tx+t,ty+t,0),P(tx,ty+t,0)],'rgba(30,20,8,.26)');
     o+=poly([P(tx,ty,H),P(tx+t,ty,H),P(tx+t,ty+t,H),P(tx,ty+t,H)],'rgba(60,40,15,.07)');
@@ -84,8 +84,8 @@ function wallParts(){
     o+=poly([P(tx,ty+t,H-0.16),P(tx+t,ty+t,H-0.16),P(tx+t,ty+t,H),P(tx,ty+t,H)],'rgba(20,10,2,.32)');
     const m=0.24, g=t/3.6;
     for(let i=0;i<4;i++){
-      o+=merlon(tx+t-m,ty+0.05+i*g,m,g*0.62,0.3,H,'#b9aa8a');
-      o+=merlon(tx+0.05+i*g,ty+t-m,g*0.62,m,0.3,H,'#b9aa8a');
+      o+=merlon(tx+t-m,ty+0.05+i*g,m,g*0.62,0.3,H,'#c9b693');
+      o+=merlon(tx+0.05+i*g,ty+t-m,g*0.62,m,0.3,H,'#c9b693');
     }
     const wp=P(tx+t,ty+t*0.5,H-0.55).split(',').map(Number);
     o+='<rect x="'+(wp[0]-2.2)+'" y="'+(wp[1]-6)+'" width="4.4" height="8" rx="2.2" fill="#1c1208" opacity=".8"/>';
@@ -113,9 +113,22 @@ function wallParts(){
   }
   [0.22,0.5,0.78].forEach(t=>{
     const p=P(x+t*w,y+dd-th,h+0.05).split(',').map(Number);
-    front+='<path d="M'+p[0]+' '+p[1]+' h13 v-20 h-13 z" fill="#a83226" stroke="#6b1d14" stroke-width=".8"/>';
-    front+='<path d="M'+p[0]+' '+p[1]+' l6.5 -4 l6.5 4 z" fill="#c9a24a"/>';
-    front+='<circle cx="'+(p[0]+6.5)+'" cy="'+(p[1]-16)+'" r="2.4" fill="#ffe9a8"/>';
+    /* راية قماش مموّجة على السور — مش مستطيل مسطّح */
+    const q0=p[0],q1=p[1];
+    /* عمود مغروس + قاعدة، عشان الراية تقرا بيلمع مش مرمية على الأرض */
+    front+='<ellipse cx="'+(q0+6.5)+'" cy="'+(q1+10.5)+'" rx="4.2" ry="1.6" fill="rgba(20,14,6,.42)"/>';
+    front+='<path d="M'+(q0+6.5)+' '+(q1+10.5)+' V'+(q1-3.4)+'" stroke="#6b4a2a" stroke-width="1.9" stroke-linecap="round"/>';
+    front+='<circle cx="'+(q0+6.5)+'" cy="'+(q1-4.4)+'" r="1.5" fill="#d8a94f"/>';
+    front+='<path d="M'+q0+' '+(q1-2)
+      +' C'+(q0+3)+' '+(q1-1)+' '+(q0+9)+' '+(q1-1.5)+' '+(q0+13)+' '+(q1-2.2)
+      +' L'+(q0+13)+' '+(q1-14.6)
+      +' L'+(q0+9.7)+' '+(q1-19.4)
+      +' L'+(q0+6.5)+' '+(q1-14.6)
+      +' L'+(q0+3.3)+' '+(q1-19.4)
+      +' L'+q0+' '+(q1-14.6)+' Z" fill="#a83226"/>';
+    front+='<path d="M'+q0+' '+(q1-2)+' C'+(q0+3)+' '+(q1-1)+' '+(q0+9)+' '+(q1-1.5)+' '+(q0+13)+' '+(q1-2.2)+'" fill="none" stroke="#f0c9b4" stroke-opacity=".38" stroke-width=".9"/>';
+    front+='<path d="M'+(q0+2.4)+' '+(q1-5.4)+' C'+(q0+5)+' '+(q1-4.6)+' '+(q0+9)+' '+(q1-5.8)+' '+(q0+11.6)+' '+(q1-5)+'" fill="none" stroke="#5c120c" stroke-opacity=".45" stroke-width="1"/>';
+    front+='<circle cx="'+(q0+6.5)+'" cy="'+(q1-11.5)+'" r="2.3" fill="#ffe9a8" opacity=".92"/>';
   });
   const gp=P(x+w/2,y+dd-th/2,0).split(',').map(Number);
   front+='<path d="M'+(gp[0]-14)+' '+gp[1]+' v-16 a14 14 0 0 0 28 0 v16 z" fill="#33200e" stroke="#d9b45a" stroke-width="2"/>';
@@ -130,6 +143,7 @@ function wallParts(){
 function renderTurf(){
   A_reset();
   A_def('<filter id="bldBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>');
+  A_def('<filter id="bldBlur2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>');
   A_def('<radialGradient id="bldSh"><stop offset="0" stop-color="#0b1206" stop-opacity=".52"/><stop offset=".55" stop-color="#0b1206" stop-opacity=".26"/><stop offset="1" stop-color="#0b1206" stop-opacity="0"/></radialGradient>');
   const parts=wallParts();
   let body='';
@@ -169,7 +183,7 @@ function renderTurf(){
     const lv=S.bld[k]||0;
     if(!lv)return;
     const d=BLD[k];
-    const topZ=(k==='wall'?BLD.wall.h+lv*0.05+0.5:(d.h+(lv>19?0.6:lv>13?0.4:lv>6?0.25:0))+0.18);
+    const topZ=(k==='wall'?BLD.wall.h+lv*0.05+0.5:(d.h+(lv>19?0.6:lv>13?0.4:lv>6?0.25:0))+0.18)+(k==='castle'?1.25:0);
     const c=P(d.gx+d.w/2,d.gy+d.d/2,topZ).split(',').map(Number);
     const busy=S.bq.some(j=>j.key===k);
     const can=!busy&&lv<d.max&&canPay(cost(k,lv+1))&&!reqFor(k,lv+1);
@@ -278,7 +292,7 @@ function openBuilding(key){setNav("city");
   html+='<div class="row" style="gap:7px">';
   if(!maxed&&!busy){
     const can=afford&&reqOk;
-    html+='<button class="btn '+(can?'gold':'locked')+'" style="flex:1" data-up="'+key+'" '+(can?'':'disabled')+'>'+(can?'طوّر للمستوى '+ar(lv+1):'غير متاح')+'</button>';
+    html+='<button class="btn '+(can?'gold':'locked')+'" style="flex:1" data-up="'+key+'" '+(can?'':'disabled')+'>'+(can?'طور للمستوى '+ar(lv+1):'غير متاح')+'</button>';
   }
   html+='<button class="btn ghost" data-x="1">إغلاق</button>';
   html+='</div></div>';

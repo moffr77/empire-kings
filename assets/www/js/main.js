@@ -71,10 +71,7 @@ function refreshLiveViews(){
   if(Q('#bcv'))return;
   const w=Q('#sheetwrap');
   if(w&&!w.classList.contains('hidden'))return;
-  if(curNav==='army')openArmy();
-  else if(curNav==='heroes')openHeroes();
-  else if(curNav==='research')openResearch();
-  else if(curNav==='more')openMore();
+  if(activeViewRefresh)activeViewRefresh();
 }
 
 /* أدوات للاختبار والتشخيص */

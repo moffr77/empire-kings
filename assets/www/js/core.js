@@ -1,20 +1,38 @@
 /* ===== ملوك الإمبراطورية — النواة: أدوات، بيانات، حالة، اقتصاد ===== */
 'use strict';
+/* ===== الوضع الليلي/النهاري ===== */
+const THEME_KEY='ek_theme';
+const EKTheme={
+  get(){try{const t=localStorage.getItem(THEME_KEY);return t==='day'?'day':'night';}catch(e){return 'night';}},
+  set(t){
+    t=(t==='day')?'day':'night';
+    document.documentElement.setAttribute('data-theme',t);
+    try{localStorage.setItem(THEME_KEY,t);}catch(e){}
+    const m=document.querySelector('meta[name=theme-color]');
+    if(m)m.setAttribute('content',t==='day'?'#f2ece0':'#07080b');
+    return t;
+  },
+  toggle(){return this.set(this.get()==='day'?'night':'day');}
+};
+EKTheme.set(EKTheme.get());
+
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
 const APP_VER='0.6.6';
-/* أرقام الواجهة: 0-9 لاتينية بفواصل — العربية-الهندية بقت متشابهة في الخط */
-function ar(v){return String(v);}
+/* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
+const AR_D='٠١٢٣٤٥٦٧٨٩';
+function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
 /* كسر رقمي معزول اتجاهيًا: يمنع قلب «3 / 24» في السياق العربي */
 function frac(a,b){return '<span dir="ltr" style="display:inline-block">'+a+' / '+b+'</span>';}
 function fmt(n){
   n=Math.floor(Number(n)||0);
   const a=Math.abs(n);
-  if(a===0)return '0';
-  if(a<1e6)return String(a).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-  if(a<1e9)return Math.round(a/1e6)+' مليون';
-  return (Math.round(a/1e7)/100)+' مليار';
+  const sg=n<0?'−':'';
+  if(a===0)return '٠';
+  if(a<1e6)return sg+ar(String(a).replace(/\B(?=(\d{3})+(?!\d))/g,'٬'));
+  if(a<1e9)return sg+ar(Math.round(a/1e6))+' مليون';
+  return sg+ar((Math.round(a/1e7)/100).toFixed(Math.round(a/1e7)%100?2:0).replace(/\.?0+$/,''))+' مليار';
 }
 function fmtT(s){
   s=Math.max(0,Math.round(Number(s)||0));

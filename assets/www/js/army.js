@@ -49,71 +49,64 @@ function openArmy(){setNav("army");
   const c=unitCost(sel.type,sel.tier);
   const affordMax=Math.max(1,Math.min(free,batchCap(),...Object.keys(c).map(k=>Math.floor(S.res[k]/c[k]))));
   if(sel.qty>affordMax)sel.qty=affordMax;
-  let html='<div class="vhead">'+backBtn()+'<h2>الجيش</h2><span class="sp"></span>'+
-    '<span class="chip'+(over?' r':'')+'">'+frac(fmt(armyTotal()),fmt(cap))+'</span></div>';
-  if(over||free<=0){
-    const bl=(S.bld.barracks||1), bc=cost('barracks',bl+1), nextCap=Math.round(18*Math.pow(1.5,bl)*(1+0.06*((S.bld.castle||1)-1)));
-    const bcTxt=Object.keys(bc).map(k=>fmt(bc[k])+' '+RES[k].ar).join(' · ');
-    html+='<div class="row" style="margin:2px 2px 6px;gap:7px;align-items:center;background:linear-gradient(180deg,#3a2a10aa,#1a1106aa);border:1px solid #e8c87755;border-radius:9px;padding:5px 7px">'+
-      '<span class="tiny" style="color:#ffcf8a;flex:1;line-height:1.45">'+(over
-        ?'جيشك '+fmt(armyTotal())+' والثكنات بتستوعب '+fmt(cap)+' — مش هتدرّب غير بعد الترقية.'
-        :'ثكناتك بتستوعب '+fmt(cap)+' — رقّيها لـ'+fmt(nextCap)+'.')+
-      ' الترقية: '+bcTxt+'</span>'+
-      '<button class="btn sm gold" style="flex:0 0 auto" id="goBarracks">الثكنات</button></div>';
-  }
+  let html='';
   html+='<div class="armywrap">';
-  // العمود الأول: النوع والتير
+  /* ===== العمود الأول: النوع والرتبة ===== */
   html+='<div class="armycol">';
-  html+='<div class="grid2" style="grid-template-columns:1fr 1fr;gap:4px">';
+  html+='<div class="tgrid">';
   TROOPK.forEach(t=>{
-    html+='<button class="tab'+(sel.type===t?' on':'')+'" data-tt="'+t+'" style="display:flex;align-items:center;gap:4px;justify-content:flex-start">'+troopIcon(t)+'<span>'+TROOP[t].ar+'</span></button>';
+    html+='<button class="tab'+(sel.type===t?' on':'')+'" data-tt="'+t+'">'+troopIcon(t)+'<span>'+TROOP[t].ar+'</span></button>';
   });
   html+='</div>';
-  html+='<div class="tiny" style="margin-top:7px">الرتبة</div>';
-  html+='<div class="row wrap" style="gap:4px;margin-top:3px">';
+  html+='<div class="tiny lbl">الرتبة</div>';
+  html+='<div class="row wrap" style="gap:5px">';
   for(let i=1;i<=5;i++){
     const locked=i>maxT;
-    html+='<button class="tab'+(sel.tier===i?' on':'')+'" data-ti="'+i+'" style="'+(locked?'opacity:.42':'')+'">'+ar(i)+(locked?icon('lock','sic'):'')+'</button>';
+    html+='<button class="tab'+(sel.tier===i?' on':'')+'" data-ti="'+i+'" style="min-width:38px;padding:0 8px;'+(locked?'opacity:.42':'')+'">'+ar(i)+(locked?icon('lock','sic'):'')+'</button>';
   }
   html+='</div>';
-  html+='<div class="uinfo"><div class="udesc">'+TROOP_INFO[sel.type].d+'</div>'+
-    '<div class="udesc" style="margin-top:4px">قوي ضد <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b> · ضعيف أمام <b class="gold">'+beatenBy(sel.type)+'</b></div>'+
-    '<div class="udesc" style="margin-top:3px">أحسن تضاريس <b class="gold">'+TROOP_INFO[sel.type].terr+'</b></div></div>';
-  html+='<div style="flex:1 1 auto;min-height:4px"></div>';
-  html+='<div class="tiny">قوة الوحدة <b class="gold">'+fmt(TROOP[sel.type].atk*TIERM[sel.tier-1])+'</b> · صحة <b class="gold">'+fmt(TROOP[sel.type].hp*TIERM[sel.tier-1])+'</b></div>';
-  html+='<div class="tiny" style="margin-top:2px">السرعة <b class="gold">'+ar(TROOP[sel.type].speed)+'</b> · الحمولة <b class="gold">'+ar(TROOP[sel.type].load)+'</b></div>';
+  html+='<div class="uinfo"><div class="udesc">قوي ضد <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b> · ضعيف أمام <b class="gold">'+beatenBy(sel.type)+'</b> · أحسن أرض <b class="gold">'+TROOP_INFO[sel.type].terr+'</b></div></div>';
+  html+='<div class="statrow">'+
+    '<span>قوة <b class="gold">'+fmt(TROOP[sel.type].atk*TIERM[sel.tier-1])+'</b></span>'+
+    '<span>صحة <b class="gold">'+fmt(TROOP[sel.type].hp*TIERM[sel.tier-1])+'</b></span>'+
+    '<span>سرعة <b class="gold">'+ar(TROOP[sel.type].speed)+'</b></span>'+
+    '<span>حمولة <b class="gold">'+ar(TROOP[sel.type].load)+'</b></span></div>';
   html+='</div>';
-  // العمود الثاني: الكمية والتدريب
+  /* ===== العمود الثاني: الكمية والتدريب ===== */
   html+='<div class="armycol">';
-  html+='<div class="row"><span class="tiny">الكمية</span><span class="sp"></span><b class="gold" style="font-size:15px">'+ar(sel.qty)+'</b></div>';
+  html+='<div class="row"><span class="tiny lbl" style="margin:0">الكمية</span><span class="sp"></span><b class="bignum">'+fmt(sel.qty)+'</b></div>';
   if(sel.qty>affordMax)sel.qty=Math.max(1,affordMax);
-  html+='<input id="qty" type="range" min="1" max="'+affordMax+'" value="'+sel.qty+'" dir="ltr" style="width:100%;accent-color:#e8c877;margin:4px 0">';
-  html+='<div class="row" style="gap:4px"><button class="btn sm ghost" data-q="-10" style="flex:1">−10</button><button class="btn sm ghost" data-q="10" style="flex:1">+10</button><button class="btn sm ghost" data-q="max" style="flex:1.3">الأقصى</button></div>';
-  html+='<div class="costs" style="margin-top:6px">'+Object.keys(c).map(k=>'<span class="cost'+(S.res[k]<c[k]*sel.qty?' no':'')+'">'+icon(k,'ric')+fmt(c[k]*sel.qty)+'</span>').join('')+'</div>';
-  html+='<div class="tiny" style="margin-top:4px">'+icon('hourglass','sic')+' '+fmtT(trainTimePerUnit(sel.type,sel.tier)*sel.qty)+'</div>';
-  html+='<div class="tiny" style="margin-top:2px">الأقصى اللي تقدر عليه دلوقتي <b class="gold">'+ar(affordMax)+'</b> وحدة</div>';
+  html+='<input id="qty" type="range" min="1" max="'+affordMax+'" value="'+sel.qty+'" dir="ltr" class="rng">';
+  html+='<div class="row" style="gap:5px"><button class="btn sm ghost" data-q="-10" style="flex:1">−١٠</button><button class="btn sm ghost" data-q="10" style="flex:1">+١٠</button><button class="btn sm ghost" data-q="max" style="flex:1.3">'+icon('plus','sic')+' الأقصى</button></div>';
+  html+='<div class="costs" style="margin-top:2px">'+Object.keys(c).map(k=>'<span class="cost'+(S.res[k]<c[k]*sel.qty?' no':'')+'">'+icon(k,'ric')+fmt(c[k]*sel.qty)+'</span>').join('')+'</div>';
+  html+='<div class="row" style="gap:6px"><span class="tiny">'+icon('hourglass','sic')+' '+fmtT(trainTimePerUnit(sel.type,sel.tier)*sel.qty)+'</span><span class="sp"></span><span class="tiny">أقصى <b class="gold">'+fmt(affordMax)+'</b></span></div>';
   const noRoom=(free<=0);
-  html+='<button class="btn '+(noRoom?'locked':'green')+' block" style="margin-top:6px" id="doTrain" '+((S.tq||noRoom)?'disabled':'')+'>'+
-    (S.tq?'الطابور مشغول':noRoom?'السعة ممتلئة — طوّر الثكنات':'درّب '+ar(sel.qty)+' '+TROOP[sel.type].ar)+'</button>';
+  html+='<button class="btn '+(noRoom?'locked':'green')+' block" id="doTrain" '+((S.tq||noRoom)?'disabled':'')+'>'+
+    icon(noRoom?'lock':'sword','sic')+' '+(S.tq?'الطابور مشغول':noRoom?'السعة ممتلئة: طور الثكنات':'درب '+fmt(sel.qty)+' '+TROOP[sel.type].ar)+'</button>';
   html+='</div>';
-  html+='<div class="armycol"><div class="row"><b style="font-size:11.5px">جيشك</b><span class="sp"></span><span class="tiny">قوة الجيش '+fmt(armyPower())+'</span></div>';
+  /* ===== شريط جيشك ===== */
+  html+='<div class="armystrip">';
+  html+='<div class="armyhead"><b>جيشك</b><span class="tiny nowrap">قوة <b class="gold">'+fmt(armyPower())+'</b></span></div>';
+  html+='<div class="acells">';
   TROOPK.forEach(t=>{
     const tot=armyCount(t);
-    html+='<div class="row" style="margin-top:4px">'+troopIcon(t)+'<span style="font-size:11px;width:42px">'+TROOP[t].ar+'</span>'+
-      '<b class="gold">'+fmt(tot)+'</b><span class="sp"></span><span class="tiny">'+[1,2,3,4,5].map(i=>S.army[t][i-1]?(fmt(S.army[t][i-1])+' من رتبة '+ar(i)):'').filter(Boolean).join(' · ')+'</span></div>';
+    html+='<div class="acell">'+troopIcon(t)+'<span class="anm">'+TROOP[t].ar+'</span><b class="gold">'+fmt(tot)+'</b></div>';
   });
-  html+='<div style="flex:1 1 auto;min-height:6px"></div>';
+  html+='</div>';
   const pct=Math.min(100,Math.round(armyTotal()/cap*100));
-  html+='<div class="row" style="padding-top:6px"><span class="tiny">السعة <b class="gold">'+frac(fmt(armyTotal()),fmt(cap))+'</b></span><span class="sp"></span><b class="gold" style="font-size:11px">'+ar(pct)+'٪</b></div>';
-  html+='<div class="bar capbar" style="margin-top:5px"><i style="width:'+pct+'%"></i></div>';
+  const full=(over||free<=0);
+  html+='<div class="capwrap'+(full?' full':'')+'"><div class="capline"><span class="tiny">السعة</span>'+
+    '<b class="gold" dir="ltr">'+fmt(armyTotal())+' / '+fmt(cap)+'</b><span class="tiny">'+ar(pct)+'٪</span>'+
+    (full?'<button class="btn sm ghost mini" id="goBarracks">'+icon('hammer','sic')+' رقي</button>':'')+'</div>'+
+    '<div class="bar capbar"><i style="width:'+pct+'%"></i></div></div>';
   html+='</div>';
   html+='</div>';
-  renderView(html);
+  renderView(html,openArmy);
   const sh=Q('#view');
   QA('[data-tt]',sh).forEach(b=>b.onclick=()=>{sel.type=b.dataset.tt;sel.qty=10;openArmy();});
   QA('[data-ti]',sh).forEach(b=>b.onclick=()=>{const i=+b.dataset.ti;if(i>maxTier()){toast('افتحه بترقية الأكاديمية','bad');return;}sel.tier=i;openArmy();});
   const rg=Q('#qty',sh);
-  if(rg)rg.oninput=()=>{sel.qty=+rg.value;const b=Q('#doTrain',sh);if(b)b.innerHTML='درّب '+ar(sel.qty)+' '+TROOP[sel.type].ar;};
+  if(rg)rg.oninput=()=>{sel.qty=+rg.value;const b=Q('#doTrain',sh);if(b)b.innerHTML=icon('sword','sic')+' درب '+fmt(sel.qty)+' '+TROOP[sel.type].ar;};
   QA('[data-q]',sh).forEach(b=>b.onclick=()=>{
     const v=b.dataset.q;
     if(v==='max')sel.qty=affordMax;
@@ -370,7 +363,7 @@ function runBattle(cfg){
   const _sa=_sum(cfg.atk)||1,_sd=_sum(cfg.def)||1,_mx=Math.max(_sa,_sd);
   const cpS=arr=>arr.map(s=>Object.assign({},s));
   const st={a:cfg.atk,d:cfg.def,cfgA:cpS(cfg.atk),cfgD:cpS(cfg.def),t:0,dur:40,speed:1,done:false,nb:cfg.nb,form:cfg.form,floats:[],fx:[],shots:[],shake:0,skillT:0,skillFlash:0,
-    scale:{a:Math.max(2,Math.round(8*Math.sqrt(_sa/_mx))),b:Math.max(2,Math.round(8*Math.sqrt(_sd/_mx)))}};
+    scale:{a:Math.max(2,Math.round(9*Math.sqrt(_sa/_mx))),b:Math.max(2,Math.round(9*Math.sqrt(_sd/_mx)))}};
   st.skillName=cfg.skillName||'صرخة الحرب';
   st.skillPow=(cfg.skillPow!==undefined)?cfg.skillPow:0.05;
   const ORD=['cav','inf','rng','sie'];
@@ -406,18 +399,25 @@ function runBattle(cfg){
   st.aHpMax=st.aHp;st.dHpMax=st.dHp;
   st.hpScale=Math.max(st.aHpMax,st.dHpMax)||1;
   st.a0=Math.max(1,armyPower());st.p0=Math.max(1,Math.round(st.nb.might||st.nb.power||1));st.pScale=Math.max(st.a0,st.p0);
-  Q('#btop').innerHTML='<div class="btbar"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">'+
-    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#c9f7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">قوة الجيش '+fmt(st.a0)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:'+Math.round((st.aHp/st.aHpMax)*(st.a0/st.pScale)*100)+'%"></i></div></div>'+
-    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#ffc2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">قوة الحامية '+fmt(st.p0)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:'+Math.round((st.dHp/st.dHpMax)*(st.p0/st.pScale)*100)+'%"></i></div></div>'+
-    (st.nb.terr?'<span class="chip" style="font-size:11px">'+st.nb.terr.n+(st.nb.terr.d?' · '+st.nb.terr.d:'')+'</span>':'')+
-    '<span class="chip" id="bskill" style="font-size:11px">'+st.skillName+'</span>'+
-    '<button class="btn sm ghost" id="bspd" style="min-height:24px;padding:3px 8px;font-size:11px">سرعة عادية</button>'+
-    '<button class="btn sm ghost" id="bskip" style="min-height:24px;padding:3px 8px;font-size:11px">تخطي</button>'+
-    '</div></div>';
+  Q('#btop').innerHTML='<div class="bhud">'+
+    '<div class="bteam a"><span class="btl">'+icon('swords','sic')+'قوة الجيش</span><b class="gold">'+fmt(st.a0)+'</b>'+
+      '<div class="bar g"><i id="ahp" style="width:'+Math.round((st.aHp/st.aHpMax)*(st.a0/st.pScale)*100)+'%"></i></div></div>'+
+    '<div class="bvs">ضد</div>'+
+    '<div class="bteam d"><span class="btl">'+icon('shield','sic')+'قوة الحامية</span><b class="gold">'+fmt(st.p0)+'</b>'+
+      '<div class="bar r"><i id="dhp" style="width:'+Math.round((st.dHp/st.dHpMax)*(st.p0/st.pScale)*100)+'%"></i></div></div>'+
+    '<div class="bmeta">'+
+      (st.nb.terr?'<span class="chip">'+icon('terrain','sic')+st.nb.terr.n+(st.nb.terr.d?' · '+st.nb.terr.d:'')+'</span>':'')+
+      '<span class="chip gold" id="bskill">'+icon('flame','sic')+st.skillName+'</span>'+
+    '</div>'+
+    '<div class="bacts">'+
+      '<button class="btn sm ghost" id="bspd">'+icon('speed','sic')+'<span>عادية</span></button>'+
+      '<button class="btn sm ghost" id="bskip">'+icon('skip','sic')+' تخطي</button>'+
+    '</div>'+
+  '</div>';
   Q('#bbot').innerHTML='';
   let speed=1;
-  const SPD=['سرعة عادية','سرعة سريعة','سرعة قصوى'];
-  Q('#bspd').onclick=()=>{speed=speed===1?2:speed===2?4:1;Q('#bspd').textContent=SPD[speed===1?0:speed===2?1:2];};
+  const SPD=['عادية','سريعة','قصوى'];
+  Q('#bspd').onclick=()=>{speed=speed===1?2:speed===2?4:1;const sp=Q('#bspd').querySelector('span');if(sp)sp.textContent=SPD[speed===1?0:speed===2?1:2];};
   Q('#bskip').onclick=()=>{let g=0;while(!st.done&&st.t<st.dur&&g<4000){step(1/60);g++;}if(!st.done){st.t=st.dur;step(1/60);}};
 
   function resize(){
@@ -444,20 +444,34 @@ function runBattle(cfg){
     const shown=Math.max(1,Math.min(scale,Math.ceil(n)));
     const cols=Math.min(8,shown);
     const rows=Math.ceil(shown/cols);
-    const persp=0.72+clamp(s.y,0,1)*0.55;
+    const persp=0.92+clamp(s.y,0,1)*0.20;
     const sp=clamp(H*0.085,10,22)*persp*(1+(s.tier-1)*0.03);
     const spr=warSprite(team,s.type,s.tier,pose(s));
+    const rgap=(s.type==='cav')?sp*1.12:sp*0.66;
+    const xgap=(s.type==='cav')?sp*1.34:(s.type==='sie')?sp*1.55:sp*1.15;
     for(let i=0;i<rows;i++){
       for(let j=0;j<cols;j++){
         if(i*cols+j>=shown)continue;
-        const bx=px+(j-(cols-1)/2)*sp*1.15*dir;
-        const by=py+(i-(rows-1)/2)*sp*0.62;
+        const bx=px+(j-(cols-1)/2)*xgap*dir;
+        const by=py+(i-(rows-1)/2)*rgap;
         const bob=Math.sin(TT*4.2+s.seed+i*1.7+j*0.9)*0.6;
-        const w=sp*1.42,h=sp*1.78;
+        const ts=((s.type==='cav')?1.10:(s.type==='sie')?1.05:1)*0.80;
+        const w=sp*1.42*ts,h=sp*1.78*ts;
+        /* ظل تلامس تحت الوحدة عشان تقف على الأرض مش تطفو */
+        const sy=by;
+        const sg=ctx.createRadialGradient(bx,sy,0,bx,sy,w*0.58);
+        sg.addColorStop(0,'rgba(6,10,4,.52)');sg.addColorStop(.55,'rgba(6,10,4,.24)');sg.addColorStop(1,'rgba(6,10,4,0)');
+        ctx.save();
+        ctx.translate(bx,sy);ctx.scale(1,0.34);ctx.translate(-bx,-sy);
+        ctx.fillStyle=sg;ctx.beginPath();ctx.arc(bx,sy,w*0.58,0,7);ctx.fill();
+        ctx.restore();
         ctx.save();
         ctx.translate(bx,by+bob);
         if(dir<0)ctx.scale(-1,1);
-        ctx.drawImage(spr,-w/2,-h*0.94,w,h);
+        /* حدّ ظل خفيف يفصل الوحدة عن الأرض */
+        ctx.shadowColor='rgba(4,7,3,.55)';ctx.shadowBlur=3.2;ctx.shadowOffsetY=1.6;
+        ctx.drawImage(spr,-w/2,-h,w,h);
+        ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
         ctx.restore();
       }
     }
@@ -470,7 +484,7 @@ function runBattle(cfg){
     ctx.restore();ctx.globalAlpha=1;
     if(s.sub===0){
       const bw=Math.max(22,cols*sp*1.02);
-      const by2=py+((rows-1)/2)*sp*0.62+sp*0.52;
+      const by2=py+((rows-1)/2)*rgap+sp*0.34;
       st.bars.push({x:px-bw/2,y:by2,w:bw,f:clamp(s.hp/s.hpMax,0,1),dir:dir});
     }
   }
@@ -479,8 +493,25 @@ function runBattle(cfg){
     ctx.setTransform(st.dpr,0,0,st.dpr,0,0);
     ctx.save();
     if(st.shake>0.05){ctx.translate((Math.random()-.5)*st.shake,(Math.random()-.5)*st.shake);}
-    warBg(ctx,W,H,TT,'#332e3f','#1c2113');
-    warCastle(ctx,W,H,'b');
+    const _day=(document.documentElement.getAttribute('data-theme')==='day');
+    warBg(ctx,W,H,TT,_day?'#8ea6c2':'#221c33',_day?'#46562c':'#151c0f');
+    /* الحصن البعيد: أصغر وأغمق ومدفون في الضباب */
+    ctx.save();
+    ctx.translate(W*0.5,H*0.335);ctx.scale(0.56,0.56);ctx.translate(-W*0.5,-H*0.42);
+    const keep=LK('keep');
+    if(keep)ctx.filter=`saturate(${keep.s}) brightness(${keep.b}) contrast(.82) blur(${keep.blur}px)`;
+    ctx.globalAlpha=keep?keep.a:.95;warCastle(ctx,W,H,'b');
+    ctx.restore();
+    /* غلالة جوّ على الحصن عشان يغرق في البُعد بدل ما يبقى أسطع حاجة في النص */
+    if(!LOOK){const _day2=(document.documentElement.getAttribute('data-theme')==='day');
+     const _hg=ctx.createLinearGradient(0,H*0.26,0,H*0.50);
+     _hg.addColorStop(0,_day2?'rgba(226,214,186,.13)':'rgba(150,132,104,.16)');
+     _hg.addColorStop(1,_day2?'rgba(226,214,186,0)':'rgba(150,132,104,0)');
+     ctx.fillStyle=_hg;ctx.fillRect(W*0.24,H*0.26,W*0.52,H*0.24);}
+    {const hz2=ctx.createLinearGradient(0,H*0.28,0,H*0.52);
+     const fog=LK('haze')||{col:'236,206,166',a:.34};
+     hz2.addColorStop(0,`rgba(${fog.col},0)`);hz2.addColorStop(.48,`rgba(${fog.col},${fog.a})`);hz2.addColorStop(1,`rgba(${fog.col},0)`);
+     ctx.fillStyle=hz2;ctx.fillRect(0,H*0.28,W,H*0.24);}
     const all=[];
     st.a.forEach(s=>{if(s.hp>0)all.push({s:s,team:'a',dir:1});});
     st.d.forEach(s=>{if(s.hp>0)all.push({s:s,team:'b',dir:-1});});
@@ -488,11 +519,12 @@ function runBattle(cfg){
     st.bars=[];
     all.forEach(o=>drawSquad(o.s,o.team,o.dir));
     st.bars.forEach(b=>{
-      ctx.globalAlpha=.85;
-      ctx.fillStyle='rgba(8,10,14,.72)';ctx.fillRect(b.x-1,b.y-1,b.w+2,5);
-      ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(b.x,b.y,b.w,3);
-      ctx.fillStyle=b.dir>0?'#7ff06a':'#ff8d76';
-      ctx.fillRect(b.x,b.y,b.w*b.f,3);
+      /* شريط رفيع على مسار غامق بلون مخفّف — ما يتغطاش على الرسم */
+      ctx.globalAlpha=.60;
+      ctx.fillStyle='rgba(6,9,5,.92)';ctx.fillRect(b.x-1,b.y-1,b.w+2,4.4);
+      ctx.globalAlpha=.95;
+      ctx.fillStyle=b.dir>0?'#8fb072':'#bd7f6b';
+      ctx.fillRect(b.x,b.y,b.w*b.f,2.4);
       ctx.globalAlpha=1;
     });
     // مقذوفات
@@ -611,6 +643,8 @@ function runBattle(cfg){
     if(!st.done)raf=requestAnimationFrame(loop);
   }
   raf=requestAnimationFrame(loop);
+  /* الأرضية صورة: أعِد الرسم حين تكتمل */
+  (function(){const gi=new Image();gi.onload=()=>{try{draw();}catch(e){}};gi.src='img/map/battle.webp';})();
 
   function finish(){
     if(st.done)return;
