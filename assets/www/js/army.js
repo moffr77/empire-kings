@@ -58,7 +58,8 @@ function openArmy(){setNav("army");
     html+='<button class="tab'+(sel.tier===i?' on':'')+'" data-ti="'+i+'" style="'+(locked?'opacity:.42':'')+'">'+ar(i)+(locked?icon('lock','sic'):'')+'</button>';
   }
   html+='</div>';
-  html+='<div class="tiny" style="margin-top:6px">قوة الوحدة <b class="gold">'+fmt(TROOP[sel.type].atk*TIERM[sel.tier-1])+'</b> · صحة <b class="gold">'+fmt(TROOP[sel.type].hp*TIERM[sel.tier-1])+'</b> · يقاوم <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b></div>';
+  html+='<div style="flex:1 1 auto;min-height:6px"></div>';
+  html+='<div class="tiny">قوة الوحدة <b class="gold">'+fmt(TROOP[sel.type].atk*TIERM[sel.tier-1])+'</b> · صحة <b class="gold">'+fmt(TROOP[sel.type].hp*TIERM[sel.tier-1])+'</b> · يقاوم <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b></div>';
   html+='<div class="tiny" style="margin-top:2px">السرعة <b class="gold">'+ar(TROOP[sel.type].speed)+'</b> · الحمولة <b class="gold">'+ar(TROOP[sel.type].load)+'</b></div>';
   html+='</div>';
   // العمود الثاني: الكمية والتدريب
@@ -67,7 +68,8 @@ function openArmy(){setNav("army");
   html+='<input id="qty" type="range" min="1" max="'+affordMax+'" value="'+sel.qty+'" style="width:100%;accent-color:#e8c877;margin:4px 0">';
   html+='<div class="row" style="gap:4px"><button class="btn sm ghost" data-q="-10" style="flex:1">−10</button><button class="btn sm ghost" data-q="10" style="flex:1">+10</button><button class="btn sm ghost" data-q="max" style="flex:1.3">الأقصى</button></div>';
   html+='<div class="costs" style="margin-top:6px">'+Object.keys(c).map(k=>'<span class="cost'+(S.res[k]<c[k]*sel.qty?' no':'')+'">'+icon(k,'ric')+fmt(c[k]*sel.qty)+'</span>').join('')+'</div>';
-  html+='<div class="tiny" style="margin-top:4px">'+icon('hourglass','sic')+' '+fmtT(trainTimePerUnit(sel.type,sel.tier)*sel.qty)+' · أقصى دفعة '+ar(batchCap())+'</div>';
+  html+='<div class="tiny" style="margin-top:4px">'+icon('hourglass','sic')+' '+fmtT(trainTimePerUnit(sel.type,sel.tier)*sel.qty)+'</div>';
+  html+='<div class="tiny" style="margin-top:2px">تقدر تدفع <b class="gold">'+ar(affordMax)+'</b> · أقصى دفعة '+ar(batchCap())+'</div>';
   html+='<button class="btn green block" style="margin-top:6px" id="doTrain" '+(S.tq?'disabled':'')+'>'+(S.tq?'الطابور مشغول':'درّب '+ar(sel.qty)+' '+TROOP[sel.type].ar)+'</button>';
   html+='</div>';
   html+='<div class="armycol"><div class="row"><b style="font-size:11.5px">جيشك</b><span class="sp"></span><span class="tiny">قوة '+fmt(armyPower())+'</span></div>';
@@ -76,8 +78,10 @@ function openArmy(){setNav("army");
     html+='<div class="row" style="margin-top:4px">'+troopIcon(t)+'<span style="font-size:11px;width:42px">'+TROOP[t].ar+'</span>'+
       '<b class="gold">'+fmt(tot)+'</b><span class="sp"></span><span class="tiny">'+[1,2,3,4,5].map(i=>S.army[t][i-1]?('ت'+ar(i)+': '+fmt(S.army[t][i-1])):'').filter(Boolean).join(' · ')+'</span></div>';
   });
-  html+='<div class="tiny" style="padding-top:8px">السعة <b class="gold">'+frac(fmt(armyTotal()),fmt(cap))+'</b></div>';
-  html+='<div class="bar" style="margin-top:4px"><i style="width:'+Math.min(100,Math.round(armyTotal()/cap*100))+'%"></i></div>';
+  html+='<div style="flex:1 1 auto;min-height:6px"></div>';
+  const pct=Math.min(100,Math.round(armyTotal()/cap*100));
+  html+='<div class="row" style="padding-top:6px"><span class="tiny">السعة <b class="gold">'+frac(fmt(armyTotal()),fmt(cap))+'</b></span><span class="sp"></span><b class="gold" style="font-size:11px">'+ar(pct)+'٪</b></div>';
+  html+='<div class="bar capbar" style="margin-top:5px"><i style="width:'+pct+'%"></i></div>';
   html+='</div>';
   html+='</div>';
   renderView(html);

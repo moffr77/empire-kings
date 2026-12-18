@@ -263,10 +263,10 @@ function renderHint(){
   if(S.hintOff||!Q('#view').classList.contains('hidden')){h.classList.add('hidden');return;}
   if(!h.dataset.wired){h.dataset.wired='1';h.onclick=()=>{S.hintOff=1;h.classList.add('hidden');save();};}
   let msg='';
-  if(!S.bld.barracks||S.stats.built<1)msg='<b>1</b> اضغط على القلعة في نص المدينة وطوّرها';
-  else if(armyTotal()<10)msg='<b>2</b> افتح «الجيش» ودرّب أول دفعة جنود';
-  else if(S.stats.battles<1)msg='<b>3</b> من «الجيران» اهجم على قلعة قريبة وخد غنيمتها';
-  else if((S.stage||0)<1)msg='<b>4</b> جرّب «الأبطال» وابدأ حملة المراحل';
+  if(!S.bld.barracks||S.stats.built<1)msg='<span class="stepb">1</span> اضغط على القلعة في نص المدينة وطوّرها';
+  else if(armyTotal()<10)msg='<span class="stepb">2</span> افتح «الجيش» ودرّب أول دفعة جنود';
+  else if(S.stats.battles<1)msg='<span class="stepb">3</span> من «الجيران» اهجم على قلعة قريبة وخد غنيمتها';
+  else if((S.stage||0)<1)msg='<span class="stepb">4</span> جرّب «الأبطال» وابدأ حملة المراحل';
   if(msg){h.innerHTML=msg;h.classList.remove('hidden');}
   else h.classList.add('hidden');
 }

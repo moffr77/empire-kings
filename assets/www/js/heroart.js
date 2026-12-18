@@ -14,92 +14,101 @@ const HERO_ART=(function(){
   }
   return out;
 })();
+let _hpid=0;
+const FEMALE_IDS=[1,8,12,15,17,19];
 function heroPortrait(id,size){
-  const h=HERO_DEFS[id]||HERO_DEFS[0];
+  const d=HERO_DEFS[id]||HERO_DEFS[0];
   const p=HERO_ART[id%HERO_ART.length];
-  const kind=id%5;
-  const s=size||72;
-  const g='hp'+id+'_'+Math.round(s)+'_'+Math.floor(Math.random()*1e6);
-  const S=(x)=>x;
+  const cls=d.cls||'inf', fem=FEMALE_IDS.indexOf(id)>=0;
+  const s=size||72, g='hp'+(++_hpid);
+  const acc=p.acc, cloth=p.cloth, hair=p.hair;
+  const skin1=shade(p.skin,.16), skin2=shade(p.skin,-.28);
   let b='';
-  b+='<defs><radialGradient id="'+g+'b" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="'+p.bg1+'"/><stop offset="1" stop-color="'+p.bg2+'"/></radialGradient>'+
-     '<linearGradient id="'+g+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+shade(p.skin,.12)+'"/><stop offset="1" stop-color="'+shade(p.skin,-.22)+'"/></linearGradient>'+
-     '<clipPath id="'+g+'c"><circle cx="50" cy="50" r="49"/></clipPath></defs>';
+  b+='<defs>'+
+    '<radialGradient id="'+g+'b" cx=".42" cy=".24" r=".95"><stop offset="0" stop-color="'+shade(acc,-.12)+'"/><stop offset=".5" stop-color="'+shade(cloth,-.2)+'"/><stop offset="1" stop-color="#07090e"/></radialGradient>'+
+    '<linearGradient id="'+g+'s" x1=".18" y1="0" x2=".86" y2="1"><stop offset="0" stop-color="'+skin1+'"/><stop offset=".5" stop-color="'+p.skin+'"/><stop offset="1" stop-color="'+skin2+'"/></linearGradient>'+
+    '<linearGradient id="'+g+'m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+shade(cloth,.2)+'"/><stop offset="1" stop-color="'+shade(cloth,-.5)+'"/></linearGradient>'+
+    '<linearGradient id="'+g+'v" x1="0" y1=".5" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>'+
+    '<clipPath id="'+g+'c"><circle cx="50" cy="50" r="49"/></clipPath></defs>';
   b+='<g clip-path="url(#'+g+'c)">';
   b+='<rect width="100" height="100" fill="url(#'+g+'b)"/>';
-  b+='<circle cx="50" cy="34" r="30" fill="#ffffff10"/>';
-  // الكتفين والجسم
-  b+='<path d="M8 104 q6-34 42-34 q36 0 42 34 z" fill="'+p.cloth+'"/>';
-  b+='<path d="M8 104 q6-34 42-34 q36 0 42 34 z" fill="none" stroke="'+p.acc+'" stroke-width="1.6" opacity=".8"/>';
-  b+='<path d="M50 70 v34" stroke="'+shade(p.cloth,-.35)+'" stroke-width="1.6" opacity=".7"/>';
-  // رقبة
-  b+='<path d="M42 58 h16 v12 q-8 6 -16 0 z" fill="'+shade(p.skin,-.18)+'"/>';
+  b+='<circle cx="50" cy="38" r="27" fill="#fff" opacity=".055"/>';
+  // شعر طويل للنساء (خلف الرأس)
+  if(fem)b+='<path d="M30 40 q0-25 20-25 q20 0 20 25 l-1 26 q-5-8 -7-20 q-12 6 -24 0 q-2 12 -7 20 z" fill="'+shade(hair,-.12)+'"/>';
+  // الجذع والكتفين
+  b+='<path d="M2 104 q9-31 26-37 l22-5 l22 5 q17 6 26 37 z" fill="url(#'+g+'m)"/>';
+  b+='<path d="M36 65 q14 11 28 0 l-3 11 q-11 7 -22 0 z" fill="'+shade(cloth,-.55)+'" stroke="'+acc+'" stroke-width=".9"/>';
+  b+='<ellipse cx="23" cy="78" rx="13.5" ry="9.5" fill="'+shade(cloth,-.08)+'" stroke="'+acc+'" stroke-width="1.1"/>';
+  b+='<ellipse cx="77" cy="78" rx="13.5" ry="9.5" fill="'+shade(cloth,-.3)+'" stroke="'+shade(acc,-.3)+'" stroke-width="1.1"/>';
+  b+='<path d="M50 66 v38" stroke="#00000055" stroke-width="1.4"/>';
+  // الرقبة
+  b+='<path d="M43 55 h14 v13 q-7 5 -14 0 z" fill="'+shade(p.skin,-.22)+'"/>';
+  b+='<path d="M43 55 h14 v6 q-7 4 -14 0 z" fill="#00000030"/>';
   // الرأس
-  b+='<ellipse cx="50" cy="42" rx="17" ry="19.5" fill="url(#'+g+'s)"/>';
-  // أذنان
-  b+='<ellipse cx="33" cy="44" rx="3" ry="4.4" fill="'+shade(p.skin,-.1)+'"/><ellipse cx="67" cy="44" rx="3" ry="4.4" fill="'+shade(p.skin,-.1)+'"/>';
+  b+='<ellipse cx="50" cy="40" rx="16.5" ry="18.5" fill="url(#'+g+'s)"/>';
+  b+='<ellipse cx="33.6" cy="42" rx="3" ry="4.4" fill="'+shade(p.skin,-.12)+'"/><ellipse cx="66.4" cy="42" rx="3" ry="4.4" fill="'+shade(p.skin,-.2)+'"/>';
   // عيون
-  b+='<ellipse cx="43" cy="42" rx="2.6" ry="2.2" fill="#20140c"/><ellipse cx="57" cy="42" rx="2.6" ry="2.2" fill="#20140c"/>';
-  b+='<circle cx="43.8" cy="41.4" r=".8" fill="#fff" opacity=".85"/><circle cx="57.8" cy="41.4" r=".8" fill="#fff" opacity=".85"/>';
+  b+='<ellipse cx="43.6" cy="40.4" rx="3.5" ry="2.7" fill="#f7f1e6"/><ellipse cx="56.4" cy="40.4" rx="3.5" ry="2.7" fill="#efe8db"/>';
+  b+='<circle cx="43.9" cy="40.7" r="1.95" fill="#241609"/><circle cx="56.7" cy="40.7" r="1.95" fill="#1e1207"/>';
+  b+='<circle cx="44.7" cy="39.9" r=".72" fill="#fff" opacity=".95"/><circle cx="57.5" cy="39.9" r=".72" fill="#fff" opacity=".9"/>';
   // حواجب
-  b+='<path d="M39 37.6 q4-2.4 8 0" stroke="'+p.hair+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
-  b+='<path d="M53 37.6 q4-2.4 8 0" stroke="'+p.hair+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
-  // أنف وفم
-  b+='<path d="M50 44 l-1.6 5 q1.6 1.4 3.2 0" stroke="'+shade(p.skin,-.35)+'" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
-  b+='<path d="M45.6 53 q4.4 2.6 8.8 0" stroke="#8a4a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
-  if(kind===0){
-    // خوذة فولاذية بحزام ذهبي + درع
-    b+='<path d="M31 40 q0-24 19-24 q19 0 19 24 q-6-6 -19-6 q-13 0 -19 6 z" fill="#b8c3cf"/>';
-    b+='<path d="M31 40 q0-24 19-24 q19 0 19 24" fill="none" stroke="#7c8794" stroke-width="1.4"/>';
-    b+='<rect x="31" y="34" width="38" height="4.6" rx="2" fill="'+p.acc+'"/>';
-    b+='<rect x="47.6" y="30" width="4.8" height="18" rx="2" fill="#9aa6b2"/>';
-    b+='<path d="M40 56 q10 8 20 0 q-2 8 -10 8 q-8 0 -10-8z" fill="'+p.hair+'"/>';
-    b+='<circle cx="20" cy="86" r="15" fill="'+p.acc+'" opacity=".95"/><circle cx="20" cy="86" r="11" fill="'+p.cloth+'"/>';
-    b+='<circle cx="20" cy="86" r="4" fill="'+p.acc+'"/>';
-  }else if(kind===1){
-    // رامية: شعر داكن + عصابة + قوس
-    b+='<path d="M31 42 q0-26 19-26 q19 0 19 26 q-4-10 -19-10 q-15 0 -19 10z" fill="'+p.hair+'"/>';
-    b+='<path d="M29 40 q21-12 42 0 q-2-8 -8-11 q-13-7 -26 0 q-6 3 -8 11z" fill="'+shade(p.hair,-.2)+'"/>';
-    b+='<path d="M28 36 q22-10 44 0" stroke="'+p.acc+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
-    b+='<path d="M40 57 q10 7 20 0 q-4 6 -10 6 q-6 0 -10-6z" fill="#a8534a" opacity=".55"/>';
-    b+='<path d="M74 34 q14 20 0 44" stroke="#8a6431" stroke-width="3" fill="none" stroke-linecap="round"/>';
-    b+='<path d="M74 34 l-2 44" stroke="#e6dfc8" stroke-width=".9" opacity=".8"/>';
-    b+='<path d="M18 60 l10 8 -10 8" stroke="'+p.cloth+'" stroke-width="6" fill="none" opacity=".9"/>';
-  }else if(kind===2){
-    // فارس: خوذة بريشة
-    b+='<path d="M31 40 q0-24 19-24 q19 0 19 24 q-8-5 -19-5 q-11 0 -19 5z" fill="#d8b06a"/>';
-    b+='<path d="M31 40 q0-24 19-24 q19 0 19 24" fill="none" stroke="#8a6431" stroke-width="1.3"/>';
-    b+='<path d="M48 16 q4-14 12-14 q-2 8 2 12 q-8 2 -14 2z" fill="#c8402e"/>';
-    b+='<rect x="47.4" y="30" width="5.2" height="16" rx="2.4" fill="#c9a24a"/>';
-    b+='<path d="M40 55 q10 9 20 0 q-2 9 -10 9 q-8 0 -10-9z" fill="'+p.hair+'"/>';
-    b+='<path d="M76 100 l-14-34" stroke="#8a6431" stroke-width="3.4" stroke-linecap="round"/>';
-    b+='<path d="M78 100 l-13-32" stroke="'+p.acc+'" stroke-width="1" opacity=".7"/>';
-    b+='<path d="M14 96 q6-16 14-18 q-2 10 2 18z" fill="'+p.acc+'" opacity=".9"/>';
-  }else if(kind===3){
-    // مهندس: صلعة وجزمة ولحية رمادية + نظارة على الجبهة
-    b+='<path d="M32 44 q0-22 18-22 q18 0 18 22 q-6-8 -18-8 q-12 0 -18 8z" fill="'+p.hair+'"/>';
-    b+='<ellipse cx="50" cy="26" rx="14" ry="8" fill="'+shade(p.skin,.08)+'"/>';
-    b+='<path d="M36 56 q14 12 28 0 q-2 14 -14 14 q-12 0 -14-14z" fill="'+p.hair+'"/>';
-    b+='<path d="M40 52 q10 5 20 0" stroke="'+p.hair+'" stroke-width="2.6" fill="none"/>';
-    b+='<circle cx="40" cy="29" r="5" fill="none" stroke="#4a4a4a" stroke-width="1.8"/>';
-    b+='<circle cx="60" cy="29" r="5" fill="none" stroke="#4a4a4a" stroke-width="1.8"/>';
-    b+='<path d="M45 29 h10" stroke="#4a4a4a" stroke-width="1.8"/>';
-    b+='<path d="M20 100 l6-24 h10 l-6 24z" fill="#8a6431"/>';
-    b+='<rect x="22" y="68" width="14" height="8" rx="2" fill="#b8c3cf"/>';
+  b+='<path d="M39.4 35.4 q4.6-2.7 9.2 0" stroke="'+hair+'" stroke-width="2.1" fill="none" stroke-linecap="round"/>';
+  b+='<path d="M51.4 35.4 q4.6-2.7 9.2 0" stroke="'+hair+'" stroke-width="2.1" fill="none" stroke-linecap="round"/>';
+  // أنف وفم وذقن
+  b+='<path d="M50 41 l-1.5 5.4 q1.5 1.6 3.1 .2" stroke="'+shade(p.skin,-.42)+'" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
+  b+='<path d="M45.7 51.4 q4.3 2.5 8.6 0" stroke="#8d4a3c" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+  b+='<path d="M40 49 q10 13 20 0 q-2.6 10 -10 10 q-7.4 0 -10-10z" fill="#000" opacity=".07"/>';
+  b+='<ellipse cx="57.4" cy="45.4" rx="5" ry="3.2" fill="#fff" opacity=".06"/>';
+  if(!fem){
+    if(id%3===0)b+='<path d="M41 53 q9 13 18 0 q-1 11 -9 11 q-8 0 -9-11z" fill="'+shade(hair,.06)+'" opacity=".92"/>';
+    else if(id%3===1)b+='<path d="M44 54 q6 8 12 0 q-1 7 -6 7 q-5 0 -6-7z" fill="'+shade(hair,.04)+'" opacity=".85"/>';
   }else{
-    // حكيم: قلنسوة زرقاء ولحية بيضاء وعصا بجوهرة
-    b+='<path d="M30 42 q0-26 20-26 q20 0 20 26 q-9-7 -20-7 q-11 0 -20 7z" fill="'+shade(p.cloth,-.1)+'"/>';
-    b+='<path d="M30 42 q0-26 20-26 q20 0 20 26" fill="none" stroke="'+p.acc+'" stroke-width="1.5"/>';
-    b+='<path d="M34 58 q16 18 32 0 q-1 20 -16 20 q-15 0 -16-20z" fill="'+p.hair+'"/>';
-    b+='<path d="M42 54 q8 4 16 0" stroke="'+p.hair+'" stroke-width="3" fill="none"/>';
-    b+='<circle cx="43" cy="42" r="4.6" fill="none" stroke="#d8d2c4" stroke-width="1.2" opacity=".8"/>';
-    b+='<circle cx="57" cy="42" r="4.6" fill="none" stroke="#d8d2c4" stroke-width="1.2" opacity=".8"/>';
-    b+='<path d="M74 100 v-42" stroke="#6b4a24" stroke-width="3.4" stroke-linecap="round"/>';
-    b+='<circle cx="74" cy="54" r="6" fill="'+p.acc+'"/><circle cx="74" cy="54" r="11" fill="'+p.acc+'" opacity=".22"/>';
+    b+='<path d="M31 34 q19-13 38 0 q-3-9 -19-9 q-16 0 -19 9z" fill="'+shade(hair,.05)+'"/>';
   }
-  // إطار داخلي
-  b+='<circle cx="50" cy="50" r="47" fill="none" stroke="#00000055" stroke-width="3"/>';
+  // غطاء الرأس حسب الفئة
+  if(cls==='inf'){
+    b+='<path d="M32 38 q0-25 18-25 q18 0 18 25 q-5-5 -18-5 q-13 0 -18 5z" fill="#c3ccd8"/>';
+    b+='<path d="M32 38 q0-25 18-25 q18 0 18 25" fill="none" stroke="#7e8a98" stroke-width="1.4"/>';
+    b+='<rect x="32" y="30.6" width="36" height="5.2" rx="2.6" fill="'+acc+'"/>';
+    b+='<rect x="47.2" y="26" width="5.6" height="21" rx="2.8" fill="#adb9c5" stroke="#7e8a98" stroke-width=".8"/>';
+    b+='<path d="M31.5 34 q-3.4 7 -1.2 11.5" stroke="#9aa6b2" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    b+='<path d="M68.5 34 q3.4 7 1.2 11.5" stroke="#8b97a4" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    b+='<path d="M74 96 l-9-30" stroke="#c3ccd8" stroke-width="3.4" stroke-linecap="round"/>';
+    b+='<path d="M76 97 l-9-30" stroke="'+acc+'" stroke-width="1.1" opacity=".8"/>';
+  }else if(cls==='rng'){
+    b+='<path d="M28 44 q0-31 22-31 q22 0 22 31 q-6-10 -22-10 q-16 0 -22 10z" fill="'+shade(cloth,.05)+'"/>';
+    b+='<path d="M28 44 q0-31 22-31 q22 0 22 31" fill="none" stroke="'+shade(cloth,-.45)+'" stroke-width="1.2"/>';
+    b+='<path d="M33 39 q17-11 34 0 q-4-8 -17-8 q-13 0 -17 8z" fill="#00000033"/>';
+    b+='<path d="M29 37 q21-9 42 0" stroke="'+acc+'" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".95"/>';
+    b+='<path d="M78 30 q13 21 0 44" stroke="#8a6431" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    b+='<path d="M78 30 l-1.6 44" stroke="#efe8d6" stroke-width=".9" opacity=".85"/>';
+    b+='<path d="M14 96 q5-15 13-17 q-2 10 2 17z" fill="'+shade(cloth,-.3)+'"/>';
+  }else if(cls==='cav'){
+    b+='<path d="M31 39 q0-27 19-27 q19 0 19 27 q-8-6 -19-6 q-11 0 -19 6z" fill="#a8874a"/>';
+    b+='<path d="M31 39 q0-27 19-27 q19 0 19 27" fill="none" stroke="#8a6431" stroke-width="1.5"/>';
+    b+='<path d="M31 36 q19-7 38 0" stroke="#e8c877" stroke-width="2.6" fill="none"/>';
+    b+='<path d="M34 22 q16-6 32 0" stroke="#c9a55e" stroke-width="1.6" fill="none" opacity=".7"/>';
+    b+='<path d="M47 15 q2-14 12-14 q-4 7 1 11 q-6 5 -13 3z" fill="#c8402e"/>';
+    b+='<path d="M52 13 q3-9 8-10" stroke="#8c2a1e" stroke-width="1.2" fill="none"/>';
+    b+='<rect x="47.2" y="29" width="5.6" height="20" rx="2.8" fill="#e6c684" stroke="#8a6431" stroke-width=".8"/>';
+    b+='<path d="M30.5 33 q-3.4 8 -1 14" stroke="#b8955a" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    b+='<path d="M69.5 33 q3.4 8 1 14" stroke="#a5854e" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    b+='<path d="M12 98 l14-30" stroke="#8a6431" stroke-width="3.2" stroke-linecap="round"/>';
+    b+='<path d="M9 70 l6-4 l3 7 z" fill="'+shade(acc,.1)+'"/>';
+  }else if(cls==='sie'){
+    b+='<path d="M30 40 q0-25 20-25 q20 0 20 25 q-6-4 -20-4 q-14 0 -20 4z" fill="#6d4b2a"/>';
+    b+='<path d="M30 40 q0-25 20-25 q20 0 20 25" fill="none" stroke="#422c17" stroke-width="1.3"/>';
+    b+='<path d="M30 39 q20-7 40 0" stroke="'+acc+'" stroke-width="2.4" fill="none"/>';
+    b+='<circle cx="41" cy="30" r="5.2" fill="#2a2f36" stroke="#c9a24a" stroke-width="1.3"/>';
+    b+='<circle cx="59" cy="30" r="5.2" fill="#2a2f36" stroke="#c9a24a" stroke-width="1.3"/>';
+    b+='<path d="M46.2 30 h7.6" stroke="#c9a24a" stroke-width="1.5"/>';
+    b+='<path d="M20 98 l5-26 h11 l-5 26z" fill="#4a3a2a"/>';
+    b+='<rect x="21" y="66" width="15" height="7" rx="2" fill="#b8c3cf"/>';
+  }
+  b+='<rect width="100" height="100" fill="url(#'+g+'v)"/>';
   b+='</g>';
+  b+='<circle cx="50" cy="50" r="47.6" fill="none" stroke="'+acc+'" stroke-width="1.9" opacity=".85"/>';
+  b+='<circle cx="50" cy="50" r="49" fill="none" stroke="#00000066" stroke-width="2"/>';
   return '<svg viewBox="0 0 100 100" width="'+s+'" height="'+s+'" style="display:block;border-radius:50%">'+b+'</svg>';
 }
 /* صور الأبطال الحقيقية (PNG مربعة ٥١٢×٥١٢ في img/heroes/h<رقم>.png).
