@@ -76,13 +76,13 @@ function worldInit(){
   };
   put('castle',4);put('village',4);put('mine',3);put('forest',3);put('monster',3);put('neutral',2);
   (function ladder(){
-    // السلّم بيطلع مع المسافة: أقرب معسكر أضعف، واللي بعده أقوى — مفيش نزلة في النص
+    // كل الخريطة سلّم واحد: القوة بتطلع مع المسافة من أول معسكر لآخر واحد
     const byD=spots.slice().sort((a,b)=>Math.hypot(a.x-home.x,a.y-home.y)-Math.hypot(b.x-home.x,b.y-home.y));
-    const LAD=[850,1000,1100,1250,1400,1700];
-    byD.slice(0,LAD.length).forEach((sp,i)=>{
-      sp.power=LAD[i];
-      sp.lv=Math.max(1,Math.round(LAD[i]/700));
-      sp.loot=lootOf(LAD[i]);
+    byD.forEach((sp,i)=>{
+      const pw=Math.round(850*Math.pow(1.09,i));
+      sp.power=pw;
+      sp.lv=Math.max(1,Math.round(pw/700));
+      sp.loot=lootOf(pw);
     });
   })();
   S.world=spots;

@@ -13,11 +13,11 @@ const DIR=process.env.HOME+'/lords/assets/www';
   const out=await p.evaluate(()=>{
     if(!(S.world&&S.world.length))worldInit();
     const camps=(S.world||[]).filter(x=>!x.taken).map(sp=>({sp:sp,nb:{name:sp.name,lv:sp.lv,might:sp.power,wallHp:0,loot:sp.loot,spotId:sp.id,terrain:sp.type}}))
-      .sort((a,b)=>mapDist(S.home,a.sp)-mapDist(S.home,b.sp)).slice(0,6);
+      .sort((a,b)=>mapDist(S.home,a.sp)-mapDist(S.home,b.sp));
     const rows=[];
     camps.forEach(c=>{
       const seq=[];
-      for(let n=4;n<=40;n+=2){
+      for(let n=4;n<=90;n+=3){
         const pv=simWithArmy(c.nb,'inf',n);
         seq.push({n:n,win:!!(pv&&pv.win)});
       }
