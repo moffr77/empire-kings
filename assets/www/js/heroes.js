@@ -46,7 +46,7 @@ function heroById(i){return S.heroes[i];}
 
 function openHeroes(){setNav("heroes");
   initHeroes();
-  let html='<div class="vhead">'+backBtn()+'<h2>الأبطال</h2><span class="chip">'+ar(S.heroes.length)+' بطل</span><span class="sp"></span><button class="btn sm green" id="toCamp">حملة الأبطال</button></div>';
+  let html='<div class="vhead">'+backBtn()+'<h2>الأبطال</h2><span class="chip">'+ar(S.heroes.length)+' بطل</span><span class="sp"></span><button class="btn sm ghost" id="toCamp" style="border-color:rgba(232,200,119,.45);color:#ffeec2">حملة الأبطال</button></div>';
   const teamN=(S.team||[]).length;
   html+='<div class="card gold tstrip"><div class="row" style="gap:6px">'+
     '<b style="font-size:11.5px">فريقك</b><span class="tiny">'+(teamN>=5?'الفريق مكتمل':'مقاعد فاضية: '+ar(5-teamN))+'</span><span class="sp"></span>';
@@ -245,8 +245,9 @@ function openResearch(){setNav("research");
       const lv2=S.res_nodes[k]||0;
       const c=researchCost(k,lv2);
       const maxed=lv2>=r.max;
-      html+='<div class="row rrow" style="gap:6px"><div style="flex:1 1 auto;min-width:0"><div style="font-size:11px">'+r.ar+' <b class="gold">'+ar(lv2)+'/'+ar(r.max)+'</b></div><div class="tiny" style="font-size:9.5px;line-height:1.35">'+r.desc+'</div></div>'+
-        '<button class="btn sm '+(maxed?'off':'')+'" data-res="'+k+'" '+(maxed||S.rq?'disabled':'')+'>'+(maxed?'تم':icon(RESEARCH_IC[k]||'book','sic')+' '+fmt(c.gold))+'</button></div>';
+      html+='<div class="row rrow" style="gap:7px"><span class="ricb">'+(ICONS[RESEARCH_IC[k]||'book']||'')+'</span>'+
+        '<div style="flex:1 1 auto;min-width:0"><div style="font-size:11px">'+r.ar+' <b class="gold">'+ar(lv2)+'/'+ar(r.max)+'</b></div><div class="tiny" style="font-size:9.5px;line-height:1.35">'+r.desc+'</div></div>'+
+        '<button class="btn sm '+(maxed?'off':'')+'" data-res="'+k+'" '+(maxed||S.rq?'disabled':'')+'>'+(maxed?'تم':fmt(c.gold))+'</button></div>';
     }
     const tot=Object.keys(RESEARCH).filter(k=>RESEARCH[k].branch===b).reduce((a,k)=>a+RESEARCH[k].max,0);
     const got=Object.keys(RESEARCH).filter(k=>RESEARCH[k].branch===b).reduce((a,k)=>a+(S.res_nodes[k]||0),0);

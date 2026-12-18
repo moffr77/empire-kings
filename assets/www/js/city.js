@@ -38,33 +38,89 @@ function propsSvg(){
 function wallParts(){
   const d=BLD.wall,x=d.gx,y=d.gy,w=d.w,dd=d.d,lv=S.bld.wall||0;
   const th=0.42,h=BLD.wall.h+lv*0.05;
-  const C='#a8967a', CT='#c9b998', CL='#8a7a60';
+  const C='#a8967a', CT='#c2b291', CL='#8a7a60';
   let back='',front='';
-  back+=box(x,y,th,dd,h,C,{top:CT,left:CL,hi:1})+crenel(x,y,th,dd,h,'#d5c6a6',8);
-  back+=box(x,y,w,th,h,C,{top:CT,left:CL,hi:1})+crenel(x,y,w,th,h,'#d5c6a6',8);
-  front+=box(x+w-th,y,th,dd,h,C,{top:CT,left:CL,hi:1})+crenel(x+w-th,y,th,dd,h,'#d5c6a6',8);
-  front+=box(x,y+dd-th,w,th,h,C,{top:CT,left:CL,hi:1})+crenel(x,y+dd-th,w,th,h,'#d5c6a6',8);
-  // خطوط الحجر على الوشوش الأمامية
+  const wallSeg=(bx,by,bw,bd,tgt)=>{
+    tgt+=box(bx,by,bw,bd,h,C,{top:CT,left:CL,hi:1});
+    {const n=8, tones=['#b3a483','#bfb190','#a89978','#b8a988'], mc='#b3a483';
+     const mw=Math.max(0.16,bw/n*0.62), md=Math.max(0.16,bd/n*0.62);
+     for(let i=0;i<n;i++){const t=i/n;
+       tgt+=poly([P(bx+t*bw+0.12,by+bd-0.17, h),P(bx+t*bw+0.12+mw,by+bd-0.17,h),P(bx+t*bw+0.12+mw,by+bd-0.17+0.2,h),P(bx+t*bw+0.12,by+bd-0.17+0.2,h)],'rgba(28,16,4,.20)');
+       tgt+=merlon(bx+t*bw,by+bd-0.17,mw,0.17,0.3,h,tones[i%4]);
+       tgt+=poly([P(bx+bw-0.17,by+t*bd+0.1, h),P(bx+bw+0.02,by+t*bd+0.1,h),P(bx+bw+0.02,by+t*bd+0.1+md,h),P(bx+bw-0.17,by+t*bd+0.1+md,h)],'rgba(28,16,4,.18)');
+       tgt+=merlon(bx+bw-0.17,by+t*bd,0.17,md,0.3,h,tones[(i+2)%4]);}}
+    tgt+=poly([P(bx+bw,by,h-0.15),P(bx+bw,by+bd,h-0.15),P(bx+bw,by+bd,h),P(bx+bw,by,h)],'rgba(20,10,2,.34)');
+    tgt+=poly([P(bx,by+bd,h-0.15),P(bx+bw,by+bd,h-0.15),P(bx+bw,by+bd,h),P(bx,by+bd,h)],'rgba(20,10,2,.3)');
+    tgt+=ln(P(bx+bw,by,h-0.17),P(bx+bw,by+bd,h-0.17),'rgba(255,240,205,.4)',1.1);
+    tgt+=ln(P(bx,by+bd,h-0.17),P(bx+bw,by+bd,h-0.17),'rgba(255,240,205,.34)',1.1);
+    return tgt;
+  };
+  const dressFront=(bx,by,bw,bd)=>{
+    let o='';
+    const n=5, al=[0.07,0.0,0.11,0.03,0.08];
+    for(let i=0;i<n;i++){
+      const t0=i/n,t1=(i+1)/n;
+      o+=poly([P(bx+bw,by+bd*t0,h),P(bx+bw,by+bd*t1,h),P(bx+bw,by+bd*t1,0),P(bx+bw,by+bd*t0,0)],'rgba(40,26,10,'+al[i]+')');
+      o+=poly([P(bx+bw*t0,by+bd,h),P(bx+bw*t1,by+bd,h),P(bx+bw*t1,by+bd,0),P(bx+bw*t0,by+bd,0)],'rgba(40,26,10,'+al[(i+1)%5]+')');
+    }
+    [0.18,0.5,0.82].forEach(t=>{
+      o+=poly([P(bx+bw+0.26,by+bd*t-0.19,h*0.92),P(bx+bw+0.26,by+bd*t+0.19,h*0.92),P(bx+bw+0.26,by+bd*t+0.19,0),P(bx+bw+0.26,by+bd*t-0.19,0)],'rgba(25,14,3,.22)');
+      o+=box(bx+bw-0.08,by+bd*t-0.19,0.34,0.38,h*0.92,'#a4947a',{top:'#c6b794',left:'#82735c',hi:1});
+    });
+    [0.34,0.66].forEach(t=>{
+      o+=poly([P(bx+bw*t-0.19,by+bd+0.26,h*0.92),P(bx+bw*t+0.19,by+bd+0.26,h*0.92),P(bx+bw*t+0.19,by+bd+0.26,0),P(bx+bw*t-0.19,by+bd+0.26,0)],'rgba(25,14,3,.2)');
+      o+=box(bx+bw*t-0.19,by+bd-0.08,0.38,0.34,h*0.92,'#a4947a',{top:'#c6b794',left:'#82735c',hi:1});
+    });
+    return o;
+  };
+  const tower=(tx,ty,flag)=>{
+    const t=0.98,H=h+0.34;
+    let o='';
+    o+=box(tx,ty,t,t,H,'#b3a184',{top:'#d3c4a4',left:'#8b7c63',hi:1});
+    o+=poly([P(tx+t,ty,0.22),P(tx+t,ty+t,0.22),P(tx+t,ty+t,0),P(tx+t,ty,0)],'rgba(30,20,8,.3)');
+    o+=poly([P(tx,ty+t,0.22),P(tx+t,ty+t,0.22),P(tx+t,ty+t,0),P(tx,ty+t,0)],'rgba(30,20,8,.26)');
+    o+=poly([P(tx,ty,H),P(tx+t,ty,H),P(tx+t,ty+t,H),P(tx,ty+t,H)],'rgba(60,40,15,.07)');
+    o+=poly([P(tx+t,ty,H-0.16),P(tx+t,ty+t,H-0.16),P(tx+t,ty+t,H),P(tx+t,ty,H)],'rgba(20,10,2,.36)');
+    o+=poly([P(tx,ty+t,H-0.16),P(tx+t,ty+t,H-0.16),P(tx+t,ty+t,H),P(tx,ty+t,H)],'rgba(20,10,2,.32)');
+    const m=0.24, g=t/3.6;
+    for(let i=0;i<4;i++){
+      o+=merlon(tx+t-m,ty+0.05+i*g,m,g*0.62,0.3,H,'#b9aa8a');
+      o+=merlon(tx+0.05+i*g,ty+t-m,g*0.62,m,0.3,H,'#b9aa8a');
+    }
+    const wp=P(tx+t,ty+t*0.5,H-0.55).split(',').map(Number);
+    o+='<rect x="'+(wp[0]-2.2)+'" y="'+(wp[1]-6)+'" width="4.4" height="8" rx="2.2" fill="#1c1208" opacity=".8"/>';
+    if(flag){
+      const fp=P(tx+t/2,ty+t/2,H+0.05).split(',').map(Number);
+      o+='<line x1="'+fp[0]+'" y1="'+fp[1]+'" x2="'+fp[0]+'" y2="'+(fp[1]-18)+'" stroke="#4a3418" stroke-width="1.6"/>';
+      o+='<path d="M'+fp[0]+' '+(fp[1]-18)+' h15 l-4 4 l4 4 h-15 z" fill="#a83226" stroke="#6b1d14" stroke-width=".8"/>';
+    }
+    return o;
+  };
+  back=wallSeg(x,y,th,dd,back);
+  back=wallSeg(x,y,w,th,back);
+  front=wallSeg(x+w-th,y,th,dd,front);
+  front=wallSeg(x,y+dd-th,w,th,front);
+  front+=dressFront(x+w-th,y,th,dd);
+  front+=dressFront(x,y+dd-th,w,th);
+  back+=tower(x-0.3,y-0.3,false);
+  front+=tower(x+w-0.66,y-0.3,true);
+  front+=tower(x-0.3,y+dd-0.66,false);
+  front+=tower(x+w-0.66,y+dd-0.66,true);
   for(let i=1;i<=2;i++){
     const z=h*i/3;
-    const a=P(x+w-th,y,z).split(','),b=P(x+w-th,y+dd,z).split(',');
-    front+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="rgba(60,45,25,.28)" stroke-width="1"/>';
-    const c=P(x,y+dd-th,z).split(','),e=P(x+w,y+dd-th,z).split(',');
-    front+='<line x1="'+c[0]+'" y1="'+c[1]+'" x2="'+e[0]+'" y2="'+e[1]+'" stroke="rgba(60,45,25,.28)" stroke-width="1"/>';
+    front+=ln(P(x+w-th,y,z),P(x+w-th,y+dd,z),'rgba(60,45,25,.28)',1);
+    front+=ln(P(x,y+dd-th,z),P(x+w,y+dd-th,z),'rgba(60,45,25,.28)',1);
   }
-  // أعلام على السور
   [0.22,0.5,0.78].forEach(t=>{
     const p=P(x+t*w,y+dd-th,h+0.05).split(',').map(Number);
     front+='<path d="M'+p[0]+' '+p[1]+' h13 v-20 h-13 z" fill="#a83226" stroke="#6b1d14" stroke-width=".8"/>';
     front+='<path d="M'+p[0]+' '+p[1]+' l6.5 -4 l6.5 4 z" fill="#c9a24a"/>';
     front+='<circle cx="'+(p[0]+6.5)+'" cy="'+(p[1]-16)+'" r="2.4" fill="#ffe9a8"/>';
   });
-  // البوابة
   const gp=P(x+w/2,y+dd-th/2,0).split(',').map(Number);
   front+='<path d="M'+(gp[0]-14)+' '+gp[1]+' v-16 a14 14 0 0 0 28 0 v16 z" fill="#33200e" stroke="#d9b45a" stroke-width="2"/>';
   front+='<path d="M'+(gp[0]-14)+' '+(gp[1]-5)+' h28M'+(gp[0]-14)+' '+(gp[1]-11)+' h28" stroke="#d9b45a" stroke-width="1" opacity=".5"/>';
   front+='<circle cx="'+gp[0]+'" cy="'+(gp[1]-8)+'" r="2.6" fill="#ffe9a8"/>';
-  // مشاعل جانب البوابة
   [-20,20].forEach(dx=>{
     front+='<circle cx="'+(gp[0]+dx)+'" cy="'+(gp[1]-14)+'" r="3.4" fill="#ffb04a" opacity=".95"/>';
     front+='<circle cx="'+(gp[0]+dx)+'" cy="'+(gp[1]-14)+'" r="8" fill="#ffb04a" opacity=".22"/>';
@@ -180,22 +236,21 @@ function openBuilding(key){setNav("city");
   if(key==='wall'){stats.push(['صحة السور',fmt(wallHp())]);stats.push(['عدد الفخاخ',ar(trapCount())]);}
   if(key==='castle'){stats.push(['حد الجيش',fmt(armyCap())]);stats.push(['مبانٍ مفتوحة',ar(Object.keys(BLD).filter(k=>bldLv(k)>0).length)+' من '+ar(Object.keys(BLD).length)]);}
   if(key==='academy'){stats.push(['أقصى تير جنود',ar(maxTier())]);}
-  if(key==='vault'){stats.push(['يحمي لكل مورد',fmt(vaultProtect())]);}
-  stats.push(['المستوى الحالي',frac(ar(lv),ar(d.max))]);
-  html+='<div class="row" style="gap:12px;align-items:stretch">'+
-    '<div style="width:118px;height:118px;flex:0 0 auto;align-self:center;border-radius:12px;background:radial-gradient(circle at 50% 40%,#3a2710,#120c05);border:1px solid var(--line-soft);display:grid;place-items:center;overflow:hidden">'+bldThumb(key,Math.max(1,lv),12)+'</div>'+
-    '<div style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-width:0">'+
-    '<div class="muted" style="font-size:12.5px;line-height:1.5">'+d.desc+'</div>'+
-    '<div style="margin-top:6px">'+stats.map(function(r){
-      return '<div class="srow"><span class="tiny muted">'+r[0]+'</span><b class="tiny gold">'+r[1]+'</b></div>';
-    }).join('')+'</div>'+
-    '</div></div>';
+  if(key==='vault'){stats.push(['يحمي لكل مورد',fmt(vaultProtect())]);stats.push(['سعة المخزن لكل مورد',fmt(totalCap())]);}
+  if(key==='barracks'){stats.push(['حد الجيش',fmt(armyCap())]);stats.push(['أقصى تير جنود',ar(maxTier())]);}
+  html+='<div class="brow">'+
+    '<div class="bthumb">'+bldThumb(key,Math.max(1,lv),12)+'</div>'+
+    '<div class="bcol"><div class="bdesc">'+d.desc+'</div>'+
+    '<div class="bar" style="margin-top:9px;height:7px"><i style="width:'+Math.round(lv/d.max*100)+'%"></i></div></div></div>';
+  if(stats.length)html+='<div class="sgrid">'+stats.map(function(r){
+      return '<div class="sbox"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';
+    }).join('')+'</div>';
   if(key==='vault'){
     const cap=totalCap();
-    html+='<div class="sep"></div><div class="tiny" style="margin-bottom:2px">سعة المخزن <b class="gold">'+fmt(cap)+'</b> لكل مورد</div>';
+    html+='<div class="sep"></div>';
     ['food','wood','stone','ore','gold'].forEach(k=>{
       const v=S.res[k]||0, pc=Math.min(100,Math.round(v/cap*100));
-      html+='<div class="row" style="gap:6px;margin-top:5px">'+icon(k,'ric')+
+      html+='<div class="row" style="gap:6px;margin-top:3px">'+icon(k,'ric')+
         '<span class="tiny" style="width:74px">'+RES[k].ar+'</span>'+
         '<div class="bar" style="flex:1 1 auto;height:8px"><i style="width:'+pc+'%"></i></div>'+
         '<span class="tiny" style="width:104px;text-align:left">'+frac(fmt(v),fmt(cap))+'</span></div>';

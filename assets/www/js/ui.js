@@ -15,6 +15,11 @@ function showSheet(html){
   w.classList.remove('hidden');
   Q('#sheet').innerHTML=html;
   QA('[data-x]').forEach(b=>b.onclick=closeSheet);
+  const bd=Q('.sh-body',Q('#sheet'));
+  if(bd){
+    const f=()=>bd.classList.toggle('more',bd.scrollHeight-bd.clientHeight-bd.scrollTop>12);
+    f();bd.onscroll=f;
+  }
 }
 function closeSheet(){
   Q('#sheetwrap').classList.add('hidden');

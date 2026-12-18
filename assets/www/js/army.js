@@ -59,7 +59,7 @@ function openArmy(){setNav("army");
   }
   html+='</div>';
   html+='<div class="tiny" style="margin-top:6px">قوة الوحدة <b class="gold">'+fmt(TROOP[sel.type].atk*TIERM[sel.tier-1])+'</b> · صحة <b class="gold">'+fmt(TROOP[sel.type].hp*TIERM[sel.tier-1])+'</b> · يقاوم <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b></div>';
-  html+='<div class="tiny" style="margin-top:2px">جيشك: '+TROOPK.map(t=>armyCount(t)?(TROOP[t].ar+' '+fmt(armyCount(t))):'').filter(Boolean).join(' · ')+'</div>';
+  html+='<div class="tiny" style="margin-top:2px">السرعة <b class="gold">'+ar(TROOP[sel.type].speed)+'</b> · الحمولة <b class="gold">'+ar(TROOP[sel.type].load)+'</b></div>';
   html+='</div>';
   // العمود الثاني: الكمية والتدريب
   html+='<div class="armycol">';
@@ -76,6 +76,8 @@ function openArmy(){setNav("army");
     html+='<div class="row" style="margin-top:4px">'+troopIcon(t)+'<span style="font-size:11px;width:42px">'+TROOP[t].ar+'</span>'+
       '<b class="gold">'+fmt(tot)+'</b><span class="sp"></span><span class="tiny">'+[1,2,3,4,5].map(i=>S.army[t][i-1]?('ت'+ar(i)+': '+fmt(S.army[t][i-1])):'').filter(Boolean).join(' · ')+'</span></div>';
   });
+  html+='<div class="tiny" style="padding-top:8px">السعة <b class="gold">'+frac(fmt(armyTotal()),fmt(cap))+'</b></div>';
+  html+='<div class="bar" style="margin-top:4px"><i style="width:'+Math.min(100,Math.round(armyTotal()/cap*100))+'%"></i></div>';
   html+='</div>';
   html+='</div>';
   renderView(html);

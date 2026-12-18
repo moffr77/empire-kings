@@ -606,3 +606,14 @@ const ICONS={
 function icon(name,cls){
   return '<span class="'+(cls||'sic')+'">'+(ICONS[name]||ICONS.star)+'</span>';
 }
+
+/* شرفة (merlon) على ارتفاع z0 — نسخة بـz */
+function merlon(x,y,w,d,h,z0,c){
+  const top=shade(c,.3), right=shade(c,-.02), left=shade(c,-.3);
+  const z1=(z0||0)+h;
+  let s='';
+  s+=poly([P(x,y+d,z1),P(x+w,y+d,z1),P(x+w,y+d,z0||0),P(x,y+d,z0||0)],left);
+  s+=poly([P(x+w,y,z1),P(x+w,y+d,z1),P(x+w,y+d,z0||0),P(x+w,y,z0||0)],right);
+  s+=poly([P(x,y,z1),P(x+w,y,z1),P(x+w,y+d,z1),P(x,y+d,z1)],top,'stroke="rgba(255,240,200,.3)" stroke-width=".6"');
+  return s;
+}
