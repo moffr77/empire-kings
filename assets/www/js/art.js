@@ -544,6 +544,73 @@ function embassySvg(x,y,w,d,lvl){
   return s;
 }
 
+
+
+const MAT_F={
+  castle:{sat:.52,r:1.20,g:1.19,b:1.18},
+  barracks:{sat:.50,r:.86,g:.83,b:.80},
+  stable:{sat:1.05,r:1.00,g:.86,b:.70},
+  watchtower:{sat:.52,r:.80,g:.84,b:.94},
+  archery_range:{sat:1.18,r:1.10,g:.99,b:.84},
+  blacksmith:{sat:.92,r:.92,g:.85,b:.80},
+  farm:{sat:1.02,r:1.04,g:.94,b:.80},
+  lumber:{sat:.95,r:.96,g:.86,b:.72},
+  mine:{sat:.70,r:.84,g:.86,b:.94},
+  gold:{sat:1.15,r:1.10,g:1.00,b:.80},
+  embassy:{sat:.80,r:1.16,g:1.18,b:1.22},
+  academy:{sat:.85,r:.90,g:.90,b:1.06},
+  manor:{sat:1.10,r:1.06,g:.96,b:.86},
+  vault:{sat:1.12,r:1.08,g:.98,b:.80},
+  infirmary:{sat:.85,r:1.12,g:1.16,b:1.14},
+  workshop:{sat:1.05,r:.96,g:.90,b:.84},
+  range:{sat:1.12,r:1.06,g:.98,b:.86},
+  wall:{sat:.34,r:1.16,g:1.14,b:1.08}
+};
+const MAT_DEFS=Object.keys(MAT_F).map(k=>{const f=MAT_F[k];
+  return '<filter id="matF_'+k+'" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="'+f.sat+'"/>'+
+    '<feComponentTransfer><feFuncR type="linear" slope="'+f.r+'"/><feFuncG type="linear" slope="'+f.g+'"/><feFuncB type="linear" slope="'+f.b+'"/></feComponentTransfer></filter>';
+});
+function matFilter(key){return MAT_F[key]?' filter="url(#matF_'+key+')"':'';}
+
+/* ===== مواد المباني: كل نوع بمادة مختلفة عشان العين تفرّقهم ===== */
+const BLD_MAT={
+  castle:{h:42,s:.15,l0:.56,l1:.90},
+  wall:{h:36,s:.13,l0:.40,l1:.78},
+  barracks:{h:20,s:.20,l0:.26,l1:.52},
+  farm:{h:34,s:.40,l0:.34,l1:.74},
+  lumber:{h:26,s:.34,l0:.26,l1:.60},
+  stable:{h:23,s:.38,l0:.28,l1:.62},
+  mine:{h:210,s:.09,l0:.26,l1:.56},
+  gold:{h:44,s:.26,l0:.32,l1:.68},
+  embassy:{h:204,s:.11,l0:.58,l1:.92},
+  academy:{h:264,s:.13,l0:.40,l1:.80},
+  manor:{h:16,s:.26,l0:.40,l1:.78},
+  vault:{h:46,s:.24,l0:.34,l1:.68},
+  infirmary:{h:158,s:.11,l0:.54,l1:.90},
+  watchtower:{h:218,s:.08,l0:.24,l1:.56},
+  workshop:{h:12,s:.20,l0:.30,l1:.62},
+  range:{h:32,s:.22,l0:.38,l1:.76}
+};
+function _h2rgb(h){const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255;return [r,g,b];}
+function _hsl(h,s,l){
+  h=((h%360)+360)%360/360;
+  const q=l<.5?l*(1+s):l+s-l*s, p=2*l-q;
+  const f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;};
+  const to=v=>Math.round(v*255).toString(16).padStart(2,'0');
+  return '#'+to(f(h+1/3))+to(f(h))+to(f(h-1/3));
+}
+function tintStone(svg,mat){
+  if(!mat)return svg;
+  return svg.replace(/#[0-9a-fA-F]{6}\b/g,hex=>{
+    const [r,g,b]=_h2rgb(hex);
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),L=(mx+mn)/2;
+    const sat=mx===mn?0:(mx-mn)/(1-Math.abs(2*L-1));
+    if(sat>.52)return hex;
+    const l=mat.l0+(mat.l1-mat.l0)*L;
+    return _hsl(mat.h,mat.s,Math.max(.05,Math.min(.95,l)));
+  });
+}
+
 const BLD_ART={castle:castleSvg,wall:wallSvg,farm:farmSvg,lumber:lumberSvg,mine:mineSvg,gold:goldSvg,stable:stableSvg,range:rangeSvg,embassy:embassySvg,
   barracks:barracksSvg,academy:academySvg,manor:manorSvg,vault:vaultSvg,infirmary:infirmarySvg,watchtower:watchtowerSvg,workshop:workshopSvg};
 
@@ -551,7 +618,12 @@ function buildingSvg(key,lvl){
   const d=BLD[key];
   if(!lvl)return '';
   const f=BLD_ART[key];
-  return f?f(d.gx,d.gy,d.w,d.d,lvl):'';
+  if(!f)return '';
+  MAT_DEFS.forEach(x=>{if(ART.defs.indexOf(x)<0)ART.defs.push(x);});
+  ART.__selfMat=0;
+  const out=f(d.gx,d.gy,d.w,d.d,lvl);
+  if(ART.__selfMat)return out;
+  return '<g'+matFilter(key)+'>'+out+'</g>';
 }
 function bboxOf(key){
   const d=BLD[key];
@@ -562,12 +634,29 @@ function bboxOf(key){
   });
   return {x:Math.min.apply(null,xs),y:Math.min.apply(null,ys),w:Math.max.apply(null,xs)-Math.min.apply(null,xs),h:Math.max.apply(null,ys)-Math.min.apply(null,ys)};
 }
-function bldThumb(key,lvl,pad){
+function bldThumb(key,lvl,pad,variant){
+  if(variant)return bldThumbV(key,lvl,pad,variant);
   A_reset();
   const b=bboxOf(key),p=pad||10;
   const s='<svg width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="'+(b.x-p)+' '+(b.y-p)+' '+(b.w+p*2)+' '+(b.h+p*2)+'" xmlns="http://www.w3.org/2000/svg">'+
     '<defs>'+ART.defs.join('')+'</defs>'+buildingSvg(key,lvl||1)+'</svg>';
   return s;
+}
+
+function bldThumbV(key,lvl,pad,variant){
+  const d=BLD[key];
+  const f=BLD_ART[key];if(!f)return '';
+  const b=bboxOf(key),p=pad||10;
+  const base=MAT_F[key]||{sat:1,r:1,g:1,b:1};
+  const v=((variant*37)%5)-2;
+  const id='matv'+key+variant;
+  const fdef='<filter id="'+id+'" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="'+(base.sat*(1+v*0.12)).toFixed(2)+'"/>'+
+    '<feComponentTransfer><feFuncR type="linear" slope="'+(base.r*(1+v*0.07)).toFixed(2)+'"/>'+
+    '<feFuncG type="linear" slope="'+(base.g*(1+v*0.05)).toFixed(2)+'"/>'+
+    '<feFuncB type="linear" slope="'+(base.b*(1-v*0.05)).toFixed(2)+'"/></feComponentTransfer></filter>';
+  const inner=f(d.gx,d.gy,d.w,d.d,lvl||1);
+  return '<svg width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="'+(b.x-p)+' '+(b.y-p)+' '+(b.w+p*2)+' '+(b.h+p*2)+'" xmlns="http://www.w3.org/2000/svg">'+
+    '<defs>'+ART.defs.join('')+fdef+'</defs><g filter="url(#'+id+')">'+inner+'</g></svg>';
 }
 
 /* ===== الأيقونات ===== */

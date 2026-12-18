@@ -30,8 +30,9 @@ function pngBldSvg(key){
     const cx=(a[0]+fr[0])/2, cy=(a[1]+fr[1])/2;
     const W=dw*1.34, H=W*0.90;
     const x=cx-W/2, y=fr[1]-H+3;
-    const sh='<ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="'+(dw*0.36).toFixed(1)+'" ry="'+(dw*0.16).toFixed(1)+'" fill="url(#bldSh)"/>';
-    return sh+'<image href="img/buildings/'+key+'.png" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+W.toFixed(1)+'" height="'+H.toFixed(1)+'" preserveAspectRatio="xMidYMax meet"/>';
+    const sh='<ellipse cx="'+cx.toFixed(1)+'" cy="'+(fr[1]+1).toFixed(1)+'" rx="'+(W*0.50).toFixed(1)+'" ry="'+(W*0.115).toFixed(1)+'" fill="#0a0f06" opacity=".46" filter="url(#bldBlur)"/>';
+    ART.__selfMat=1;
+    return sh+'<g'+matFilter(key)+'><image href="img/buildings/'+key+'.png" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+W.toFixed(1)+'" height="'+H.toFixed(1)+'" preserveAspectRatio="xMidYMax meet"/></g>';
   };
 }
 
@@ -94,8 +95,11 @@ const BLD_NUDGE={farm:[-0.9,-1.0],lumber:[1.2,-1.0],mine:[1.2,0.9],gold:[-0.7,0.
       const cx=(a[0]+fr[0])/2, cy=(a[1]+fr[1])/2;
       const W=dw*spec.k, H=W*spec.ar;
       const x=cx-W/2, y=fr[1]-H+3;
-      const sh='<ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="'+(dw*0.36).toFixed(1)+'" ry="'+(dw*0.16).toFixed(1)+'" fill="url(#bldSh)"/>';
-      return sh+'<image href="img/buildings/'+spec.f+'.png" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+W.toFixed(1)+'" height="'+H.toFixed(1)+'" preserveAspectRatio="xMidYMax meet"/>'+bldProps(k,x,y,W,H,cx,fr[1]);
+      const _e=1.26;
+    const _pt=q=>[(cx+(q[0]-cx)*_e).toFixed(1),(cy+(q[1]-cy)*_e+6).toFixed(1)].join(',');
+    const sh='<ellipse cx="'+cx.toFixed(1)+'" cy="'+(fr[1]+1).toFixed(1)+'" rx="'+(W*0.50).toFixed(1)+'" ry="'+(W*0.115).toFixed(1)+'" fill="#0a0f06" opacity=".46" filter="url(#bldBlur)"/>';
+      ART.__selfMat=1;
+      return sh+'<g'+matFilter(k)+'><image href="img/buildings/'+spec.f+'.png" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+W.toFixed(1)+'" height="'+H.toFixed(1)+'" preserveAspectRatio="xMidYMax meet"/></g>'+bldProps(k,x,y,W,H,cx,fr[1]);
     };
   });
 })();

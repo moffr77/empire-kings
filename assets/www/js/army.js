@@ -131,7 +131,7 @@ function openNeighbors(){
   S.nb.forEach(n=>{
     const pct=Math.round(n.might/Math.max(1,might())*100);
     const tone=pct>135?'r':pct>85?'':'g';
-    html+='<div class="nbcard"><div class="nbthumb">'+bldThumb('castle',Math.min(25,Math.max(1,n.lv)),10)+'</div>'+
+    html+='<div class="nbcard"><div class="nbthumb">'+bldThumb('castle',Math.min(25,Math.max(1,n.lv)),10,(n.id%5)+1)+'</div>'+
       '<div class="nbinfo"><div class="row" style="gap:5px"><b style="font-size:11.5px">'+n.name+'</b><span class="chip '+tone+'" style="font-size:9px">قلعة '+ar(n.lv)+'</span></div>'+
       '<div class="tiny" style="margin-top:2px">قوة '+fmt(n.might)+' · سور '+fmt(n.wallHp)+' · فخاخ '+ar(n.traps)+(n.scouted?' · <span class="gold">غنيمة '+fmt(n.loot.food+n.loot.wood+n.loot.stone+n.loot.ore+n.loot.gold)+'</span>':'')+'</div></div>'+
       '<div class="nbbtns"><button class="btn sm ghost" data-scout="'+n.id+'">كشف</button><button class="btn sm" data-atk="'+n.id+'">هجوم</button></div></div>';
@@ -234,10 +234,13 @@ function runBattle(cfg){
     '<canvas id="bcv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>'+
     '<div id="btop" style="position:absolute;top:6px;left:8px;right:8px;z-index:3"></div>'+
     '<div id="bbot" style="position:absolute;bottom:6px;left:8px;right:8px;z-index:3;display:flex;gap:6px"></div>'+
-    '<div id="bres" class="hidden" style="position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:6px;background:#000000aa"></div>'+
+    '<div id="bres" class="hidden" style="position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:12px;background:#000000aa"></div>'+
     '</div>';
   const cvs=Q('#bcv');
-  const st={a:cfg.atk,d:cfg.def,t:0,dur:40,speed:1,done:false,nb:cfg.nb,form:cfg.form,floats:[],fx:[],shots:[],shake:0,skillT:0,skillFlash:0};
+  const _sum=q=>q.reduce((t,x)=>t+(x.n||0),0);
+  const _sa=_sum(cfg.atk)||1,_sd=_sum(cfg.def)||1,_mx=Math.max(_sa,_sd);
+  const st={a:cfg.atk,d:cfg.def,t:0,dur:40,speed:1,done:false,nb:cfg.nb,form:cfg.form,floats:[],fx:[],shots:[],shake:0,skillT:0,skillFlash:0,
+    scale:{a:Math.max(2,Math.round(8*Math.sqrt(_sa/_mx))),b:Math.max(2,Math.round(8*Math.sqrt(_sd/_mx)))}};
   const leadHero=(S.team&&S.team.length)?S.heroes[S.team[0]]:null;
   const leadDef=leadHero?HERO_DEFS[leadHero.id]:null;
   const SKILLS={inf:'صرخة الحرب',rng:'وابل السهام',cav:'اندفاع الفرسان',sie:'هزة الأرض'};
@@ -245,6 +248,21 @@ function runBattle(cfg){
   const SKILL_EF={inf:0.05,rng:0.09,cav:0.07,sie:0.11};
   st.skillPow=leadDef?(SKILL_EF[leadDef.cls]||0.05):0.05;
   const ORD=['cav','inf','rng','sie'];
+  function capSquads(arr,max){
+    const a=arr.slice();
+    while(a.length>max){
+      a.sort((x,y)=>(x.n||0)-(y.n||0));
+      const small=a.shift(), next=a.shift();
+      if(!next){a.unshift(small);break;}
+      const big=(small.n||0)>=(next.n||0)?small:next, oth=(big===small)?next:small;
+      big.n=(big.n||0)+(oth.n||0);
+      big.hp=(big.hp||0)+(oth.hp||0);
+      big.hpMax=(big.hpMax||0)+(oth.hpMax||0);
+      a.push(big);
+    }
+    return a;
+  }
+  st.a=capSquads(st.a,3); st.d=capSquads(st.d,3);
   const layout=(arr,base,dir,yBase)=>{
     const seen={};
     arr.forEach(s=>{
@@ -294,7 +312,8 @@ function runBattle(cfg){
     const W=st.W,H=st.H;
     const px=s.x*W, py=(s.y)*H;
     const n=Math.max(1,Math.ceil(s.n));
-    const shown=Math.min(8,n);
+    const scale=(st.scale&&st.scale[team])||8;
+    const shown=Math.max(1,Math.min(scale,Math.ceil(n)));
     const cols=Math.min(8,shown);
     const rows=Math.ceil(shown/cols);
     const persp=0.72+clamp(s.y,0,1)*0.55;
@@ -521,7 +540,7 @@ function showBattleResult(res){
   const box=Q('#bres');
   if(!box)return;
   box.classList.remove('hidden');
-  let h='<div class="sheet" style="width:min(520px,96%);max-height:100%;border-radius:14px;border:1.6px solid var(--line)">'+
+  let h='<div class="sheet" style="width:min(520px,96%);max-height:calc(100% - 10px);border-radius:14px;border:1.6px solid var(--line)">'+
     '<div class="sh-head"><div class="sh-title">'+(res.win?'انتصار':'هزيمة')+'</div></div>'+
     '<div class="sh-body">';
   if(res.nb&&res.nb.terr)h+='<div class="row" style="justify-content:center;margin:2px 0 6px"><span class="chip">التضاريس: '+res.nb.terr.n+' · '+res.nb.terr.d+'</span></div>';

@@ -128,8 +128,9 @@ function wallParts(){
   return {back:back,front:front};
 }
 function renderTurf(){
-  A_def('<radialGradient id="bldSh"><stop offset="0" stop-color="#0b1206" stop-opacity=".46"/><stop offset=".6" stop-color="#0b1206" stop-opacity=".22"/><stop offset="1" stop-color="#0b1206" stop-opacity="0"/></radialGradient>');
   A_reset();
+  A_def('<filter id="bldBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>');
+  A_def('<radialGradient id="bldSh"><stop offset="0" stop-color="#0b1206" stop-opacity=".52"/><stop offset=".55" stop-color="#0b1206" stop-opacity=".26"/><stop offset="1" stop-color="#0b1206" stop-opacity="0"/></radialGradient>');
   const parts=wallParts();
   let body='';
   body+=backdropSvg();body+=groundSvg();
@@ -153,7 +154,7 @@ function renderTurf(){
     const q=[P(d.gx,d.gy,0.02),P(d.gx+d.w,d.gy,0.02),P(d.gx+d.w,d.gy+d.d,0.02),P(d.gx,d.gy+d.d,0.02)].join(' ');
     const c=P(d.gx+d.w/2,d.gy+d.d/2,0.05).split(',').map(Number);
     body+='<g data-key="'+k+'" style="cursor:pointer">'+
-      '<polygon points="'+q+'" fill="rgba(232,200,119,.10)" stroke="#e8c87777" stroke-width="2.4" stroke-dasharray="8 7"/>'+
+      '<polygon points="'+q+'" fill="rgba(232,200,119,.07)" stroke="#e8c8774d" stroke-width="1.8" stroke-dasharray="5 6"/>'+
       '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="16" fill="rgba(10,7,2,.86)" stroke="#f0d08a" stroke-width="2.6"/>'+
       '<text x="'+c[0]+'" y="'+(c[1]+8)+'" text-anchor="middle" font-size="22" font-weight="700" fill="#ffe9c0" font-family="Tahoma,sans-serif">+</text>'+
       '</g>';
@@ -172,11 +173,9 @@ function renderTurf(){
     const c=P(d.gx+d.w/2,d.gy+d.d/2,topZ).split(',').map(Number);
     const busy=S.bq.some(j=>j.key===k);
     const can=!busy&&lv<d.max&&canPay(cost(k,lv+1))&&!reqFor(k,lv+1);
-    badges+='<g class="bchip'+(can?' up':'')+'" data-key="'+k+'" transform="translate('+(c[0]-13).toFixed(1)+','+(c[1]-3).toFixed(1)+')">'+
-      '<circle r="12" fill="rgba(10,7,2,.9)" stroke="#1a1206" stroke-width="2"/>'+
-      '<circle r="10.6" fill="none" stroke="'+(can?'#8fe07a':'#f0d08a')+'" stroke-width="1.6"/>'+
-      '<text y="4.2" text-anchor="middle" font-size="12" font-weight="700" fill="'+(can?'#d8ffc6':'#fff3d4')+'" font-family="Tahoma,sans-serif">'+ar(lv)+'</text>'+
-      (busy?'<circle r="13.6" fill="none" stroke="#ffd98a" stroke-width="1.4" stroke-dasharray="3 4"/>':'')+
+    badges+='<g class="bchip'+(can?' up':'')+'" data-key="'+k+'" transform="translate('+c[0].toFixed(1)+','+(c[1]-1).toFixed(1)+')">'+
+      '<circle r="'+(busy?5.2:4.4)+'" fill="'+(busy?'#ffd98a':can?'#8fe07a':'#e8c877')+'" stroke="rgba(10,7,2,.85)" stroke-width="1.6"/>'+
+      (can?'<circle r="8.6" fill="none" stroke="#8fe07a" stroke-width="1" opacity=".45"/>':'')+
       '</g>';
   });
   if(location.hash==='#grid'){
@@ -247,7 +246,7 @@ function openBuilding(key){setNav("city");
     }).join('')+'</div>';
   if(key==='vault'){
     const cap=totalCap();
-    html+='<div class="tiny" style="margin-top:7px">يحمي لكل مورد <b class="gold">'+fmt(vaultProtect())+'</b> · سعة المخزن <b class="gold">'+fmt(cap)+'</b></div>';
+    html+='<div class="tiny" style="margin-top:7px">يحمي <b class="gold">'+fmt(vaultProtect())+'</b> من كل مورد · سعة المخزن <b class="gold">'+fmt(cap)+'</b></div>';
     html+='<div class="vstrip">'+['food','wood','stone','ore','gold'].map(k=>{
       const v=S.res[k]||0, pc=Math.min(100,Math.round(v/cap*100));
       return '<div class="vcell">'+icon(k,'ric')+'<span class="tiny">'+RES[k].ar+'</span>'+

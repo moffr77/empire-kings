@@ -140,8 +140,8 @@ function worldSvg(){
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
   let s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="display:block">';
   s+='<defs>'+
-    '<radialGradient id="mgG" cx=".5" cy=".48" r=".72"><stop offset="0" stop-color="#3d5c2c"/><stop offset=".55" stop-color="#2c4520"/><stop offset="1" stop-color="#16240f"/></radialGradient>'+
-    '<pattern id="mgT" width="54" height="54" patternUnits="userSpaceOnUse"><circle cx="10" cy="12" r="2.2" fill="#41622d" opacity=".45"/><circle cx="34" cy="32" r="1.6" fill="#1b2c12" opacity=".5"/></pattern>'+
+    '<radialGradient id="mgG" cx=".5" cy=".48" r=".72"><stop offset="0" stop-color="#54803c"/><stop offset=".55" stop-color="#33511f"/><stop offset="1" stop-color="#16240f"/></radialGradient>'+
+    '<pattern id="mgT" width="54" height="54" patternUnits="userSpaceOnUse"><circle cx="10" cy="12" r="2.4" fill="#5e8c3d" opacity=".55"/><circle cx="34" cy="32" r="1.8" fill="#1b2c12" opacity=".55"/></pattern>'+
     '<linearGradient id="mtA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b8578"/><stop offset=".55" stop-color="#5f5a50"/><stop offset="1" stop-color="#3b3830"/></linearGradient>'+
     '<linearGradient id="mtB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d675b"/><stop offset="1" stop-color="#2e2c26"/></linearGradient>'+
     '<radialGradient id="fog" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0a1206" stop-opacity=".6"/><stop offset="1" stop-color="#0a1206" stop-opacity="0"/></radialGradient>'+
@@ -170,8 +170,8 @@ function worldSvg(){
   });
   for(let i=0;i<14;i++){const hx=rnd()*W, hy=rnd()*H, hr=60+rnd()*90;
     s+='<ellipse cx="'+hx+'" cy="'+(hy+hr*0.28)+'" rx="'+(hr*1.15)+'" ry="'+(hr*0.42)+'" fill="#0d1a08" opacity=".22"/>';
-    s+='<ellipse cx="'+hx+'" cy="'+hy+'" rx="'+hr+'" ry="'+(hr*0.5)+'" fill="#3a5a26"/>';
-    s+='<ellipse cx="'+hx+'" cy="'+(hy-hr*0.12)+'" rx="'+(hr*0.72)+'" ry="'+(hr*0.32)+'" fill="#48692e" opacity=".85"/>';}
+    s+='<ellipse cx="'+hx+'" cy="'+hy+'" rx="'+hr+'" ry="'+(hr*0.5)+'" fill="#436a29"/>';
+    s+='<ellipse cx="'+hx+'" cy="'+(hy-hr*0.12)+'" rx="'+(hr*0.72)+'" ry="'+(hr*0.32)+'" fill="#5b8a37" opacity=".9"/>';}
   s+='<path d="'+dP+'" fill="url(#des)" opacity=".72" filter="url(#soft)"/>';
   for(let i=0;i<10;i++){const dx=W*0.62+rnd()*W*0.30, dy=H*0.36+rnd()*H*0.24;
     s+='<path d="M'+dx+' '+dy+' q34 -20 84 -4" fill="none" stroke="#d9c294" stroke-width="7" opacity=".35" stroke-linecap="round"/>';
@@ -213,7 +213,7 @@ function worldSvg(){
     s+='<circle cx="0" cy="-50" r="4.6" fill="'+col+'"/>';
     if(taken)s+='<circle cx="0" cy="-50" r="10" fill="none" stroke="#8fe07a" stroke-width="2.2" opacity=".9"/>';
     s+='<ellipse cx="0" cy="6" rx="18" ry="7" fill="'+(taken?'#26401a':'#241c10')+'" stroke="'+col+'" stroke-width="2.4"/>';
-    const lw=Math.max(84,sp.name.length*9.5), lh=44, pad=16;
+    const lw=Math.max(112,sp.name.length*13.4), lh=62, pad=18;
     const baseX=Math.min(Math.max(sp.x,pad+lw/2),W-pad-lw/2);
     const cands=[[0,44],[0,72],[0,100],[0,128],[-0.66,44],[0.66,44],[-0.66,72],[0.66,72],[0,-76],[0,-104]];
     let lx=baseX, ly=44;
@@ -225,10 +225,10 @@ function worldSvg(){
     }
     placed.push({x:lx,y:sp.y+ly,w:lw,h:lh});
     const lox=lx-sp.x;
-    s+='<g class="splbl" data-lx="'+lox+'" data-ly="'+(ly-16+lh/2)+'" data-w="'+lw+'" data-h="'+lh+'">';
-    s+='<rect x="'+(lox-lw/2)+'" y="'+(ly-16)+'" width="'+lw+'" height="'+lh+'" rx="9" fill="rgba(8,6,3,.8)" stroke="'+col+'" stroke-opacity=".5" stroke-width="1.6"/>';
-    s+='<text x="'+lox+'" y="'+(ly+4)+'" text-anchor="middle" font-size="17" font-weight="700" fill="#ffeecd" font-family="Tahoma,sans-serif">'+sp.name+'</text>';
-    s+='<text x="'+lox+'" y="'+(ly+23)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#f0d08a" font-family="Tahoma,sans-serif">مستوى '+ar(sp.lv)+'</text></g>';
+    s+='<g class="splbl" data-lx="'+lox+'" data-ly="'+(ly-20+lh/2)+'" data-w="'+lw+'" data-h="'+lh+'">';
+    s+='<rect x="'+(lox-lw/2)+'" y="'+(ly-20)+'" width="'+lw+'" height="'+lh+'" rx="11" fill="rgba(6,5,2,.88)" stroke="'+col+'" stroke-opacity=".75" stroke-width="2.6"/>';
+    s+='<text x="'+lox+'" y="'+(ly+8)+'" text-anchor="middle" font-size="27" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+sp.name+'</text>';
+    s+='<text x="'+lox+'" y="'+(ly+34)+'" text-anchor="middle" font-size="22" font-weight="800" fill="#f6d68f" font-family="Tahoma,sans-serif">مستوى '+ar(sp.lv)+'</text></g>';
     s+='</g>';
   });
   s+='<g transform="translate('+h.x+','+h.y+')"><circle r="66" fill="#e8c877" opacity=".10"/><circle r="52" fill="#101a2a" stroke="#e8c877" stroke-width="5"/><circle r="42" fill="#16233a" stroke="#f0d08a" stroke-width="2"/><path d="M-18 10 v-20 h8 v-7 h7 v7 h6 v-7 h7 v7 h8 v20 z" fill="#e8c877"/><rect x="-6" y="-2" width="12" height="12" fill="#16233a"/><text y="80" text-anchor="middle" font-size="20" font-weight="800" fill="#ffeecd" font-family="Tahoma,sans-serif">مدينتك</text></g>';

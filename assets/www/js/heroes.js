@@ -153,16 +153,29 @@ function openStage(i){
   const h=S.heroes[st.hero];
   const tp=teamPower();
   let html='<div class="vhead">'+backBtn()+'<h2>'+CHAP_NAMES[st.chap]+' — '+st.name+'</h2></div>';
-  html+='<div class="card gold"><div class="row"><span class="chip">قوة العدو</span><span class="sp"></span><b class="gold">'+fmt(st.power)+'</b></div>'+
-    '<div class="row" style="margin-top:5px"><span class="chip">قوة فريقك</span><span class="sp"></span><b>'+fmt(tp)+'</b></div>'+
-    '<div class="tiny" style="margin-top:5px">الجائزة: '+ar(st.medals)+' ميدالية لـ'+HERO_DEFS[st.hero].name+(st.gems?' + '+ar(st.gems)+' جوهرة':'')+'</div></div>';
-  html+='<div class="row" style="gap:5px;margin-top:8px">';
+  html+='<div class="card gold" style="padding:5px 8px"><div class="sgrid" style="margin-top:0;gap:5px">'+
+    '<div class="sbox" style="padding:3px 8px"><span>قوة العدو</span><b class="gold" style="font-size:13px">'+fmt(st.power)+'</b></div>'+
+    '<div class="sbox" style="padding:3px 8px"><span>قوة فريقك</span><b style="font-size:13px;color:'+(tp>=st.power?'#8fe07a':'#ff9d8c')+'">'+fmt(tp)+'</b></div></div></div>';
+  html+='<div class="row" style="gap:5px;margin-top:6px">';
   (S.team||[]).forEach(id=>{
-    const hh=S.heroes[id],d=HERO_DEFS[id];
-    html+='<div class="card" style="flex:1;text-align:center;padding:5px"><div>'+icon('hero','sic')+'</div><div class="tiny">'+d.name.split(' ')[0]+'</div></div>';
+    const d=HERO_DEFS[id];
+    html+='<div class="card" style="flex:1;display:flex;align-items:center;gap:4px;padding:3px 5px;min-width:0">'+
+      '<span class="sic" style="width:15px;height:15px;flex:none">'+ICONS.hero+'</span>'+
+      '<span class="tiny" style="font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+d.name.split(' ')[0]+'</span></div>';
   });
   html+='</div>';
-  html+='<button class="btn red block" style="margin-top:10px" id="fight">ابدأ المعركة</button>';
+  const diff=st.power/Math.max(1,tp);
+  const dl=diff<0.7?'سهلة':diff<1.05?'متوازنة':diff<1.5?'صعبة':'خطيرة';
+  const dc=diff<0.7?'#8fe07a':diff<1.05?'#f0d08a':diff<1.5?'#ffb066':'#ff8a78';
+  const stars=S.stars&&S.stars[i]?S.stars[i]:0;
+  html+='<div class="card" style="margin-top:6px;padding:5px 8px">'+
+    '<div class="row" style="align-items:center;gap:5px">'+
+    '<span class="sic" style="width:18px;height:18px;flex:none">'+ICONS.hero+'</span>'+
+    '<span style="flex:1;min-width:0;font-weight:800;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+HERO_DEFS[st.hero].name+'</span>'+
+    '<span class="tiny" style="font-size:9.5px;flex:none">'+fmt(st.medals)+' ميدالية</span>'+
+    '<span class="tiny" style="font-size:9.5px;flex:none">'+fmt(st.gems||0)+' جوهرة</span>'+
+    '<span class="tiny" style="font-size:10px;font-weight:800;flex:none;color:'+dc+'">'+dl+'</span></div></div>';
+  html+='<div class="stkfoot"><button class="btn green block" id="fight">ابدأ المعركة</button></div>';
   renderView(html);
   Q('#fight').onclick=()=>heroBattle(i);
 }
