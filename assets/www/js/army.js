@@ -83,7 +83,7 @@ function openArmy(){setNav("army");
   html+='<div class="tiny" style="margin-top:2px">الأقصى اللي تقدر عليه دلوقتي <b class="gold">'+ar(affordMax)+'</b> وحدة</div>';
   html+='<button class="btn green block" style="margin-top:6px" id="doTrain" '+(S.tq?'disabled':'')+'>'+(S.tq?'الطابور مشغول':'درّب '+ar(sel.qty)+' '+TROOP[sel.type].ar)+'</button>';
   html+='</div>';
-  html+='<div class="armycol"><div class="row"><b style="font-size:11.5px">جيشك</b><span class="sp"></span><span class="tiny">قوة '+fmt(armyPower())+'</span></div>';
+  html+='<div class="armycol"><div class="row"><b style="font-size:11.5px">جيشك</b><span class="sp"></span><span class="tiny">قوة الجيش '+fmt(armyPower())+'</span></div>';
   TROOPK.forEach(t=>{
     const tot=armyCount(t);
     html+='<div class="row" style="margin-top:4px">'+troopIcon(t)+'<span style="font-size:11px;width:42px">'+TROOP[t].ar+'</span>'+
@@ -283,8 +283,8 @@ function runBattle(cfg){
   st.hpScale=Math.max(st.aHpMax,st.dHpMax)||1;
   st.a0=Math.max(1,armyPower());st.p0=Math.max(1,Math.round(st.nb.might||st.nb.power||1));st.pScale=Math.max(st.a0,st.p0);
   Q('#btop').innerHTML='<div class="btbar"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">'+
-    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#c9f7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">قوتك '+fmt(st.a0)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:'+Math.round((st.aHp/st.aHpMax)*(st.a0/st.pScale)*100)+'%"></i></div></div>'+
-    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#ffc2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">قوة العدو '+fmt(st.p0)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:'+Math.round((st.dHp/st.dHpMax)*(st.p0/st.pScale)*100)+'%"></i></div></div>'+
+    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#c9f7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">قوة الجيش '+fmt(st.a0)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:'+Math.round((st.aHp/st.aHpMax)*(st.a0/st.pScale)*100)+'%"></i></div></div>'+
+    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#ffc2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">قوة الحامية '+fmt(st.p0)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:'+Math.round((st.dHp/st.dHpMax)*(st.p0/st.pScale)*100)+'%"></i></div></div>'+
     (st.nb.terr?'<span class="chip" style="font-size:11px">'+st.nb.terr.n+(st.nb.terr.d?' · '+st.nb.terr.d:'')+'</span>':'')+
     '<span class="chip" id="bskill" style="font-size:11px">'+st.skillName+'</span>'+
     '<button class="btn sm ghost" id="bspd" style="min-height:24px;padding:3px 8px;font-size:11px">سرعة عادية</button>'+
@@ -506,7 +506,8 @@ function resolveBattle(st,win){
   });
   TROOPK.forEach(t=>{
     const total=armyCount(t);
-    const dead=Math.round(total*(1-(ratios[t]||1)));
+    const frac=win?Math.max(0,1-(ratios[t]||1)):Math.max(0.3,1-(ratios[t]||1));
+    const dead=Math.round(total*frac);
     lost[t]=dead;
     if(dead>0){
       const save=Math.min(dead,Math.round(dead*0.25*Math.min(1,(S.bld.infirmary||0)/10)));
@@ -544,26 +545,25 @@ function showBattleResult(res){
   const box=Q('#bres');
   if(!box)return;
   box.classList.remove('hidden');
-  let h='<div class="sheet" style="width:min(520px,96%);max-height:calc(100% - 10px);border-radius:14px;border:1.6px solid var(--line)">'+
-    '<div class="sh-head"><div class="sh-title">'+(res.win?'انتصار':'هزيمة')+'</div></div>'+
-    '<div class="sh-body">';
-  if(res.nb&&res.nb.terr)h+='<div class="row" style="justify-content:center;margin:2px 0 6px"><span class="chip">التضاريس: '+res.nb.terr.n+(res.nb.terr.d?' · '+res.nb.terr.d:'')+'</span></div>';
-  if(res.loot){
-    h+='<div class="card gold"><div class="row"><b>الغنيمة</b></div><div class="costs" style="margin-top:6px">'+
-      Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(res.loot[k])+'</span>').join('')+'</div></div>';
-  }
-  h+='<div class="card" style="margin-top:7px"><div class="row"><b>خسائرك</b><span class="sp"></span><span class="tiny">'+fmt(Object.keys(res.lost).reduce((a,k)=>a+res.lost[k],0))+' جندي</span></div>'+
-    '<div class="costs" style="margin-top:6px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div></div>';
   const p0=Math.max(1,res.p0||(res.nb&&res.nb.might)||1), a0=Math.max(1,res.a0||armyPower());
   const eLoss=Math.round((1-(res.dFrac==null?1:res.dFrac))*100);
-  h+='<div class="card" style="margin-top:7px"><div class="row"><b>ليه؟</b><span class="sp"></span><span class="tiny">'+(res.win?'كسبت':'خسرت')+'</span></div>'+
-    '<div class="row" style="margin-top:4px"><span class="tiny">قوتك وقت المعركة</span><span class="sp"></span><b class="gold">'+fmt(a0)+'</b></div>'+
-    '<div class="row" style="margin-top:3px"><span class="tiny">قوة العدو</span><span class="sp"></span><b class="gold">'+fmt(p0)+'</b></div>'+
-    '<div class="row" style="margin-top:3px"><span class="tiny">العدو خسر من قوته</span><span class="sp"></span><b style="color:#8fe07a">'+ar(eLoss)+'٪</b></div>'+
+  const lostN=Object.keys(res.lost).reduce((a,k)=>a+res.lost[k],0);
+  let h='<div class="sheet" style="width:min(520px,96%);max-height:calc(100% - 8px);border-radius:14px;border:1.6px solid var(--line)">'+
+    '<div class="sh-head" style="padding-bottom:3px"><div class="sh-title">'+(res.win?'انتصار':'هزيمة')+'</div></div>'+
+    '<div class="sh-body" style="padding-top:4px">';
+  h+='<div class="sgrid" style="margin-top:0;gap:5px">'+
+    '<div class="sbox" style="padding:2px 7px"><span>قوة الجيش</span><b class="gold" style="font-size:13px">'+fmt(a0)+'</b></div>'+
+    '<div class="sbox" style="padding:2px 7px"><span>قوة الحامية</span><b class="gold" style="font-size:13px">'+fmt(p0)+'</b></div></div>';
+  if(res.loot){
+    h+='<div class="costs" style="margin-top:5px">'+
+      Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(res.loot[k])+'</span>').join('')+'</div>';
+  }
+  h+='<div class="row" style="margin-top:5px"><span class="tiny">خسائرك</span><span class="sp"></span><span class="tiny">'+fmt(lostN)+' جندي · العدو خسر '+ar(eLoss)+'٪</span></div>'+
+    '<div class="costs" style="margin-top:3px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div>'+
     '<div class="tiny" style="margin-top:6px;line-height:1.6">'+(res.win
-      ?'قوتك كانت أعلى من العدو '+ar(Math.round(a0/p0*10)/10)+'× — كمل على الأهداف اللي حواليها.'
-      :'قوتك كانت '+ar(Math.round(a0/p0*100))+'٪ من قوة العدو. درّب جيش أكبر أو اختار هدف أضعف — الخريطة فيها معسكرات قريبة أضعف من دي.')+'</div></div>';
-  h+='</div><div class="sh-foot"><button class="btn block" id="bback">عودة للمدينة</button></div></div>';
+      ?'قوة الجيش كانت أعلى من الحامية '+ar(Math.round(a0/p0*10)/10)+'× — كمل على الأهداف اللي حواليها.'
+      :'قوة الجيش كانت '+ar(Math.round(a0/p0*100))+'٪ من الحامية. درّب جيش أكبر أو اختار هدف أضعف — الخريطة فيها معسكرات قريبة أضعف من دي.')+'</div>';
+  h+='</div><div class="sh-foot" style="padding-top:4px"><button class="btn block" id="bback">عودة للمدينة</button></div></div>';
   box.innerHTML=h;
   Q('#bback').onclick=()=>{closeView();renderAll();};
 }

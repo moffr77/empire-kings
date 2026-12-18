@@ -242,7 +242,7 @@ function openSettings(){
 
 function openLord(){
   showSheet('<div class="sh-head"><div><div class="sh-title">'+(S.lordName||'السلطان')+'</div><div class="sh-sub">قلعة '+ar(S.bld.castle||1)+' · VIP '+ar(S.vip||1)+'</div></div><button class="sh-x" data-x="1">✕</button></div>'+
-    '<div class="sh-body"><div class="row"><span class="tiny">القوة</span><span class="sp"></span><b class="gold">'+fmt(might())+'</b></div>'+
+    '<div class="sh-body"><div class="row"><span class="tiny">قوة المملكة</span><span class="sp"></span><b class="gold">'+fmt(might())+'</b></div>'+
     '<div class="row" style="margin-top:5px"><span class="tiny">الجيش</span><span class="sp"></span><b>'+frac(fmt(armyTotal()),fmt(armyCap()))+'</b></div>'+
     '<div class="row" style="margin-top:5px"><span class="tiny">الجواهر</span><span class="sp"></span><b>'+fmt(S.gems)+'</b></div>'+
     '<div class="row" style="margin-top:5px"><span class="tiny">الستامينا</span><span class="sp"></span><b>'+ar(Math.floor(S.stamina))+'</b></div>'+

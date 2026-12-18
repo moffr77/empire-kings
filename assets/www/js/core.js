@@ -4,7 +4,7 @@ const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
 const AD='٠١٢٣٤٥٦٧٨٩';
-const APP_VER='0.4.2';
+const APP_VER='0.4.3';
 /* أرقام الواجهة: 0-9 لاتينية بفواصل — العربية-الهندية بقت متشابهة في الخط */
 function ar(v){return String(v);}
 /* كسر رقمي معزول اتجاهيًا: يمنع قلب «3 / 24» في السياق العربي */
