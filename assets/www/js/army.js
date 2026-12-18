@@ -243,9 +243,9 @@ function runBattle(cfg){
   layout(st.d,0.81,-1,0.335);
   st.aHp=st.a.reduce((x,s)=>x+s.hpMax,0);st.dHp=st.d.reduce((x,s)=>x+s.hpMax,0);
   st.aHpMax=st.aHp;st.dHpMax=st.dHp;
-  Q('#btop').innerHTML='<div class="btbar"><div class="row" style="gap:6px;align-items:center">'+
-    '<div style="flex:1.2;min-width:0"><div class="tiny" style="color:#c9f7b8">جيشك '+fmt(st.aHpMax)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:100%"></i></div></div>'+
-    '<div style="flex:1.2;min-width:0"><div class="tiny" style="color:#ffc2b4;text-align:left">'+st.nb.name+' '+fmt(st.dHpMax)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:100%"></i></div></div>'+
+  Q('#btop').innerHTML='<div class="btbar"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">'+
+    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#c9f7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">جيشك '+fmt(st.aHpMax)+'</div><div class="bar g" style="height:7px"><i id="ahp" style="width:100%"></i></div></div>'+
+    '<div style="flex:1.2;min-width:90px"><div class="tiny" style="color:#ffc2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+st.nb.name+' '+fmt(st.dHpMax)+'</div><div class="bar r" style="height:7px"><i id="dhp" style="width:100%"></i></div></div>'+
     (st.nb.terr?'<span class="chip" style="font-size:9px">'+st.nb.terr.n+' · '+st.nb.terr.d+'</span>':'')+
     '<span class="chip" id="bskill" style="font-size:9px">'+st.skillName+'</span>'+
     '<button class="btn sm ghost" id="bspd" style="min-height:24px;padding:3px 8px;font-size:10px">سرعة عادية</button>'+

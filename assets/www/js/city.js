@@ -180,6 +180,17 @@ function openBuilding(key){
     (key==='academy'?'<div class="row" style="margin-top:4px">'+icon('book','sic')+'<span class="tiny">أقصى تير جنود: <b class="gold">'+ar(maxTier())+'</b></span></div>':'')+
     (key==='vault'?'<div class="row" style="margin-top:4px">'+icon('chest','sic')+'<span class="tiny">يحمي <b class="gold">'+fmt(vaultProtect())+'</b> من كل مورد</span></div>':'')+
     '</div></div>';
+  if(key==='vault'){
+    const cap=totalCap();
+    html+='<div class="sep"></div><div class="tiny" style="margin-bottom:2px">سعة المخزن <b class="gold">'+fmt(cap)+'</b> لكل مورد</div>';
+    ['food','wood','stone','ore','gold'].forEach(k=>{
+      const v=S.res[k]||0, pc=Math.min(100,Math.round(v/cap*100));
+      html+='<div class="row" style="gap:6px;margin-top:5px">'+icon(k,'ric')+
+        '<span class="tiny" style="width:74px">'+RES[k].ar+'</span>'+
+        '<div class="bar" style="flex:1 1 auto;height:8px"><i style="width:'+pc+'%"></i></div>'+
+        '<span class="tiny" style="width:104px;text-align:left">'+fmt(v)+' / '+fmt(cap)+'</span></div>';
+    });
+  }
   html+='<div class="sep"></div>';
   if(maxed){
     html+='<div class="card gold row"><span class="chip g">أقصى مستوى</span><span class="tiny">المبنى مكتمل</span></div>';

@@ -95,7 +95,12 @@ function openWorld(){
       g.setAttribute('transform','translate('+(dx/sc).toFixed(1)+','+(dy/sc).toFixed(1)+')');
     });
   };
-  const apply=()=>{inner.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';syncLabels();};
+  const apply=()=>{
+    inner.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';
+    const soft=inner.querySelector('#soft feGaussianBlur');
+    if(soft)soft.setAttribute('stdDeviation',Math.max(9,Math.min(90,Math.round(124*sc))).toString());
+    syncLabels();
+  };
   const fitSc=()=>Math.max(wrap.clientWidth/MAPW,wrap.clientHeight/MAPH);
   const clamp=()=>{
     const w=wrap.clientWidth,hh=wrap.clientHeight;
@@ -189,12 +194,12 @@ function worldSvg(){
   const near=(S.world||[]).slice().sort((a,b)=>(Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))).slice(0,7);
   near.forEach(sp=>{const mx=(h.x+sp.x)/2+(sp.y-h.y)*0.12, my=(h.y+sp.y)/2-(sp.x-h.x)*0.12;
     s+='<path d="M'+h.x+' '+h.y+' Q'+mx+' '+my+' '+sp.x+' '+sp.y+'" fill="none" stroke="#8a6a3a" stroke-width="9" opacity=".2" stroke-linecap="round" stroke-dasharray="18 16"/>';});
-  s+='<defs><radialGradient id="fogW" gradientUnits="userSpaceOnUse" cx="'+h.x+'" cy="'+h.y+'" r="'+(W*0.42)+'">'+
+  s+='<defs><radialGradient id="fogW" gradientUnits="userSpaceOnUse" cx="'+h.x+'" cy="'+h.y+'" r="'+(W*0.36)+'">'+
     '<stop offset="0" stop-color="#6d8ea8" stop-opacity="0"/>'+
-    '<stop offset=".45" stop-color="#6d8ea8" stop-opacity=".07"/>'+
-    '<stop offset=".7" stop-color="#6f92ad" stop-opacity=".22"/>'+
-    '<stop offset=".9" stop-color="#7898b2" stop-opacity=".38"/>'+
-    '<stop offset="1" stop-color="#84a2bb" stop-opacity=".52"/></radialGradient></defs>';
+    '<stop offset=".42" stop-color="#6d8ea8" stop-opacity=".08"/>'+
+    '<stop offset=".62" stop-color="#6b8fa9" stop-opacity=".30"/>'+
+    '<stop offset=".8" stop-color="#6d90ab" stop-opacity=".46"/>'+
+    '<stop offset="1" stop-color="#7697b1" stop-opacity=".62"/></radialGradient></defs>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#fogW)"/>';
   const placed=[];
   const free=(x,y,w,hh)=>{for(let i=0;i<placed.length;i++){const p=placed[i];
