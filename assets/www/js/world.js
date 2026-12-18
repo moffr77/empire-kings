@@ -55,7 +55,10 @@ function openWorld(){
   worldInit();
   const spots=S.world;
   let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>خريطة العالم</h2><span class="sp"></span>'+
-    '<span class="chip">'+ar((S.world||[]).filter(x=>x.taken).length)+' / '+ar((S.world||[]).length)+' موقع</span></div>';
+    '<span class="chip">أراضيك: '+ar((S.world||[]).filter(x=>x.taken).length)+' من '+ar((S.world||[]).length)+'</span>'+
+    (function(){const n=(S.world||[]).filter(x=>x.taken).length;if(!n)return '';
+      const inc=incomePerHour();let tot=0;for(const k in inc)tot+=inc[k];
+      return '<span class="chip gold" style="margin-inline-start:4px">دخل '+fmt(tot)+'/س</span>';})()+'</div>';
   html+='<div id="mapwrap" style="position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#0d130a;height:calc(100vh - var(--topH) - var(--botH) - 54px);min-height:180px">'+
     '<div id="mapinner" style="position:absolute;left:0;top:0;transform-origin:0 0">'+worldSvg()+'</div>'+
     '<div style="position:absolute;bottom:6px;left:6px;display:flex;flex-direction:column;gap:4px;z-index:4">'+
@@ -131,7 +134,7 @@ function worldSvg(){
     const taken=sp.taken;
     s+='<g data-spot="'+sp.id+'" style="cursor:pointer" transform="translate('+sp.x+','+sp.y+')">';
     s+='<circle r="34" fill="#000" opacity=".28"/>';
-    s+='<circle r="28" fill="'+(taken?'#3a4a2a':'#1a1409')+'" stroke="'+t.col+'" stroke-width="4"/>';
+    s+='<circle r="28" fill="'+(taken?'#2a3a1c':'#1a1409')+'" stroke="'+(taken?'#8fe07a':t.col)+'" stroke-width="4"/>';
     s+='<circle r="28" fill="'+t.col+'" opacity=".18"/>';
     // أيقونة
     if(sp.type==='castle'){
@@ -147,6 +150,10 @@ function worldSvg(){
       s+='<path d="M-11 -6 q11 -14 22 0 q-4 12 -11 14 q-7 -2 -11 -14 z" fill="'+t.col+'"/><circle cx="-4" cy="-2" r="2.2" fill="#ffe08a"/><circle cx="4" cy="-2" r="2.2" fill="#ffe08a"/>';
     }else{
       s+='<rect x="-2" y="-14" width="3" height="20" fill="'+t.col+'"/><path d="M1 -14 l14 5 l-14 5 z" fill="'+t.col+'"/>';
+    }
+    if(taken){
+      s+='<g transform="translate(20,-20)"><circle r="11" fill="#1b2a12" stroke="#8fe07a" stroke-width="2.4"/>'+
+        '<path d="M-4 0 l3.4 4 l5.4 -7" fill="none" stroke="#b6ff9a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>';
     }
     const lw=Math.max(74,sp.name.length*9.5);
     s+='<rect x="'+(-lw/2)+'" y="32" width="'+lw+'" height="44" rx="9" fill="rgba(8,6,3,.72)"/>';

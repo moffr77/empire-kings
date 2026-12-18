@@ -178,6 +178,17 @@ function incomePerHour(){
     if(d.prod&&lv>0) out[d.prod]+=prodRate(k,lv);
     if(d.stone&&lv>0) out.stone+=prodRate(k,lv)*0.85;
   });
+  // أراضي محتلة على الخريطة — دخل سلبي
+  (S.world||[]).forEach(sp=>{
+    if(!sp.taken)return;
+    const lv=Math.max(1,sp.lv||1), r=Math.round(45*lv);
+    if(sp.type==='mine'){out.ore+=r;out.stone+=Math.round(r*0.7);}
+    else if(sp.type==='forest'){out.wood+=r;}
+    else if(sp.type==='village'){out.gold+=Math.round(r*0.8);out.food+=Math.round(r*0.6);}
+    else if(sp.type==='castle'){out.gold+=r;out.stone+=Math.round(r*0.5);out.food+=Math.round(r*0.4);}
+    else if(sp.type==='neutral'){out.food+=Math.round(r*0.5);out.wood+=Math.round(r*0.5);}
+    else if(sp.type==='monster'){out.gold+=Math.round(r*0.4);}
+  });
   const pb=prodBonus();
   for(const k in out)out[k]=Math.round(out[k]*pb);
   return out;
