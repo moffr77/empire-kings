@@ -3,7 +3,7 @@
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.6.0';
+const APP_VER='0.6.1';
 /* أرقام الواجهة: 0-9 لاتينية بفواصل — العربية-الهندية بقت متشابهة في الخط */
 function ar(v){return String(v);}
 /* كسر رقمي معزول اتجاهيًا: يمنع قلب «3 / 24» في السياق العربي */
@@ -51,7 +51,7 @@ const RESK=['food','wood','stone','ore','gold'];
 /* ===== المباني ===== */
 const BLD={
   castle:{ar:'القلعة الرئيسية',desc:'قلب المملكة، كل مستوى يفتح مباني وجنودًا أكثر',max:25,gx:6.9,gy:4.4,w:2.6,d:2.6,h:2.6,
-    base:{wood:900,stone:700,gold:300},bt:45,unlock:0},
+    base:{wood:900,stone:600,gold:300},bt:45,unlock:0},
   wall:{ar:'السور',desc:'يحمي المدينة ويفعّل الفخاخ',max:25,gx:2.2,gy:1.4,w:11.6,d:11.4,h:0.9,
     base:{wood:600,stone:900,gold:200},bt:40,unlock:0,ring:true},
   farm:{ar:'مزرعة الطعام',desc:'تنتج الطعام لجيشك',max:25,gx:0.7,gy:4.4,w:2.0,d:2.0,h:0.9,prod:'food',rate:1400,
@@ -238,6 +238,7 @@ function buildQueueFull(){return S.bq.length>=2;}
 
 function reqFor(key,lvl){
   if(key==='castle')return CASTLE_REQ[lvl]||null;
+  if(key==='barracks')return lvl>((S.bld.castle||1)+1)?['castle',lvl-1]:null;
   if(key==='wall')return lvl>(S.bld.castle||1)?['castle',lvl]:null;
   return lvl>(S.bld.castle||1)?['castle',lvl]:null;
 }

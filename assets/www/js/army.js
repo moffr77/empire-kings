@@ -775,7 +775,7 @@ function aiRaid(raid){
 }
 function showRaidResult(raid,res){
   const stolen=res.stealTotal;
-  let h='<div class="sh-head"><div><div class="sh-title">'+(res.raidWins?'غارة نجحت':'صدّيت الغارة')+'</div>'+
+  let h='<div class="sh-head"><div><div class="sh-title">'+(res.raidWins?'الغارة عدّت':'صدّيت الغارة')+'</div>'+
     '<div class="sh-sub">قوة الغارة '+fmt(res.atkPower)+' · دفاعك '+fmt(res.defPower)+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
   h+='<div class="row" style="gap:8px"><div class="card" style="flex:1;margin:0"><div class="tiny">قوة الغارة</div><div class="row"><b class="gold" style="font-size:15px">'+fmt(res.atkPower)+'</b><span class="sp"></span><span class="tiny">مستوى '+ar(raid.lv)+'</span></div></div>'+
     '<div class="card" style="flex:1;margin:0"><div class="tiny">دفاعك</div><div class="row"><b style="font-size:15px;color:'+(res.raidWins?'#ff9d8c':'#9fe08a')+'">'+fmt(res.defPower)+'</b><span class="sp"></span><span class="tiny">سور '+fmt(res.wallHp)+' · فخاخ '+ar(res.traps)+'</span></div></div></div>';

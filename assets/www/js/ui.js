@@ -273,7 +273,7 @@ function renderRaidBar(){
   }else{
     el.className=pv.hold?'hold':'risk';
     const verdict=pv.hold?'تصدّها'
-      :((pv.loss>0?'هتخسر ~'+fmt(pv.loss)+' جندي':'')+(pv.loss>0&&pv.steal>0?' · ':'')+(pv.steal>0?'هيسرقوا ~'+fmt(pv.steal):''));
+      :((pv.loss>0?'هتخسر '+fmt(pv.loss)+' جندي':'')+(pv.loss>0&&pv.steal>0?' · ':'')+(pv.steal>0?'هيسرقوا '+fmt(pv.steal):''));
     el.innerHTML='<span>غارة في </span><b>'+mm(pv.left)+'</b>'+
       '<span> · قوتها <b>'+fmt(pv.power)+'</b></span>'+
       '<span> · دفاعك <b>'+fmt(pv.defPower)+'</b></span>'+

@@ -79,6 +79,8 @@ function worldInit(){
     const byD=spots.slice().sort((a,b)=>Math.hypot(a.x-home.x,a.y-home.y)-Math.hypot(b.x-home.x,b.y-home.y));
     const step=byD[2];
     if(step){step.power=1400;step.lv=2;step.loot=lootOf(1400);}
+    const wall=byD[4];
+    if(wall){wall.power=1250;wall.lv=2;wall.type='village';wall.loot=lootOf(1250);}
   })();
   S.world=spots;
   S.marches=[];
