@@ -8,11 +8,13 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to wrap (empty = latest)"
+        description: "Release tag to build (empty = vVERSION)"
         required: false
         default: ""
-  release:
-    types: [published]
+      publish:
+        description: "Publish the built APK on the release"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -240,9 +242,10 @@ jobs:
           SIGNING_B64: ${{ secrets.QAL3A_SIGNING_B64 }}
         run: |
           set -euo pipefail
-          if [ -z "${SIGNING_B64:-}" ]; then echo "missing secret QAL3A_SIGNING_B64"; exit 1; fi
+          if [ -z "${SIGNING_B64:-}" ]; then echo "no QAL3A_SIGNING_B64: building unsigned"; exit 0; fi
           printf '%s' "$SIGNING_B64" | base64 -d > /tmp/signing.json
-          python3 -c "import json,base64,os;d=json.load(open('/tmp/signing.json'));open(os.path.expanduser('~/qal3a.jks'),'wb').write(base64.b64decode(d['keystore_b64']));open('/tmp/kspass','w').write(d['store_pass']);open('/tmp/keypass','w').write(d['key_pass']);open('/tmp/alias','w').write(d['key_alias'])"
+          python3 tools/read-signing.py /tmp/signing.json
+          mv build/ks.jks "$HOME/qal3a.jks"; mv build/kspass /tmp/kspass; mv build/keypass /tmp/keypass; mv build/alias /tmp/alias
           keytool -list -keystore "$HOME/qal3a.jks" -storepass "$(cat /tmp/kspass)" | tail -3
 
       - name: Build and sign the APK
@@ -268,25 +271,60 @@ jobs:
           "$BT/zipalign" -f 4 out/unsigned.apk out/aligned.apk
           APK="empire-kings-${{ steps.web.outputs.vname }}.apk"
           echo "building $APK"
+          if [ ! -f "$HOME/qal3a.jks" ]; then
+            echo "no keystore in the environment: the same APK, unsigned"
+            cp out/aligned.apk "$APK"; ls -l "$APK"; sha256sum "$APK"; exit 0
+          fi
           "$BT/apksigner" sign --ks "$HOME/qal3a.jks" --ks-pass "file:/tmp/kspass" --key-pass "file:/tmp/keypass" --ks-key-alias "$(cat /tmp/alias)" --min-sdk-version 24 --v1-signing-enabled=true --v2-signing-enabled=true --v3-signing-enabled=true --out "$APK" out/aligned.apk
           "$BT/apksigner" verify --verbose "$APK"
           ls -l "$APK"
           unzip -l "$APK" | tail -5
           echo "APK=$APK" >> "$GITHUB_ENV"
 
+      - name: Guard — VERSION, APK and tag must agree
+        run: |
+          mkdir -p dist && cp ./*.apk dist/ 2>/dev/null || true
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then bash tools/check-version.sh "${GITHUB_REF_NAME}"; else bash tools/check-version.sh; fi
+
+      - name: Keep the APK as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifact
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: apk
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: artifact
+          path: dist
+
+      - name: Guard again, on the APK that will be published
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then bash tools/check-version.sh "${GITHUB_REF_NAME}"; else bash tools/check-version.sh; fi
+
       - name: Publish the APK on the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="${{ steps.web.outputs.tag }}"
-          if ! gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release create "$TAG" --repo "${GITHUB_REPOSITORY}" --title "EMPIRE KINGS ${{ steps.web.outputs.vname }}" --notes "بناء تلقائي من المستودع — إصدار ${{ steps.web.outputs.vname }}" || true
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then TAG="${GITHUB_REF_NAME}"; else TAG="v$(tr -d ' \n\r\t' < VERSION)"; fi
+          APK=$(ls dist/*.apk)
+          sha256sum "$APK"
+          if ! unzip -l "$APK" | grep -qE 'META-INF/.*\.(RSA|EC|DSA)'; then
+            echo "::error::the built APK is unsigned (no signing key in CI) — refusing to publish it over the signed release APK"
+            exit 1
           fi
-          gh release upload "$TAG" "$APK" --repo "${GITHUB_REPOSITORY}" --clobber
-
-      - name: Keep the APK as an artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: empire-kings-apk
-          path: "*.apk"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" \
+              --title "EMPIRE KINGS $(tr -d ' \n' < VERSION)" --notes "بناء آلي من ${{ github.sha }}"
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size) \(.digest)"'
