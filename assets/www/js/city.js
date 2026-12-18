@@ -306,7 +306,12 @@ function rushQueue(key,gems){
 
 function wallHp(){const lv=S.bld.wall||0;return Math.round(700*lv*(1+0.08*(S.res_nodes.def_wall||0)));}
 function trapCount(){const lv=S.bld.wall||0;return Math.round(lv*8*(1+0.06*(S.res_nodes.def_trap||0)));}
-function armyCap(){const b=Math.max(1,S.bld.barracks||1),c=Math.max(1,S.bld.castle||1);return Math.round(18*Math.pow(1.5,b-1)*(1+0.06*(c-1)));}
+// سعة الجيش: الثكنات بتزوّد 5 وحدات كل مستوى (خط مستقيم، فكل ترقية محسوسة)،
+// والقلعة بتضرب الناتج في 6% لكل مستوى. عند 25/25 = 337 — ضعف أكبر حاجة في الخريطة (170).
+function armyCap(){
+  const b=Math.max(1,S.bld.barracks||1),c=Math.max(1,S.bld.castle||1);
+  return Math.round((18+5*(b-1))*(1+0.06*(c-1)));
+}
 function maxTier(){const a=S.bld.academy||0;return a>=25?5:a>=21?4:a>=17?3:a>=9?2:1;}
 function vaultProtect(){const v=S.bld.vault||0;return Math.round(1500*v);}
 
