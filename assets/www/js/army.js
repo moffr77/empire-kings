@@ -62,7 +62,7 @@ function openArmy(){setNav("army");
   html+='<div class="row wrap" style="gap:5px">';
   for(let i=1;i<=5;i++){
     const locked=i>maxT;
-    html+='<button class="tab'+(sel.tier===i?' on':'')+'" data-ti="'+i+'" style="min-width:38px;padding:0 8px;'+(locked?'opacity:.42':'')+'">'+ar(i)+(locked?icon('lock','sic'):'')+'</button>';
+    html+='<button class="tab'+(sel.tier===i?' on':'')+'" data-ti="'+i+'" style="min-width:38px;padding:0 8px;'+(locked?'opacity:.9':'')+'">'+ar(i)+(locked?icon('lock','sic'):'')+'</button>';
   }
   html+='</div>';
   html+='<div class="uinfo"><div class="udesc">قوي ضد <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b> · ضعيف أمام <b class="gold">'+beatenBy(sel.type)+'</b> · أحسن أرض <b class="gold">'+TROOP_INFO[sel.type].terr+'</b></div></div>';
