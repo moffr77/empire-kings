@@ -107,7 +107,11 @@ function prodRate(b,lvl){
   return Math.round(d.rate*Math.pow(Math.max(1,lvl),1.55)*(1+0.02*(castleLv-1)));
 }
 function capOf(lvl){return Math.round(7000*Math.pow(Math.max(1,lvl),1.85));}
-function storageCap(){return capOf(S.bld.castle||1);}
+function storageCap(){
+  const c=capOf(S.bld.castle||1);
+  const v=S.bld.vault||0;
+  return Math.round(c*(1+0.055*Math.max(0,v)));
+}
 
 /* ===== الحالة ===== */
 const SAVE_KEY='qal3a_save_v1';
