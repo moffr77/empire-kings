@@ -20,7 +20,7 @@ const SPOT_NAMES={
 };
 
 function worldInit(){
-  if(S.world&&S.world.length&&S.worldV===2)return;
+  if(S.world&&S.world.length&&S.worldV===3)return;
   let seed=1337;
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
   const spots=[];
@@ -30,19 +30,27 @@ function worldInit(){
   const lootOf=pw=>({food:Math.round(pw*1.0),wood:Math.round(pw*0.85),stone:Math.round(pw*0.7),ore:Math.round(pw*0.45),gold:Math.round(pw*0.2)});
   const nameFor=(type,i)=>(SPOT_NAMES[type]||['موقع'])[i%((SPOT_NAMES[type]||['موقع']).length)];
   const rings=[
-    {n:6,d0:200,d1:360,pw:[550,900],types:['monster','monster','village']},
-    {n:8,d0:420,d1:640,pw:[1300,2300],types:['village','monster','castle']},
-    {n:10,d0:720,d1:1000,pw:[3800,6800],types:['castle','village','forest']},
-    {n:12,d0:1050,d1:1400,pw:[9000,16000],types:['castle','mine','forest']}
+    {n:4,d0:220,d1:380,pw:[550,900],types:['monster','monster','village']},
+    {n:5,d0:430,d1:650,pw:[1300,2300],types:['village','monster','castle']},
+    {n:6,d0:730,d1:1010,pw:[3800,6800],types:['castle','village','forest']},
+    {n:7,d0:1060,d1:1380,pw:[9000,16000],types:['castle','mine','forest']}
   ];
+  const MG=230;
+  const free=(x,y)=>!spots.some(sp=>Math.abs(sp.x-x)<240&&Math.abs(sp.y-y)<180);
   let ni={};
   rings.forEach((r,ri)=>{
     for(let i=0;i<r.n;i++){
-      const ang=(i/r.n)*Math.PI*2+ri*0.62;
-      const d=r.d0+rnd()*(r.d1-r.d0);
-      const x=Math.round(cl(home.x+Math.cos(ang)*d,140,MAPW-140));
-      const y=Math.round(cl(home.y+Math.sin(ang)*d,140,MAPH-140));
-      if(spots.some(sp=>Math.abs(sp.x-x)<150&&Math.abs(sp.y-y)<110))continue;
+      let x=0,y=0,ok=false;
+      for(let t=0;t<30&&!ok;t++){
+        const ang=(i/r.n)*Math.PI*2+ri*0.62+t*0.37;
+        const d=r.d0+rnd()*(r.d1-r.d0);
+        x=Math.round(home.x+Math.cos(ang)*d);
+        y=Math.round(home.y+Math.sin(ang)*d);
+        if(x<MG||x>MAPW-MG||y<MG||y>MAPH-MG)continue;
+        if(!free(x,y))continue;
+        ok=true;
+      }
+      if(!ok)continue;
       const type=r.types[Math.floor(rnd()*r.types.length)];
       const pw=Math.round(r.pw[0]+rnd()*(r.pw[1]-r.pw[0]));
       const nm=nameFor(type,ni[type]=(ni[type]||0));
@@ -54,22 +62,23 @@ function worldInit(){
     for(let i=0;i<n;i++){
       let x,y,tries=0;
       do{
-        const ang=rnd()*Math.PI*2, d=1450+rnd()*750;
-        x=cl(home.x+Math.cos(ang)*d,140,MAPW-140);
-        y=cl(home.y+Math.sin(ang)*d,140,MAPH-140);
+        const ang=rnd()*Math.PI*2, d=1430+rnd()*800;
+        x=home.x+Math.cos(ang)*d; y=home.y+Math.sin(ang)*d;
+        if(x<MG||x>MAPW-MG||y<MG||y>MAPH-MG){tries++;continue;}
         tries++;
-      }while(tries<60&&spots.some(sp=>Math.abs(sp.x-x)<190&&Math.abs(sp.y-y)<140));
+      }while(tries<80&&!free(x,y));
+      if(!free(x,y))continue;
       const pw=Math.round((type==='castle'?15000:type==='monster'?9000:6000)*(0.8+rnd()*0.9));
       const nm=nameFor(type,ni[type]=(ni[type]||0));
       ni[type]=(ni[type]||0)+1;
       spots.push({id:id++,type:type,name:nm,x:Math.round(x),y:Math.round(y),lv:Math.max(6,Math.round(pw/700)),power:pw,loot:lootOf(pw),taken:false});
     }
   };
-  put('castle',6);put('village',6);put('mine',5);put('forest',4);put('monster',4);put('neutral',3);
+  put('castle',4);put('village',4);put('mine',3);put('forest',3);put('monster',3);put('neutral',2);
   S.world=spots;
   S.marches=[];
   S.home=home;
-  S.worldV=2;
+  S.worldV=3;
   save();
 }
 function spotById(id){return (S.world||[]).find(s=>s.id===id);}
@@ -119,6 +128,24 @@ function openWorld(){setNav("nb");
       const off=!show||px<4||px>vw-4||py<4||py>vh-4;
       if(off){g.style.display='none';if(ln)ln.style.display='none';return;}
       items.push({g:g,ln:ln,sx:sx,sy:sy,px:px,py:py,lw:lw,lh:lh,cx0:cx0,cy0:cy0,dx:0,dy:0,placed:false});
+    });
+    // دبابيس على حد الكادر: تتزق لجوه ووصلها بخط لموقعها الحقيقي
+    QA('.sppin',inner).forEach(g=>{
+      const sx=+g.dataset.sx, sy=+g.dataset.sy;
+      const px=tx+sx*sc, py=ty+sy*sc;
+      const L=36*sc, R=58*sc, T=66*sc, B=28*sc;
+      let ddx=0, ddy=0;
+      if(px-L<8)ddx=8-(px-L); if(px+R>vw-8)ddx=(vw-8)-(px+R);
+      if(py-T<8)ddy=8-(py-T); if(py+B>vh-8)ddy=(vh-8)-(py+B);
+      const lnk=inner.querySelector('.splink[data-lnk="'+g.dataset.spot+'"]');
+      if(Math.abs(ddx)<0.5&&Math.abs(ddy)<0.5){
+        g.setAttribute('transform','translate('+sx+','+sy+')');
+        if(lnk)lnk.style.display='none';
+      }else{
+        const nx=sx+ddx/sc, ny=sy+ddy/sc;
+        g.setAttribute('transform','translate('+nx.toFixed(1)+','+ny.toFixed(1)+')');
+        if(lnk){lnk.setAttribute('d','M'+sx+' '+sy+' L'+nx.toFixed(1)+' '+(ny+18).toFixed(1));lnk.style.display='';}
+      }
     });
     items.sort((p,q)=>p.cy0-q.cy0);
     const boxes=[];
@@ -219,6 +246,10 @@ function openWorld(){setNav("nb");
     g.onclick=(e)=>{e.stopPropagation();openSpot(+g.dataset.spot);};
   });
 }
+function inSand(x,y){
+  const dx=(x/MAPW-0.752)/0.215, dy=(y/MAPH-0.47)/0.19;
+  return dx*dx+dy*dy<1;
+}
 function worldSvg(){
   const W=MAPW,H=MAPH;
   let seed=20251;
@@ -255,9 +286,29 @@ function worldSvg(){
     }
   });
   for(let i=0;i<14;i++){const hx=rnd()*W, hy=rnd()*H, hr=60+rnd()*90;
+    if(inSand(hx,hy))continue;
     s+='<ellipse cx="'+hx+'" cy="'+(hy+hr*0.28)+'" rx="'+(hr*1.15)+'" ry="'+(hr*0.42)+'" fill="#0d1a08" opacity=".22"/>';
     s+='<ellipse cx="'+hx+'" cy="'+hy+'" rx="'+hr+'" ry="'+(hr*0.5)+'" fill="#436a29"/>';
     s+='<ellipse cx="'+hx+'" cy="'+(hy-hr*0.12)+'" rx="'+(hr*0.72)+'" ry="'+(hr*0.32)+'" fill="#5b8a37" opacity=".9"/>';}
+  for(let i=0;i<16;i++){
+    const mx=W*(0.58+rnd()*0.34), my=H*(0.33+rnd()*0.28);
+    if(!inSand(mx,my))continue;
+    const mw=26+rnd()*46, mh=12+rnd()*22;
+    s+='<ellipse cx="'+mx.toFixed(0)+'" cy="'+(my+mh*0.5).toFixed(0)+'" rx="'+(mw*0.95).toFixed(0)+'" ry="'+(mh*0.42).toFixed(0)+'" fill="#7d6738" opacity=".38"/>';
+    s+='<path d="M'+(mx-mw).toFixed(0)+' '+(my+mh*0.5).toFixed(0)+' q'+(mw*0.35).toFixed(0)+' '+(-mh).toFixed(0)+' '+(mw*0.85).toFixed(0)+' '+(-mh*0.55).toFixed(0)+' q'+(mw*0.5).toFixed(0)+' '+(-mh*0.1).toFixed(0)+' '+(mw*1.15).toFixed(0)+' '+(mh*0.55).toFixed(0)+' z" fill="#c3a974" opacity=".5"/>';
+    s+='<path d="M'+(mx-mw*0.6).toFixed(0)+' '+(my+mh*0.2).toFixed(0)+' q'+(mw*0.4).toFixed(0)+' '+(-mh*0.7).toFixed(0)+' '+(mw*0.8).toFixed(0)+' '+(-mh*0.3).toFixed(0)+'" fill="none" stroke="#e0c894" stroke-width="2.4" opacity=".4"/>';
+  }
+  for(let i=0;i<9;i++){
+    const ox=W*(0.60+rnd()*0.32), oy=H*(0.34+rnd()*0.26);
+    if(!inSand(ox,oy))continue;
+    const orx=44+rnd()*40;
+    s+='<ellipse cx="'+ox.toFixed(0)+'" cy="'+oy.toFixed(0)+'" rx="'+orx.toFixed(0)+'" ry="'+(orx*0.4).toFixed(0)+'" fill="#a98f57" opacity=".45"/>';
+    s+='<ellipse cx="'+ox.toFixed(0)+'" cy="'+(oy+3).toFixed(0)+'" rx="'+(orx*0.6).toFixed(0)+'" ry="'+(orx*0.24).toFixed(0)+'" fill="#6f7f3c" opacity=".5"/>';
+    for(let k=0;k<3;k++){
+      const px=ox+(rnd()-0.5)*orx*1.2, py=oy+(rnd()-0.5)*orx*0.5;
+      s+='<g transform="translate('+px.toFixed(0)+','+py.toFixed(0)+')"><ellipse cx="0" cy="2" rx="9" ry="3" fill="#5c4a22" opacity=".4"/><path d="M0 2 V-22" stroke="#6b5a2c" stroke-width="3"/><path d="M0 -22 q-14 -8 -20 -2 M0 -22 q14 -8 20 -2 M0 -22 q-10 -12 -3 -18 M0 -22 q10 -12 3 -18" stroke="#4d7a34" stroke-width="3" fill="none" stroke-linecap="round"/></g>';
+    }
+  }
   s+='<path d="'+dP+'" fill="none" stroke="#c9b183" stroke-width="3" opacity=".35"/>';
   for(let i=0;i<10;i++){const dx=W*0.62+rnd()*W*0.30, dy=H*0.36+rnd()*H*0.24;
     s+='<path d="M'+dx+' '+dy+' q34 -20 84 -4" fill="none" stroke="#d9c294" stroke-width="7" opacity=".35" stroke-linecap="round"/>';
@@ -274,6 +325,7 @@ function worldSvg(){
   s+='<ellipse cx="'+(lx-40)+'" cy="'+(ly-30)+'" rx="70" ry="26" fill="#7fc4e6" opacity=".22"/>';
   const groves=[[0.18,0.55],[0.42,0.30],[0.30,0.85],[0.72,0.72],[0.88,0.55],[0.55,0.62],[0.08,0.86],[0.46,0.94]];
   groves.forEach(g=>{const cx=g[0]*W, cy=g[1]*H;
+    if(inSand(cx,cy))return;
     for(let i=0;i<9;i++){const tx=cx+(rnd()-0.5)*230, ty=cy+(rnd()-0.5)*150, sc=0.7+rnd()*0.6;
       s+='<g transform="translate('+tx.toFixed(0)+','+ty.toFixed(0)+') scale('+sc.toFixed(2)+')"><ellipse cx="0" cy="4" rx="16" ry="5" fill="#0d1a08" opacity=".35"/><rect x="-2.5" y="-6" width="5" height="10" fill="#4a3218"/><circle cx="0" cy="-14" r="13" fill="#2f5a22"/><circle cx="-9" cy="-8" r="9" fill="#27501d"/><circle cx="9" cy="-8" r="9" fill="#356426"/></g>';}});
   const h=S.home||{x:W/2,y:H/2};
@@ -289,6 +341,7 @@ function worldSvg(){
   s+='<circle cx="'+h.x+'" cy="'+h.y+'" r="'+(W*0.16)+'" fill="#e8c877" opacity=".05"/>';
   for(let i=0;i<420;i++){
     const gx=rnd()*W, gy=rnd()*H, sc=0.7+rnd()*0.9;
+    if(inSand(gx,gy))continue;
     s+='<path d="M'+gx.toFixed(0)+' '+gy.toFixed(0)+' l'+(3*sc).toFixed(1)+' '+(-7*sc).toFixed(1)+' l'+(3*sc).toFixed(1)+' '+(7*sc).toFixed(1)+'" fill="none" stroke="'+(rnd()<0.5?'#3f6b26':'#2b4a1a')+'" stroke-width="2" opacity=".55" stroke-linecap="round"/>';
   }
   for(let i=0;i<120;i++){
@@ -296,49 +349,65 @@ function worldSvg(){
     s+='<circle cx="'+rx.toFixed(0)+'" cy="'+ry.toFixed(0)+'" r="'+(1.6+rnd()*2.2).toFixed(1)+'" fill="#8d7746" opacity=".5"/>';
   }
   let sb='',lnHtml='';
+  const pinSvg=(sp,t,col,taken)=>{
+    let o='';
+    o+='<ellipse cx="0" cy="16" rx="42" ry="14" fill="#0a1206" opacity=".45"/>';
+    o+='<ellipse cx="0" cy="12" rx="38" ry="13" fill="'+(taken?'#1f3a16':'#1a1409')+'" stroke="'+col+'" stroke-width="3"/>';
+    if(sp.type==='monster'){
+      // جبل مسنن عالي — أعلى وأعرض حاجة، قمة مكسورة
+      o+='<path d="M-34 14 L-15 -28 L-5 -16 L9 -66 L25 -8 L34 14 Z" fill="#2b1a3d" stroke="'+col+'" stroke-width="4" stroke-linejoin="round"/>';
+      o+='<path d="M9 -66 L25 -8 L34 14 L13 14 L5 -20 Z" fill="#180e26" opacity=".95"/>';
+      o+='<circle cx="0" cy="0" r="5.5" fill="#ff9a3c"/><circle cx="0" cy="0" r="11" fill="#ff9a3c" opacity=".25"/>';
+    }else if(sp.type==='castle'){
+      // سور عريض بأبراج ومسننات — عريض وقمته مسطحة
+      o+='<path d="M-40 14 V-4 H-32 V-16 H-24 V-4 H-13 V-36 H-7 V-27 H7 V-36 H13 V-4 H24 V-16 H32 V-4 H40 V14 Z" fill="#3c1a12" stroke="'+col+'" stroke-width="4" stroke-linejoin="round"/>';
+      o+='<path d="M13 -36 V-4 H24 V-16 H32 V-4 H40 V14 H13 Z" fill="#240f09" opacity=".9"/>';
+      o+='<path d="M-8 14 V-2 a8 8 0 0 1 16 0 V14 Z" fill="#0a0603"/>';
+      o+='<rect x="-3" y="-30" width="6" height="10" fill="'+col+'" opacity=".85"/>';
+    }else if(sp.type==='village'){
+      // خيمتين منخفضتين عريضتين — أقصر حاجة على الخريطة
+      o+='<path d="M-38 14 V0 L-22 -24 L-6 0 V14 Z" fill="#3a2c14" stroke="'+col+'" stroke-width="4" stroke-linejoin="round"/>';
+      o+='<path d="M-2 14 V4 L16 -20 L34 4 V14 Z" fill="#2b2110" stroke="'+col+'" stroke-width="4" stroke-linejoin="round"/>';
+      o+='<path d="M-24 14 V4 a6 6 0 0 1 12 0 V14 Z" fill="#0a0603"/>';
+      o+='<path d="M16 14 V4 a6 6 0 0 1 12 0 V14 Z" fill="#0a0603"/>';
+    }else if(sp.type==='forest'){
+      // تلات صنوبر طوال رفيعة — قمم مدببة متعددة
+      o+='<path d="M0 -78 L17 -42 L-17 -42 Z" fill="#183010" stroke="'+col+'" stroke-width="4" stroke-linejoin="round"/>';
+      o+='<path d="M-24 -30 L-8 -58 L8 -30 Z" fill="#142a0d" stroke="'+col+'" stroke-width="3.4" stroke-linejoin="round"/>';
+      o+='<path d="M8 -30 L24 -58 L40 -30 Z" fill="#142a0d" stroke="'+col+'" stroke-width="3.4" stroke-linejoin="round"/>';
+      o+='<path d="M-34 14 L-18 -22 L-2 14 Z" fill="#102208" stroke="'+col+'" stroke-width="3.4" stroke-linejoin="round"/>';
+      o+='<path d="M0 14 L16 -22 L32 14 Z" fill="#102208" stroke="'+col+'" stroke-width="3.4" stroke-linejoin="round"/>';
+    }else if(sp.type==='mine'){
+      // تل منخفض عريض بمدخل + برج خشب
+      o+='<path d="M-38 14 A38 32 0 0 1 38 14 Z" fill="#1e2a30" stroke="'+col+'" stroke-width="4"/>';
+      o+='<path d="M-15 14 A15 18 0 0 1 15 14 Z" fill="#07090b"/>';
+      o+='<path d="M-15 14 A15 18 0 0 1 15 14" fill="none" stroke="#b9a06a" stroke-width="3"/>';
+      o+='<path d="M-14 -18 L14 -18 M-10 -30 L10 -30 M-12 -30 L-14 -18 M12 -30 L14 -18" stroke="#b9a06a" stroke-width="3" stroke-linecap="round" fill="none"/>';
+    }else{
+      // برج مربع طويل ضيق
+      o+='<path d="M-12 14 V-40 H-6 V-52 H6 V-40 H12 V14 Z" fill="#252520" stroke="'+col+'" stroke-width="3.6" stroke-linejoin="round"/>';
+      o+='<path d="M-4 14 V2 a4 4 0 0 1 8 0 V14 Z" fill="#08060a"/>';
+    }
+    if(taken)o+='<circle cx="0" cy="12" r="42" fill="none" stroke="#8fe07a" stroke-width="3" opacity=".85"/>';
+    return o;
+  };
   (S.world||[]).forEach(sp=>{
     const t=SPOT_TYPES[sp.type]||SPOT_TYPES.neutral, taken=sp.taken, col=taken?'#8fe07a':t.col;
-    sb+='<g data-spot="'+sp.id+'" data-sx="'+sp.x+'" data-sy="'+sp.y+'" style="cursor:pointer" transform="translate('+sp.x+','+sp.y+')">';
-    sb+='<ellipse cx="0" cy="14" rx="34" ry="12" fill="#0a1206" opacity=".42"/>';
-    sb+='<ellipse cx="0" cy="10" rx="30" ry="11" fill="'+(taken?'#1f3a16':'#1a1409')+'" stroke="'+col+'" stroke-width="2.6"/>';
-    if(sp.type==='monster'){
-      sb+='<path d="M-24 8 L0 -34 L24 8 Z" fill="#2a1d10" stroke="'+col+'" stroke-width="2.4" stroke-linejoin="round"/>';
-      sb+='<path d="M0 -34 L0 8" stroke="'+col+'" stroke-width="1.6" opacity=".55"/>';
-      sb+='<path d="M-9 8 L0 -12 L9 8 Z" fill="#0d0a05"/>';
-      sb+='<circle cx="0" cy="1" r="4" fill="#ff9a3c" opacity=".9"/>';
-    }else if(sp.type==='castle'){
-      sb+='<rect x="-17" y="-30" width="34" height="40" rx="2" fill="#3a2d1d" stroke="'+col+'" stroke-width="2.4"/>';
-      sb+='<rect x="-17" y="-40" width="10" height="12" fill="#3a2d1d" stroke="'+col+'" stroke-width="2.2"/>';
-      sb+='<rect x="7" y="-40" width="10" height="12" fill="#3a2d1d" stroke="'+col+'" stroke-width="2.2"/>';
-      sb+='<rect x="-6" y="-6" width="12" height="16" rx="6" fill="#0d0a05"/>';
-      sb+='<path d="M-8 -24 h16" stroke="'+col+'" stroke-width="1.6" opacity=".6"/>';
-    }else if(sp.type==='village'){
-      sb+='<path d="M-22 8 L-22 -8 L-8 -20 L6 -8 L6 8 Z" fill="#2f2415" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round"/>';
-      sb+='<path d="M2 8 L2 -4 L14 -14 L26 -4 L26 8 Z" fill="#261c10" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/>';
-      sb+='<rect x="-4" y="-4" width="8" height="12" fill="#0d0a05"/>';
-    }else if(sp.type==='forest'){
-      sb+='<rect x="-2" y="-6" width="4" height="14" fill="#3a2712"/>';
-      sb+='<path d="M0 -40 L14 -14 L-14 -14 Z" fill="#245018" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/>';
-      sb+='<path d="M0 -28 L12 -4 L-12 -4 Z" fill="#2e6320" stroke="'+col+'" stroke-width="1.8" stroke-linejoin="round"/>';
-    }else if(sp.type==='mine'){
-      sb+='<path d="M-22 10 A22 22 0 0 1 22 10 Z" fill="#2a2a2a" stroke="'+col+'" stroke-width="2.4"/>';
-      sb+='<path d="M-11 10 A11 11 0 0 1 11 10 Z" fill="#080605"/>';
-      sb+='<path d="M-16 -12 l10 6" stroke="#b9a06a" stroke-width="3" stroke-linecap="round"/>';
-    }else{
-      sb+='<rect x="-12" y="-22" width="24" height="32" rx="4" fill="#2a2a2a" stroke="'+col+'" stroke-width="2.2"/>';
-      sb+='<path d="M-6 -8 h12" stroke="'+col+'" stroke-width="2"/>';
-    }
-    if(taken)sb+='<circle cx="0" cy="10" r="34" fill="none" stroke="#8fe07a" stroke-width="2.2" opacity=".85"/>';
     const canDo=sp.power<=armyPower()*0.95;
-    sb+='<circle cx="26" cy="-26" r="13" fill="#0a0a06" stroke="'+(canDo?'#e8c877':'#6b5a3a')+'" stroke-width="2.4"/>';
-    sb+='<text x="26" y="-21" text-anchor="middle" font-size="15" font-weight="800" fill="'+(canDo?'#ffe9b0':'#c9b48a')+'" font-family="Tahoma,sans-serif">'+ar(sp.lv)+'</text>';
-    const lw=Math.max(112,sp.name.length*13.4), lh=62;
-    const ly=50;
+    sb+='<g class="sppin" data-spot="'+sp.id+'" data-sx="'+sp.x+'" data-sy="'+sp.y+'" style="cursor:pointer" transform="translate('+sp.x+','+sp.y+')">';
+    sb+='<g transform="scale(0.82)">'+pinSvg(sp,t,col,taken)+'</g>';
+    // شارة المستوى: أكبر عنصر على الدبوس
+    sb+='<g transform="translate(28,-34)">';
+    sb+='<circle r="23" fill="'+(canDo?'#f0d08a':'#191307')+'" stroke="'+(canDo?'#fff2cc':'#8a7550')+'" stroke-width="3.4"/>';
+    sb+='<circle r="27.5" fill="none" stroke="'+(canDo?'#f0d08a':'#6b5a3a')+'" stroke-width="1.6" opacity=".55"/>';
+    sb+='<text y="9" text-anchor="middle" font-size="27" font-weight="800" fill="'+(canDo?'#241a05':'#e6d3a6')+'" font-family="Tahoma,sans-serif">'+ar(sp.lv)+'</text>';
+    sb+='</g>';
+    const lw=Math.max(120,sp.name.length*15), lh=44, ly=62;
     lnHtml+='<path class="spln" data-ln="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.6" opacity=".8" stroke-linecap="round" style="display:none"/>';
-    sb+='<g class="splbl" data-lx="0" data-ly="'+(ly-20+lh/2)+'" data-w="'+lw+'" data-h="'+lh+'" data-pinx="0" data-piny="-46">';
-    sb+='<rect x="'+(-lw/2)+'" y="'+(ly-20)+'" width="'+lw+'" height="'+lh+'" rx="11" fill="rgba(6,5,2,.9)" stroke="'+col+'" stroke-opacity=".75" stroke-width="2.6"/>';
-    sb+='<text x="0" y="'+(ly+8)+'" text-anchor="middle" font-size="27" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+sp.name+'</text>';
-    sb+='<text x="0" y="'+(ly+34)+'" text-anchor="middle" font-size="22" font-weight="800" fill="#f6d68f" font-family="Tahoma,sans-serif">مستوى '+ar(sp.lv)+'</text></g>';
+    lnHtml+='<path class="splink" data-lnk="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-dasharray="4 5" opacity=".55" stroke-linecap="round" style="display:none"/>';
+    sb+='<g class="splbl" data-lx="0" data-ly="'+(ly-20+lh/2)+'" data-w="'+lw+'" data-h="'+lh+'" data-pinx="0" data-piny="-70">';
+    sb+='<rect x="'+(-lw/2)+'" y="'+(ly-20)+'" width="'+lw+'" height="'+lh+'" rx="11" fill="rgba(6,5,2,.92)" stroke="'+col+'" stroke-opacity=".75" stroke-width="2.6"/>';
+    sb+='<text x="0" y="'+(ly+9)+'" text-anchor="middle" font-size="29" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+sp.name+'</text></g>';
     sb+='</g>';
   });
   s+='<g id="mapLines">'+lnHtml+'</g>'+sb;
