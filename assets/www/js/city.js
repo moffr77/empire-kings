@@ -172,13 +172,23 @@ function openBuilding(key){
   let html='';
   html+='<div class="sh-head"><div><div class="sh-title">'+d.ar+'</div><div class="sh-sub">المستوى '+ar(lv)+' من '+ar(d.max)+'</div></div><button class="sh-x" data-x="1">✕</button></div>';
   html+='<div class="sh-body">';
-  html+='<div class="row" style="gap:10px;align-items:flex-start">'+
-    '<div style="width:96px;height:96px;flex:0 0 auto;border-radius:12px;background:radial-gradient(circle at 50% 40%,#3a2710,#120c05);border:1px solid var(--line-soft);display:grid;place-items:center;overflow:hidden">'+bldThumb(key,Math.max(1,lv),12)+'</div>'+
-    '<div style="flex:1 1 auto"><div class="muted">'+d.desc+'</div>'+prodLine(key,lv)+
-    (key==='wall'?'<div class="row" style="margin-top:4px">'+icon('shield','sic')+'<span class="tiny">صحة السور <b class="gold">'+fmt(wallHp())+'</b> · فخاخ <b class="gold">'+ar(trapCount())+'</b></span></div>':'')+
-    (key==='castle'?'<div class="row" style="margin-top:4px">'+icon('helmet','sic')+'<span class="tiny">حد الجيش <b class="gold">'+fmt(armyCap())+'</b></span></div>':'')+
-    (key==='academy'?'<div class="row" style="margin-top:4px">'+icon('book','sic')+'<span class="tiny">أقصى تير جنود: <b class="gold">'+ar(maxTier())+'</b></span></div>':'')+
-    (key==='vault'?'<div class="row" style="margin-top:4px">'+icon('chest','sic')+'<span class="tiny">يحمي <b class="gold">'+fmt(vaultProtect())+'</b> من كل مورد</span></div>':'')+
+  const stats=[];
+  if(d.prod){
+    stats.push(['الإنتاج الآن',fmt(prodRate(key,lv))+' '+RES[d.prod].ar+(d.stone?' + حجر':'')+' / ساعة']);
+    if(lv<d.max)stats.push(['بعد الترقية',fmt(prodRate(key,lv+1))+' '+RES[d.prod].ar+(d.stone?' + حجر':'')+' / ساعة']);
+  }
+  if(key==='wall'){stats.push(['صحة السور',fmt(wallHp())]);stats.push(['عدد الفخاخ',ar(trapCount())]);}
+  if(key==='castle'){stats.push(['حد الجيش',fmt(armyCap())]);stats.push(['مبانٍ مفتوحة',ar(Object.keys(BLD).filter(k=>bldLv(k)>0).length)+' من '+ar(Object.keys(BLD).length)]);}
+  if(key==='academy'){stats.push(['أقصى تير جنود',ar(maxTier())]);}
+  if(key==='vault'){stats.push(['يحمي لكل مورد',fmt(vaultProtect())]);}
+  stats.push(['المستوى الحالي',frac(ar(lv),ar(d.max))]);
+  html+='<div class="row" style="gap:12px;align-items:stretch">'+
+    '<div style="width:118px;height:118px;flex:0 0 auto;align-self:center;border-radius:12px;background:radial-gradient(circle at 50% 40%,#3a2710,#120c05);border:1px solid var(--line-soft);display:grid;place-items:center;overflow:hidden">'+bldThumb(key,Math.max(1,lv),12)+'</div>'+
+    '<div style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-width:0">'+
+    '<div class="muted" style="font-size:12.5px;line-height:1.5">'+d.desc+'</div>'+
+    '<div style="margin-top:6px">'+stats.map(function(r){
+      return '<div class="srow"><span class="tiny muted">'+r[0]+'</span><b class="tiny gold">'+r[1]+'</b></div>';
+    }).join('')+'</div>'+
     '</div></div>';
   if(key==='vault'){
     const cap=totalCap();
@@ -188,7 +198,7 @@ function openBuilding(key){
       html+='<div class="row" style="gap:6px;margin-top:5px">'+icon(k,'ric')+
         '<span class="tiny" style="width:74px">'+RES[k].ar+'</span>'+
         '<div class="bar" style="flex:1 1 auto;height:8px"><i style="width:'+pc+'%"></i></div>'+
-        '<span class="tiny" style="width:104px;text-align:left">'+fmt(v)+' / '+fmt(cap)+'</span></div>';
+        '<span class="tiny" style="width:104px;text-align:left">'+frac(fmt(v),fmt(cap))+'</span></div>';
     });
   }
   html+='<div class="sep"></div>';
@@ -199,7 +209,6 @@ function openBuilding(key){
     html+='<div class="costs" style="margin-top:5px">';
     for(const k in c)html+='<span class="cost'+(S.res[k]<c[k]?' no':'')+'">'+icon(k,'ric')+fmt(c[k])+'</span>';
     html+='</div>';
-    if(req&&!reqOk)html+='<div class="card" style="margin-top:7px;border-color:#9a3f3f88"><span class="chip r">مطلوب</span> <span class="tiny">'+BLD[req[0]].ar+' مستوى '+ar(req[1])+' (عندك '+ar(bldLv(req[0]))+')</span></div>';
     if(busy){
       const left=(busy.start+busy.dur*1000-now())/1000;
       const gems=Math.max(1,Math.ceil(left/60)*2);
@@ -209,14 +218,21 @@ function openBuilding(key){
     }
   }
   html+='</div>';
-  html+='<div class="sh-foot">';
+  html+='<div class="sh-foot" style="flex-direction:column;align-items:stretch;gap:5px">';
   if(!maxed&&!busy){
-    html+='<button class="btn green" style="flex:1" data-up="'+key+'" '+(afford&&reqOk?'':'disabled')+'>طوّر للمستوى '+ar(lv+1)+'</button>';
+    if(req&&!reqOk)html+='<div class="tiny" style="color:#ffb3a2">مطلوب: '+BLD[req[0]].ar+' مستوى '+ar(req[1])+' — عندك '+ar(bldLv(req[0]))+'</div>';
+    else if(!afford)html+='<div class="tiny" style="color:#ffb3a2">الموارد مش كافية</div>';
+  }
+  html+='<div class="row" style="gap:7px">';
+  if(!maxed&&!busy){
+    const can=afford&&reqOk;
+    html+='<button class="btn '+(can?'gold':'locked')+'" style="flex:1" data-up="'+key+'" '+(can?'':'disabled')+'>'+(can?'طوّر للمستوى '+ar(lv+1):'غير متاح')+'</button>';
   }
   html+='<button class="btn ghost" data-x="1">إغلاق</button>';
-  html+='</div>';
+  html+='</div></div>';
   showSheet(html);
   const sh=Q('#sheet');
+  sh.style.maxWidth='600px';
   const up=Q('[data-up]',sh);
   if(up)up.onclick=()=>{if(startBuild(key)){closeSheet();openBuilding(key);}};
   const gem=Q('[data-gem]',sh);

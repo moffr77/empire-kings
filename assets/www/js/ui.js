@@ -24,6 +24,7 @@ function renderView(html){
   setTimeout(()=>{try{renderHint();}catch(e){}},0);
   const v=Q('#view');
   v.classList.remove('hidden');
+  Q('#stage').classList.add('view-on');
   v.scrollTop=0;
   v.innerHTML=html;
   viewOpen=true;
@@ -34,6 +35,7 @@ function renderView(html){
 function closeView(){
   const v=Q('#view');
   v.classList.add('hidden');
+  Q('#stage').classList.remove('view-on');
   v.innerHTML='';
   viewOpen=false;
   setNav('city');
@@ -118,23 +120,23 @@ function openMore(){
 }
 
 const QUESTS=[
-  {id:'q_build',ar:'طوّر ٣ مباني',need:3,get:()=>S.stats.built,reward:40},
-  {id:'q_train',ar:'درّب ٥٠ جندي',need:50,get:()=>S.stats.trained,reward:40},
+  {id:'q_build',ar:'طوّر 3 مباني',need:3,get:()=>S.stats.built,reward:40},
+  {id:'q_train',ar:'درّب 50 جندي',need:50,get:()=>S.stats.trained,reward:40},
   {id:'q_win',ar:'اكسب معركة على جار',need:1,get:()=>S.stats.wins,reward:60},
   {id:'q_stage',ar:'أكمل مرحلة أبطال',need:1,get:()=>S.stage||0,reward:30},
   {id:'q_res',ar:'ابدأ بحثًا في الأكاديمية',need:1,get:()=>Object.keys(S.res_nodes).reduce((a,k)=>a+(S.res_nodes[k]||0),0),reward:25},
-  {id:'q_castle',ar:'وصّل القلعة للمستوى ٥',need:5,get:()=>S.bld.castle||1,reward:80}
+  {id:'q_castle',ar:'وصّل القلعة للمستوى 5',need:5,get:()=>S.bld.castle||1,reward:80}
 ];
 function openQuests(){
   let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>المهام</h2><span class="sp"></span><span class="chip">'+icon('gem','sic')+' '+fmt(S.gems)+'</span></div>';
   QUESTS.forEach(q=>{
     const cur=Math.min(q.need,q.get());
     const done=!!S.quests[q.id];
-    html+='<div class="card" style="margin-bottom:7px"><div class="row"><b style="font-size:11.5px">'+q.ar+'</b><span class="sp"></span>'+
-      (done?'<span class="chip g">تم</span>':'<span class="chip">'+ar(cur)+'/'+ar(q.need)+'</span>')+'</div>'+
-      '<div class="bar" style="margin-top:6px"><i style="width:'+(cur/q.need*100)+'%"></i></div>'+
-      '<div class="row" style="margin-top:6px"><span class="tiny">'+icon('gem','sic')+' '+ar(q.reward)+' جوهرة</span><span class="sp"></span>'+
-      '<button class="btn sm '+(done||cur<q.need?'off':'green')+'" data-claim="'+q.id+'">استلام</button></div></div>';
+    html+='<div class="card qcard"><div class="row"><b style="font-size:11.5px">'+q.ar+'</b>'+
+      (done?'<span class="chip g">تم</span>':'<span class="chip">'+ar(cur)+'/'+ar(q.need)+'</span>')+'<span class="sp"></span>'+
+      '<span class="tiny">'+icon('gem','sic')+' '+ar(q.reward)+' جوهرة</span>'+
+      '<button class="btn sm '+(done||cur<q.need?'off':'green')+'" data-claim="'+q.id+'">استلام</button></div>'+
+      '<div class="bar" style="margin-top:5px;height:5px"><i style="width:'+(cur/q.need*100)+'%"></i></div></div>';
   });
   renderView(html);
   QA('[data-claim]').forEach(b=>b.onclick=()=>claimQuest(b.dataset.claim));
@@ -205,7 +207,7 @@ function openSettings(){
 function openLord(){
   showSheet('<div class="sh-head"><div><div class="sh-title">'+(S.lordName||'السلطان')+'</div><div class="sh-sub">قلعة '+ar(S.bld.castle||1)+' · VIP '+ar(S.vip||1)+'</div></div><button class="sh-x" data-x="1">✕</button></div>'+
     '<div class="sh-body"><div class="row"><span class="tiny">القوة</span><span class="sp"></span><b class="gold">'+fmt(might())+'</b></div>'+
-    '<div class="row" style="margin-top:5px"><span class="tiny">الجيش</span><span class="sp"></span><b>'+fmt(armyTotal())+' / '+fmt(armyCap())+'</b></div>'+
+    '<div class="row" style="margin-top:5px"><span class="tiny">الجيش</span><span class="sp"></span><b>'+frac(fmt(armyTotal()),fmt(armyCap()))+'</b></div>'+
     '<div class="row" style="margin-top:5px"><span class="tiny">الجواهر</span><span class="sp"></span><b>'+fmt(S.gems)+'</b></div>'+
     '<div class="row" style="margin-top:5px"><span class="tiny">الستامينا</span><span class="sp"></span><b>'+ar(Math.floor(S.stamina))+'</b></div>'+
     '<div class="sep"></div><div class="tiny">الستامينا بترجع لوحدها مع الوقت وبتتصرف في حملة الأبطال.</div></div>'+
@@ -238,10 +240,10 @@ function renderHint(){
   if(S.hintOff||!Q('#view').classList.contains('hidden')){h.classList.add('hidden');return;}
   if(!h.dataset.wired){h.dataset.wired='1';h.onclick=()=>{S.hintOff=1;h.classList.add('hidden');save();};}
   let msg='';
-  if(!S.bld.barracks||S.stats.built<1)msg='<b>١</b> اضغط على القلعة في نص المدينة وطوّرها';
-  else if(armyTotal()<10)msg='<b>٢</b> افتح «الجيش» ودرّب أول دفعة جنود';
-  else if(S.stats.battles<1)msg='<b>٣</b> من «الجيران» اهجم على قلعة قريبة وخد غنيمتها';
-  else if((S.stage||0)<1)msg='<b>٤</b> جرّب «الأبطال» وابدأ حملة المراحل';
+  if(!S.bld.barracks||S.stats.built<1)msg='<b>1</b> اضغط على القلعة في نص المدينة وطوّرها';
+  else if(armyTotal()<10)msg='<b>2</b> افتح «الجيش» ودرّب أول دفعة جنود';
+  else if(S.stats.battles<1)msg='<b>3</b> من «الجيران» اهجم على قلعة قريبة وخد غنيمتها';
+  else if((S.stage||0)<1)msg='<b>4</b> جرّب «الأبطال» وابدأ حملة المراحل';
   if(msg){h.innerHTML=msg;h.classList.remove('hidden');}
   else h.classList.add('hidden');
 }

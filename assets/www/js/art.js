@@ -126,11 +126,15 @@ function backdropSvg(){
   s+=A_def('<linearGradient id="gHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33452a"/><stop offset="1" stop-color="#141d10"/></linearGradient>');
   s+=A_def('<linearGradient id="gHill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22301c"/><stop offset="1" stop-color="#0b1208"/></linearGradient>');
   s+='<rect x="0" y="0" width="1600" height="640" fill="url(#gSky)"/>';
-  s+='<g opacity=".22" fill="#cfd8ea"><ellipse cx="330" cy="96" rx="180" ry="26"/><ellipse cx="470" cy="86" rx="120" ry="18"/><ellipse cx="1180" cy="120" rx="210" ry="24"/><ellipse cx="1030" cy="112" rx="120" ry="16"/></g>';
+
   s+='<ellipse cx="800" cy="300" rx="620" ry="150" fill="url(#gGlow)"/>';
   s+='<path d="M0 250 l150 -78 l120 60 l150 -96 l180 108 l140 -60 l160 84 l150 -50 l180 76 l170 -40 V640 H0 Z" fill="#1b2740" opacity=".85"/>';
   s+='<path d="M0 300 q 190 -110 370 -30 q 160 70 300 -30 q 180 -110 380 -10 q 140 60 240 10 q 140 -60 310 20 V640 H0 Z" fill="url(#gHill)" opacity=".95"/>';
   s+='<path d="M0 400 q 220 -80 420 -10 q 180 60 340 -20 q 200 -90 400 0 q 160 55 440 25 V640 H0 Z" fill="url(#gHill2)"/>';
+  s+=A_def('<linearGradient id="gPlain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c4320"/><stop offset=".5" stop-color="#1d2f15"/><stop offset="1" stop-color="#0d150a"/></linearGradient>');
+  s+='<path d="M0 452 q 240 -34 470 -6 q 300 34 560 -4 q 300 -40 570 10 V640 H0 Z" fill="url(#gPlain)"/>';
+  s+='<g opacity=".5" fill="#3f5c2c"><ellipse cx="240" cy="520" rx="230" ry="46"/><ellipse cx="1330" cy="512" rx="260" ry="50"/><ellipse cx="820" cy="600" rx="420" ry="70"/></g>';
+  s+='<g opacity=".35" fill="#101a0b"><ellipse cx="620" cy="560" rx="200" ry="34"/><ellipse cx="1120" cy="575" rx="240" ry="38"/></g>';
   return s;
 }
 
@@ -561,7 +565,7 @@ function bboxOf(key){
 function bldThumb(key,lvl,pad){
   A_reset();
   const b=bboxOf(key),p=pad||10;
-  const s='<svg viewBox="'+(b.x-p)+' '+(b.y-p)+' '+(b.w+p*2)+' '+(b.h+p*2)+'" xmlns="http://www.w3.org/2000/svg">'+
+  const s='<svg width="100%" height="100%" preserveAspectRatio="xMidYMid meet" viewBox="'+(b.x-p)+' '+(b.y-p)+' '+(b.w+p*2)+' '+(b.h+p*2)+'" xmlns="http://www.w3.org/2000/svg">'+
     '<defs>'+ART.defs.join('')+'</defs>'+buildingSvg(key,lvl||1)+'</svg>';
   return s;
 }
@@ -593,6 +597,9 @@ const ICONS={
   arrow:'<svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7" stroke="#ffd9a0" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
   hero:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="#f2c14e"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7z" fill="#b98b34"/></svg>',
   map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#8fbf6a"/><path d="M9 4v14M15 6v14" stroke="#4a7a3a" stroke-width="1.2"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.2" fill="#c9a24a" stroke="#7a5c1e" stroke-width="1"/><path d="M8 10V7.6a4 4 0 018 0V10" fill="none" stroke="#e8c877" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="#3a2a08"/></svg>',
+  skull:'<svg viewBox="0 0 24 24"><path d="M12 3c4.4 0 7.5 3 7.5 7 0 2.3-1 3.7-2 4.6v2.2c0 .8-.6 1.4-1.4 1.4H7.9c-.8 0-1.4-.6-1.4-1.4v-2.2c-1-.9-2-2.3-2-4.6 0-4 3.1-7 7.5-7z" fill="#cfd6de" stroke="#6b7480" stroke-width="1"/><circle cx="9.2" cy="10.4" r="1.7" fill="#2b2b2b"/><circle cx="14.8" cy="10.4" r="1.7" fill="#2b2b2b"/><path d="M10.5 18.5v2M13.5 18.5v2" stroke="#6b7480" stroke-width="1.2"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0z" fill="#f2c14e" stroke="#a97a24" stroke-width="1"/><path d="M7 5.5H4.5V8A3.5 3.5 0 008 11.4M17 5.5h2.5V8A3.5 3.5 0 0116 11.4" fill="none" stroke="#c9a24a" stroke-width="1.2"/><path d="M12 14v3.2" stroke="#a97a24" stroke-width="1.6"/><path d="M8.5 20.5h7l-.8-2.6H9.3z" fill="#b98b34"/></svg>',
   chest:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2" fill="#a97a24"/><path d="M3 12h18" stroke="#f2c14e" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="#ffe9a8"/></svg>',
   troop:'<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3" fill="#cfd6de"/><circle cx="16" cy="9" r="2.6" fill="#a9b2bd"/><path d="M3 20c0-3 2.5-5 5-5s5 2 5 5z" fill="#cfd6de"/><path d="M13 20c0-2.5 1.6-4 3-4s4 1.5 4 4z" fill="#a9b2bd"/></svg>'
 };

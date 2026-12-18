@@ -42,7 +42,7 @@ function openArmy(){
   const affordMax=Math.max(1,Math.min(free,batchCap(),...Object.keys(c).map(k=>Math.floor(S.res[k]/c[k]))));
   if(sel.qty>affordMax)sel.qty=affordMax;
   let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>الجيش</h2><span class="sp"></span>'+
-    '<span class="chip">'+fmt(armyTotal())+' / '+fmt(cap)+'</span></div>';
+    '<span class="chip">'+frac(fmt(armyTotal()),fmt(cap))+'</span></div>';
   html+='<div class="armywrap">';
   // العمود الأول: النوع والتير
   html+='<div class="armycol">';
@@ -54,7 +54,7 @@ function openArmy(){
   html+='<div class="row wrap" style="gap:4px;margin-top:6px">';
   for(let i=1;i<=5;i++){
     const locked=i>maxT;
-    html+='<button class="tab'+(sel.tier===i?' on':'')+'" data-ti="'+i+'" style="'+(locked?'opacity:.42':'')+'">T'+ar(i)+(locked?' 🔒':'')+'</button>';
+    html+='<button class="tab'+(sel.tier===i?' on':'')+'" data-ti="'+i+'" style="'+(locked?'opacity:.42':'')+'">T'+ar(i)+(locked?icon('lock','sic'):'')+'</button>';
   }
   html+='</div>';
   html+='<div class="tiny" style="margin-top:6px">قوة الوحدة <b class="gold">'+fmt(TROOP[sel.type].atk*TIERM[sel.tier-1])+'</b> · صحة <b class="gold">'+fmt(TROOP[sel.type].hp*TIERM[sel.tier-1])+'</b> · يقاوم <b class="gold">'+(TROOP[sel.type].beats==='wall'?'السور':TROOP[TROOP[sel.type].beats].ar)+'</b></div>';
@@ -64,18 +64,18 @@ function openArmy(){
   html+='<div class="armycol">';
   html+='<div class="row"><span class="tiny">الكمية</span><span class="sp"></span><b class="gold" style="font-size:15px">'+ar(sel.qty)+'</b></div>';
   html+='<input id="qty" type="range" min="1" max="'+affordMax+'" value="'+sel.qty+'" style="width:100%;accent-color:#e8c877;margin:4px 0">';
-  html+='<div class="row" style="gap:4px"><button class="btn sm ghost" data-q="-10" style="flex:1">−١٠</button><button class="btn sm ghost" data-q="10" style="flex:1">+١٠</button><button class="btn sm ghost" data-q="max" style="flex:1.3">الأقصى</button></div>';
+  html+='<div class="row" style="gap:4px"><button class="btn sm ghost" data-q="-10" style="flex:1">−10</button><button class="btn sm ghost" data-q="10" style="flex:1">+10</button><button class="btn sm ghost" data-q="max" style="flex:1.3">الأقصى</button></div>';
   html+='<div class="costs" style="margin-top:6px">'+Object.keys(c).map(k=>'<span class="cost'+(S.res[k]<c[k]*sel.qty?' no':'')+'">'+icon(k,'ric')+fmt(c[k]*sel.qty)+'</span>').join('')+'</div>';
   html+='<div class="tiny" style="margin-top:4px">'+icon('hourglass','sic')+' '+fmtT(trainTimePerUnit(sel.type,sel.tier)*sel.qty)+' · أقصى دفعة '+ar(batchCap())+'</div>';
   html+='<button class="btn green block" style="margin-top:6px" id="doTrain" '+(S.tq?'disabled':'')+'>'+(S.tq?'الطابور مشغول':'درّب '+ar(sel.qty)+' '+TROOP[sel.type].ar)+'</button>';
   html+='</div>';
-  html+='</div>';
-  html+='<div class="card" style="margin-top:7px"><div class="row"><b style="font-size:11.5px">جيشك</b><span class="sp"></span><span class="tiny">قوة '+fmt(armyPower())+'</span></div>';
+  html+='<div class="armycol"><div class="row"><b style="font-size:11.5px">جيشك</b><span class="sp"></span><span class="tiny">قوة '+fmt(armyPower())+'</span></div>';
   TROOPK.forEach(t=>{
     const tot=armyCount(t);
     html+='<div class="row" style="margin-top:4px">'+troopIcon(t)+'<span style="font-size:11px;width:42px">'+TROOP[t].ar+'</span>'+
       '<b class="gold">'+fmt(tot)+'</b><span class="sp"></span><span class="tiny">'+[1,2,3,4,5].map(i=>S.army[t][i-1]?('ت'+ar(i)+': '+fmt(S.army[t][i-1])):'').filter(Boolean).join(' · ')+'</span></div>';
   });
+  html+='</div>';
   html+='</div>';
   renderView(html);
   const sh=Q('#view');
@@ -200,7 +200,7 @@ function startBattle(n,formId){
   atk.forEach(s=>s.atk*=heroBonus);
   const wallFactor=1+(n.wallHp||0)/20000;
   def.forEach(s=>s.atk*=wallFactor);
-  const TER={forest:{n:'غابة',d:'الرماة +٢٠٪'},castle:{n:'تحصينات',d:'الدفاع +١٥٪'},village:{n:'سهل مفتوح',d:'بدون تعديل'},mine:{n:'أرض صخرية',d:'الحصار +١٥٪'},monster:{n:'عرين',d:'الوحوش +١٠٪'},neutral:{n:'سهل مفتوح',d:'بدون تعديل'}};
+  const TER={forest:{n:'غابة',d:'الرماة +20٪'},castle:{n:'تحصينات',d:'الدفاع +15٪'},village:{n:'سهل مفتوح',d:'بدون تعديل'},mine:{n:'أرض صخرية',d:'الحصار +١٥٪'},monster:{n:'عرين',d:'الوحوش +١٠٪'},neutral:{n:'سهل مفتوح',d:'بدون تعديل'}};
   const terr=TER[n.terrain]||TER.neutral;
   if(n.terrain==='forest')def.filter(s=>s.type==='rng').forEach(s=>s.atk*=1.2);
   if(n.terrain==='castle')def.forEach(s=>s.atk*=1.15);

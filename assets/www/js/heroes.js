@@ -47,23 +47,24 @@ function heroById(i){return S.heroes[i];}
 function openHeroes(){
   initHeroes();
   let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>الأبطال</h2><span class="sp"></span><button class="btn sm green" id="toCamp">حملة الأبطال</button></div>';
-  html+='<div class="card gold" style="margin-bottom:7px"><div class="row"><b>فريقك</b><span class="sp"></span><span class="tiny">'+((S.team||[]).length>=5?'الفريق مكتمل':'فاضي '+ar(5-(S.team||[]).length))+'</span></div>'+
-    '<div class="row" style="gap:5px;margin-top:6px;flex-wrap:wrap">';
+  const teamN=(S.team||[]).length;
+  html+='<div class="card gold tstrip"><div class="row" style="gap:6px">'+
+    '<b style="font-size:11.5px">فريقك</b><span class="tiny">'+(teamN>=5?'مكتمل':'فاضي '+ar(5-teamN))+'</span><span class="sp"></span>';
   for(let i=0;i<5;i++){
     const id=(S.team||[])[i];
     const h=id!=null?S.heroes[id]:null;
-    html+='<button class="card" data-slot="'+i+'" style="width:44px;height:48px;padding:2px;display:grid;place-items:center;'+(h?'border-color:'+GRADE_COL[h.grade]+'66':'')+'">'+
-      (h?'<div style="text-align:center">'+heroAvatar(h.id,32,GRADE_COL[h.grade])+'<div class="tiny" style="margin-top:1px;font-size:8px">'+(HERO_DEFS[h.id].short||HERO_DEFS[h.id].name)+'</div></div>':'<span class="tiny">فاضي</span>')+'</button>';
+    html+='<button class="card hslot" data-slot="'+i+'" style="'+(h?'border-color:'+GRADE_COL[h.grade]+'66':'')+'">'+
+      (h?heroAvatar(h.id,26,GRADE_COL[h.grade])+'<span class="hslot-n">'+(HERO_DEFS[h.id].short||HERO_DEFS[h.id].name)+'</span>':'<span class="tiny" style="font-size:9px">فاضي</span>')+'</button>';
   }
   html+='</div></div>';
-  html+='<div class="grid2" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px">';
+  html+='<div class="grid2 hgrid">';
   S.heroes.forEach(h=>{
     const d=HERO_DEFS[h.id];
     const inTeam=(S.team||[]).indexOf(h.id)>=0;
     html+='<div class="card hcard" data-hero="'+h.id+'" style="border-color:'+GRADE_COL[h.grade]+'55">'+
-      '<div class="row" style="gap:6px">'+heroAvatar(h.id,36,GRADE_COL[h.grade])+
-      '<div style="flex:1 1 auto;min-width:0"><div style="font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(d.short||d.name)+'</div>'+
-      '<div class="tiny" style="color:'+GRADE_COL[h.grade]+';font-size:9px">'+GRADES[h.grade]+' · رتبة '+ar(h.rank)+'</div></div></div>'+
+      '<div class="row" style="gap:6px">'+heroAvatar(h.id,30,GRADE_COL[h.grade])+
+      '<div style="flex:1 1 auto;min-width:0"><div style="font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(d.short||d.name)+'</div>'+
+      '<div class="tiny" style="color:'+GRADE_COL[h.grade]+';font-size:8.5px">'+GRADES[h.grade]+' · رتبة '+ar(h.rank)+'</div></div></div>'+
       '<button class="hadd'+(inTeam?' on':'')+'" data-team="'+h.id+'">'+(inTeam?'✓':'+')+'</button></div>';
   });
   html+='</div>';
@@ -78,7 +79,7 @@ function toggleTeam(id){
   const i=(S.team||[]).indexOf(id);
   if(i>=0)S.team.splice(i,1);
   else if((S.team||[]).length<5)S.team.push(id);
-  else{toast('الفريق كامل (٥)','bad');return;}
+  else{toast('الفريق كامل (5)','bad');return;}
   save();openHeroes();
 }
 function openHero(id){
@@ -89,12 +90,12 @@ function openHero(id){
     '<div><div class="tiny">'+d.bio+'</div><div class="row" style="margin-top:4px"><span class="chip">قوة '+fmt(heroPower(h))+'</span><span class="chip">'+TROOP[d.cls].ar+'</span></div></div></div>';
   html+='<div class="sep"></div>';
   html+='<div class="row"><span class="tiny">المستوى</span><span class="sp"></span><b class="gold">'+ar(h.lv)+'</b></div>';
-  html+='<div class="row" style="margin-top:5px"><span class="tiny">الرتبة</span><span class="sp"></span><b class="gold">'+ar(h.rank)+' / ٨</b></div>';
+  html+='<div class="row" style="margin-top:5px"><span class="tiny">الرتبة</span><span class="sp"></span><b class="gold">'+ar(h.rank)+' / 8</b></div>';
   html+='<div class="row" style="margin-top:5px"><span class="tiny">الميداليات</span><span class="sp"></span><b class="gold">'+ar(h.medals)+'</b></div>';
   html+='<div class="sep"></div>';
   html+='<button class="btn block" id="upRank" '+(h.rank>=8||h.medals<rankCost?'disabled':'')+'>'+(h.rank>=8?'أقصى رتبة':'ترقية الرتبة — '+ar(rankCost)+' ميدالية')+'</button>';
   html+='<button class="btn block ghost" style="margin-top:6px" id="upGrade" '+(h.grade>=4||h.medals<gradeCost?'disabled':'')+'>'+(h.grade>=4?'أقصى درجة':'رفع الدرجة — '+ar(gradeCost)+' ميدالية')+'</button>';
-  html+='<button class="btn block ghost" style="margin-top:6px" id="trainHero">تدريب بالذهب (٥٠٠ ذهب = مستوى)</button>';
+  html+='<button class="btn block ghost" style="margin-top:6px" id="trainHero">تدريب بالذهب (500 ذهب = مستوى)</button>';
   html+='</div><div class="sh-foot"><button class="btn ghost" data-x="1" style="flex:1">إغلاق</button></div>';
   showSheet(html);
   Q('#upRank').onclick=()=>{if(h.medals<rankCost)return;h.medals-=rankCost;h.rank++;save();renderAll();openHero(id);toast('رتبة أعلى!','good');};
@@ -114,9 +115,10 @@ function stageInfo(i){
 function openCampaign(){
   initHeroes();
   const done=S.stage||0;
-  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>حملة الأبطال</h2><span class="sp"></span><span class="chip">'+ar(done)+' / '+ar(STAGE_TOTAL)+'</span></div>';
+  let html='<div class="vhead"><button class="back" data-back="1">›</button><h2>حملة الأبطال</h2><span class="sp"></span><span class="chip">'+frac(ar(done),ar(STAGE_TOTAL))+'</span></div>';
+  html+='<div class="rgrid3">';
   for(let c=0;c<3;c++){
-    html+='<div class="card" style="margin-bottom:7px"><div class="row"><b>'+CHAP_NAMES[c]+'</b><span class="sp"></span><span class="tiny">'+ar(Math.max(0,Math.min(STAGES_PER,done-c*STAGES_PER)))+' / '+ar(STAGES_PER)+'</span></div>';
+    html+='<div class="card"><div class="row"><b style="font-size:11.5px">'+CHAP_NAMES[c]+'</b><span class="sp"></span><span class="tiny">'+frac(ar(Math.max(0,Math.min(STAGES_PER,done-c*STAGES_PER))),ar(STAGES_PER))+'</span></div>';
     html+='<div class="stages" style="margin-top:6px">';
     for(let j=0;j<STAGES_PER;j++){
       const i=c*STAGES_PER+j;
@@ -124,13 +126,23 @@ function openCampaign(){
       const locked=i>done;
       const stars=S.stars[i]||0;
       html+='<button class="stage'+(i<=done?' on':'')+'" data-stage="'+i+'" style="'+(locked?'opacity:.42':'')+'">'+
-        '<b>'+ar(j+1)+'</b><span>'+(stars?'★'.repeat(stars):(locked?'🔒':'·'))+'</span></button>';
+        '<b>'+ar(j+1)+'</b><span>'+(stars?'★'.repeat(stars):(locked?icon('lock','sic'):'·'))+'</span></button>';
     }
     html+='</div></div>';
   }
-  html+='<div class="muted">كل مرحلة تفتح اللي بعدها. الفوز بيمنح ميداليات وجواهر ترفع بيها أبطالك.</div>';
+  html+='</div>';
+  const nextI=Math.min(done,STAGE_TOTAL-1), nst=stageInfo(nextI);
+  const stars=Object.keys(S.stars||{}).reduce((a,k)=>a+(S.stars[k]||0),0);
+  html+='<div class="card" style="margin-top:7px"><div class="row" style="gap:8px">'+
+    '<span class="chip g">'+icon('star','sic')+' '+ar(stars)+' نجمة</span>'+
+    '<span class="chip">'+icon('lock','sic')+' '+frac(ar(done),ar(STAGE_TOTAL))+'</span>'+
+    '<span class="sp"></span>'+
+    '<span class="tiny">المرحلة الجاية: '+ar(nextI+1)+' · قوة العدو <b class="gold">'+fmt(nst.power)+'</b></span>'+
+    '<button class="btn sm green" id="nextStage">ابدأ</button></div>'+
+    '<div class="muted" style="margin-top:5px">كل مرحلة تفتح اللي بعدها. الفوز بيمنح ميداليات وجواهر ترفع بيها أبطالك.</div></div>';
   renderView(html);
   QA('[data-stage]').forEach(b=>b.onclick=()=>openStage(+b.dataset.stage));
+  const ns=Q('#nextStage');if(ns)ns.onclick=()=>openStage(nextI);
 }
 function openStage(i){
   const st=stageInfo(i);
@@ -158,13 +170,13 @@ function heroBattle(i){
   const win=ratio>0.85||Math.random()<clamp((ratio-0.5)*1.4,0.05,0.95);
   const stars=!win?0:ratio>1.35?3:ratio>1.05?2:1;
   let html='<div style="position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#241608,#080502)">'+
-    '<div style="text-align:center"><div id="hbanim" style="font-size:34px">⚔️</div><div id="hbtext" class="gold" style="margin-top:8px;font-size:15px;font-weight:800">المعركة...</div></div></div>';
+    '<div style="text-align:center"><div id="hbanim" class="sic" style="width:34px;height:34px;margin:0 auto">'+ICONS.sword+'</div><div id="hbtext" class="gold" style="margin-top:8px;font-size:15px;font-weight:800">المعركة...</div></div></div>';
   renderView(html);
   let t=0;
   const iv=setInterval(()=>{
     t++;
     const b=Q('#hbanim');
-    if(b)b.textContent=t%2?'⚔️':'🛡️';
+    if(b)b.innerHTML=(t%2?ICONS.sword:ICONS.shield);
     if(t>=3){
       clearInterval(iv);
       if(win){
@@ -187,7 +199,7 @@ function showHeroResult(win,stars,st){
   const html='<div class="sheet" style="width:min(420px,94%);border-radius:16px;border-bottom:1.6px solid var(--line)">'+
     '<div class="sh-head"><div class="sh-title">'+(win?'انتصار':'هزيمة')+'</div></div>'+
     '<div class="sh-body" style="text-align:center">'+
-    '<div style="font-size:26px">'+(win?'🏆':'💀')+'</div>'+
+    '<div class="sic" style="width:30px;height:30px;margin:0 auto">'+(win?ICONS.trophy:ICONS.skull)+'</div>'+
     (win?'<div class="gold" style="margin-top:6px;font-size:18px">'+'★'.repeat(stars)+'</div>':'')+
     '<div class="tiny" style="margin-top:6px">'+(win?'+'+ar(st.medals)+' ميدالية لـ'+HERO_DEFS[st.hero].name+(st.gems?' · +'+ar(st.gems)+' جوهرة':''):'قوّي فريقك وارجع')+'</div>'+
     '</div><div class="sh-foot"><button class="btn block" id="hclose">تمام</button></div></div>';
@@ -198,14 +210,14 @@ function showHeroResult(win,stars,st){
 
 /* ===== الأبحاث ===== */
 const RESEARCH={
-  eco_build:{ar:'سرعة البناء',branch:'eco',max:10,cost:{gold:300},time:90,desc:'كل مستوى يقلل وقت البناء ٥٪'},
-  eco_prod:{ar:'إنتاج الموارد',branch:'eco',max:10,cost:{gold:400},time:120,desc:'كل مستوى يزيد الإنتاج ٥٪'},
-  eco_store:{ar:'سعة التخزين',branch:'eco',max:10,cost:{gold:350},time:110,desc:'كل مستوى يزيد سعة المخازن ١٠٪'},
-  mil_atk:{ar:'هجوم الجيش',branch:'mil',max:10,cost:{gold:500},time:150,desc:'كل مستوى يزيد هجوم الجنود ٤٪'},
-  mil_def:{ar:'دفاع الجيش',branch:'mil',max:10,cost:{gold:450},time:140,desc:'كل مستوى يقلل ضرر العدو ٣٪'},
-  mil_hp:{ar:'صحة الجيش',branch:'mil',max:10,cost:{gold:450},time:140,desc:'كل مستوى يزيد صحة الجنود ٤٪'},
-  def_wall:{ar:'صحة السور',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد صحة السور ٨٪'},
-  def_trap:{ar:'قوة الفخاخ',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد الفخاخ ٦٪'}
+  eco_build:{ar:'سرعة البناء',branch:'eco',max:10,cost:{gold:300},time:90,desc:'كل مستوى يقلل وقت البناء 5٪'},
+  eco_prod:{ar:'إنتاج الموارد',branch:'eco',max:10,cost:{gold:400},time:120,desc:'كل مستوى يزيد الإنتاج 5٪'},
+  eco_store:{ar:'سعة التخزين',branch:'eco',max:10,cost:{gold:350},time:110,desc:'كل مستوى يزيد سعة المخازن 10٪'},
+  mil_atk:{ar:'هجوم الجيش',branch:'mil',max:10,cost:{gold:500},time:150,desc:'كل مستوى يزيد هجوم الجنود 4٪'},
+  mil_def:{ar:'دفاع الجيش',branch:'mil',max:10,cost:{gold:450},time:140,desc:'كل مستوى يقلل ضرر العدو 3٪'},
+  mil_hp:{ar:'صحة الجيش',branch:'mil',max:10,cost:{gold:450},time:140,desc:'كل مستوى يزيد صحة الجنود 4٪'},
+  def_wall:{ar:'صحة السور',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد صحة السور 8٪'},
+  def_trap:{ar:'قوة الفخاخ',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد الفخاخ 6٪'}
 };
 const BRANCHES={eco:'الاقتصاد',mil:'الجيش',def:'الدفاع'};
 
@@ -218,19 +230,21 @@ function openResearch(){
     html+='<div class="card gold" style="margin-bottom:7px"><div class="row"><span class="chip">بحث جاري</span><span class="sp"></span><b class="gold">'+fmtT(left)+'</b></div>'+
       '<div class="bar" style="margin-top:5px"><i style="width:'+pctOf(S.rq)+'%"></i></div></div>';
   }
+  html+='<div class="rgrid3">';
   for(const b in BRANCHES){
-    html+='<div class="card" style="margin-bottom:7px"><b>'+BRANCHES[b]+'</b>';
+    html+='<div class="card"><b style="font-size:11.5px">'+BRANCHES[b]+'</b>';
     for(const k in RESEARCH){
       const r=RESEARCH[k];
       if(r.branch!==b)continue;
       const lv2=S.res_nodes[k]||0;
       const c=researchCost(k,lv2);
       const maxed=lv2>=r.max;
-      html+='<div class="row" style="margin-top:6px;gap:6px"><div style="flex:1 1 auto"><div style="font-size:11.5px">'+r.ar+' <b class="gold">'+ar(lv2)+'/'+ar(r.max)+'</b></div><div class="tiny">'+r.desc+'</div></div>'+
+      html+='<div class="row rrow" style="gap:6px"><div style="flex:1 1 auto;min-width:0"><div style="font-size:11px">'+r.ar+' <b class="gold">'+ar(lv2)+'/'+ar(r.max)+'</b></div><div class="tiny" style="font-size:9.5px;line-height:1.35">'+r.desc+'</div></div>'+
         '<button class="btn sm '+(maxed?'off':'')+'" data-res="'+k+'" '+(maxed||S.rq?'disabled':'')+'>'+(maxed?'تم':icon(k.startsWith('eco')?'book':'shield','sic')+' '+fmt(c.gold))+'</button></div>';
     }
     html+='</div>';
   }
+  html+='</div>';
   renderView(html);
   QA('[data-res]').forEach(b=>b.onclick=()=>startResearch(b.dataset.res));
 }
