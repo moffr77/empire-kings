@@ -44,12 +44,23 @@ function openArmy(){setNav("army");
   if(sel.tier>maxT)sel.tier=maxT;
   openArmy.sel=sel;
   const cap=armyCap();
+  const over=armyTotal()>cap;
   const free=Math.max(0,cap-armyTotal());
   const c=unitCost(sel.type,sel.tier);
   const affordMax=Math.max(1,Math.min(free,batchCap(),...Object.keys(c).map(k=>Math.floor(S.res[k]/c[k]))));
   if(sel.qty>affordMax)sel.qty=affordMax;
   let html='<div class="vhead">'+backBtn()+'<h2>الجيش</h2><span class="sp"></span>'+
-    '<span class="chip">'+frac(fmt(armyTotal()),fmt(cap))+'</span></div>';
+    '<span class="chip'+(over?' r':'')+'">'+frac(fmt(armyTotal()),fmt(cap))+'</span></div>';
+  if(over||free<=0){
+    const bl=(S.bld.barracks||1), bc=cost('barracks',bl+1), nextCap=Math.round(18*Math.pow(1.5,bl)*(1+0.06*((S.bld.castle||1)-1)));
+    const bcTxt=Object.keys(bc).map(k=>fmt(bc[k])+' '+RES[k].ar).join(' · ');
+    html+='<div class="card" style="margin:2px 2px 6px;border-color:#e8c87755">'+
+      '<div class="tiny" style="color:#ffcf8a;line-height:1.6">'+(over
+        ?'جيشك '+fmt(armyTotal())+' وحدة والثكنات بتستوعب '+fmt(cap)+' — الجيش اللي معاك مش بيتأثر، بس مش هتقدر تدرّب غير لما ترقّي الثكنات.'
+        :'ثكناتك بتستوعب '+fmt(cap)+' وحدة — رقّيها لـ'+fmt(nextCap)+' عشان تزوّد الجيش.')+
+      ' الترقية: '+bcTxt+'</div>'+
+      '<button class="btn sm gold" style="margin-top:6px" id="goBarracks">افتح الثكنات</button></div>';
+  }
   html+='<div class="armywrap">';
   // العمود الأول: النوع والتير
   html+='<div class="armycol">';
@@ -81,7 +92,9 @@ function openArmy(){setNav("army");
   html+='<div class="costs" style="margin-top:6px">'+Object.keys(c).map(k=>'<span class="cost'+(S.res[k]<c[k]*sel.qty?' no':'')+'">'+icon(k,'ric')+fmt(c[k]*sel.qty)+'</span>').join('')+'</div>';
   html+='<div class="tiny" style="margin-top:4px">'+icon('hourglass','sic')+' '+fmtT(trainTimePerUnit(sel.type,sel.tier)*sel.qty)+'</div>';
   html+='<div class="tiny" style="margin-top:2px">الأقصى اللي تقدر عليه دلوقتي <b class="gold">'+ar(affordMax)+'</b> وحدة</div>';
-  html+='<button class="btn green block" style="margin-top:6px" id="doTrain" '+(S.tq?'disabled':'')+'>'+(S.tq?'الطابور مشغول':'درّب '+ar(sel.qty)+' '+TROOP[sel.type].ar)+'</button>';
+  const noRoom=(free<=0);
+  html+='<button class="btn '+(noRoom?'locked':'green')+' block" style="margin-top:6px" id="doTrain" '+((S.tq||noRoom)?'disabled':'')+'>'+
+    (S.tq?'الطابور مشغول':noRoom?'السعة ممتلئة — طوّر الثكنات':'درّب '+ar(sel.qty)+' '+TROOP[sel.type].ar)+'</button>';
   html+='</div>';
   html+='<div class="armycol"><div class="row"><b style="font-size:11.5px">جيشك</b><span class="sp"></span><span class="tiny">قوة الجيش '+fmt(armyPower())+'</span></div>';
   TROOPK.forEach(t=>{
@@ -107,6 +120,8 @@ function openArmy(){setNav("army");
     else sel.qty=clamp(sel.qty+parseInt(v,10),1,affordMax);
     openArmy();
   });
+  const gb=Q('#goBarracks');
+  if(gb)gb.onclick=()=>{if(typeof openBuilding==='function')openBuilding('barracks');};
   const dt=Q('#doTrain',sh);
   if(dt)dt.onclick=()=>{trainTroops(sel.type,sel.tier,sel.qty);openArmy();};
 }
@@ -668,8 +683,8 @@ function showBattleResult(res){
   h+='<div class="row" style="margin-top:5px"><span class="tiny">خسائرك</span><span class="sp"></span><span class="tiny">'+fmt(lostN)+' جندي · العدو خسر '+ar(eLoss)+'٪</span></div>'+
     '<div class="costs" style="margin-top:3px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div>'+
     '<div class="tiny" style="margin-top:6px;line-height:1.6">'+(res.win
-      ?'قوة الجيش كانت أعلى من الحامية '+ar(Math.round(a0/p0*10)/10)+'× — كمل على الأهداف اللي حواليها.'
-      :'قوة الجيش كانت '+ar(Math.round(a0/p0*100))+'٪ من الحامية. درّب جيش أكبر أو اختار هدف أضعف — الخريطة فيها معسكرات قريبة أضعف من دي.')+'</div>';
+      ?'قوة الجيش كانت أعلى من الحامية بـ'+ar(Math.round((a0/Math.max(1,p0)-1)*100))+'٪ — كمل على الأهداف اللي حواليها.'
+      :'قوة الجيش كانت '+ar(Math.round(a0/Math.max(1,p0)*100))+'٪ من الحامية — ناقصة '+ar(Math.max(0,Math.round((1-a0/Math.max(1,p0))*100)))+'٪. درّب جيش أكبر أو اختار هدف أضعف.')+'</div>';
   h+='</div><div class="sh-foot" style="padding-top:4px"><button class="btn block" id="bback">عودة للمدينة</button></div></div>';
   box.innerHTML=h;
   Q('#bback').onclick=()=>{closeView();renderAll();};
