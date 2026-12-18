@@ -237,7 +237,7 @@ function worldSvg(){
     '</defs>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#mgG)"/><rect width="'+W+'" height="'+H+'" fill="url(#mgT)"/>';
   const dP='M'+(W*0.58)+' '+(H*0.46)+' q'+(W*0.14)+' '+(-H*0.14)+' '+(W*0.34)+' '+(-H*0.10)+' q'+(W*0.10)+' '+(H*0.10)+' '+(W*0.02)+' '+(H*0.20)+' q'+(-W*0.20)+' '+(H*0.12)+' '+(-W*0.40)+' '+(H*0.04)+' q'+(-W*0.06)+' '+(-H*0.10)+' '+(W*0.04)+' '+(-H*0.14)+' z';
-  s+='<path d="'+dP+'" fill="url(#des)" opacity=".9" filter="url(#soft)"/>';
+  s+='<path d="'+dP+'" fill="url(#des)" opacity=".95"/>';
   for(let i=0;i<16;i++){const dx=W*0.60+rnd()*W*0.32, dy=H*0.34+rnd()*H*0.26;
     s+='<path d="M'+dx+' '+dy+' q40 -14 92 0" fill="none" stroke="#c9b183" stroke-width="4" opacity=".45" stroke-linecap="round"/>';}
   const ridges=[[0.06,0.30,0.42,0.17],[0.55,0.60,0.28,0.11],[0.10,0.78,0.34,0.12],[0.62,0.94,0.32,0.09],[0.30,0.05,0.28,0.09]];
@@ -245,6 +245,7 @@ function worldSvg(){
     const x0=r[0]*W,y0=r[1]*H,span=r[2]*W,amp=r[3]*H;
     const n=Math.max(5,Math.round(span/120));
     s+='<path d="M'+x0+' '+y0+' q'+(span*0.25)+' '+(-amp*1.25)+' '+(span*0.5)+' '+(-amp*0.35)+' q'+(span*0.28)+' '+(amp*0.55)+' '+(span*0.5)+' '+(amp*0.15)+' l0 46 q'+(-span*0.5)+' '+(amp*0.2)+' '+(-span)+' '+(-amp*0.1)+' z" fill="#0d1a08" opacity=".35"/>';
+    s+='<path d="M'+x0+' '+(y0+amp*0.55)+' q'+(span*0.25)+' '+(-amp*0.5)+' '+(span*0.5)+' '+(-amp*0.12)+' q'+(span*0.25)+' '+(amp*0.22)+' '+(span*0.5)+' '+(amp*0.02)+'" fill="none" stroke="#0d1a08" stroke-width="2.5" opacity=".3"/>';
     for(let i=0;i<n;i++){
       const t=i/(n-1), px=x0+t*span, py=y0+Math.sin(t*3.1)*amp*0.42-amp*0.1;
       const h=amp*(0.55+0.75*Math.sin(t*5.2+1)), w=h*0.95;
@@ -257,7 +258,7 @@ function worldSvg(){
     s+='<ellipse cx="'+hx+'" cy="'+(hy+hr*0.28)+'" rx="'+(hr*1.15)+'" ry="'+(hr*0.42)+'" fill="#0d1a08" opacity=".22"/>';
     s+='<ellipse cx="'+hx+'" cy="'+hy+'" rx="'+hr+'" ry="'+(hr*0.5)+'" fill="#436a29"/>';
     s+='<ellipse cx="'+hx+'" cy="'+(hy-hr*0.12)+'" rx="'+(hr*0.72)+'" ry="'+(hr*0.32)+'" fill="#5b8a37" opacity=".9"/>';}
-  s+='<path d="'+dP+'" fill="url(#des)" opacity=".72" filter="url(#soft)"/>';
+  s+='<path d="'+dP+'" fill="none" stroke="#c9b183" stroke-width="3" opacity=".35"/>';
   for(let i=0;i<10;i++){const dx=W*0.62+rnd()*W*0.30, dy=H*0.36+rnd()*H*0.24;
     s+='<path d="M'+dx+' '+dy+' q34 -20 84 -4" fill="none" stroke="#d9c294" stroke-width="7" opacity=".35" stroke-linecap="round"/>';
     s+='<path d="M'+(dx+8)+' '+(dy+22)+' q30 -16 70 -3" fill="none" stroke="#6f5c33" stroke-width="5" opacity=".3" stroke-linecap="round"/>';}
@@ -278,24 +279,59 @@ function worldSvg(){
   const h=S.home||{x:W/2,y:H/2};
   const near=(S.world||[]).slice().sort((a,b)=>(Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))).slice(0,7);
   near.forEach(sp=>{const mx=(h.x+sp.x)/2+(sp.y-h.y)*0.12, my=(h.y+sp.y)/2-(sp.x-h.x)*0.12;
-    s+='<path d="M'+h.x+' '+h.y+' Q'+mx+' '+my+' '+sp.x+' '+sp.y+'" fill="none" stroke="#8a6a3a" stroke-width="9" opacity=".2" stroke-linecap="round" stroke-dasharray="18 16"/>';});
+    s+='<path d="M'+h.x+' '+h.y+' Q'+mx+' '+my+' '+sp.x+' '+sp.y+'" fill="none" stroke="#e8c877" stroke-width="6" opacity=".22" stroke-linecap="round" stroke-dasharray="20 18"/>';});
   s+='<defs><radialGradient id="fogW" gradientUnits="userSpaceOnUse" cx="'+h.x+'" cy="'+h.y+'" r="'+(W*0.36)+'">'+
     '<stop offset="0" stop-color="#6d8ea8" stop-opacity="0"/>'+
     '<stop offset=".42" stop-color="#6d8ea8" stop-opacity=".08"/>'+
     '<stop offset=".62" stop-color="#6b8fa9" stop-opacity=".30"/>'+
     '<stop offset=".8" stop-color="#6d90ab" stop-opacity=".46"/>'+
     '<stop offset="1" stop-color="#7697b1" stop-opacity=".62"/></radialGradient></defs>';
-  s+='<rect width="'+W+'" height="'+H+'" fill="url(#fogW)"/>';
+  s+='<circle cx="'+h.x+'" cy="'+h.y+'" r="'+(W*0.16)+'" fill="#e8c877" opacity=".05"/>';
+  for(let i=0;i<420;i++){
+    const gx=rnd()*W, gy=rnd()*H, sc=0.7+rnd()*0.9;
+    s+='<path d="M'+gx.toFixed(0)+' '+gy.toFixed(0)+' l'+(3*sc).toFixed(1)+' '+(-7*sc).toFixed(1)+' l'+(3*sc).toFixed(1)+' '+(7*sc).toFixed(1)+'" fill="none" stroke="'+(rnd()<0.5?'#3f6b26':'#2b4a1a')+'" stroke-width="2" opacity=".55" stroke-linecap="round"/>';
+  }
+  for(let i=0;i<120;i++){
+    const rx=W*0.56+rnd()*W*0.40, ry=H*0.30+rnd()*H*0.34;
+    s+='<circle cx="'+rx.toFixed(0)+'" cy="'+ry.toFixed(0)+'" r="'+(1.6+rnd()*2.2).toFixed(1)+'" fill="#8d7746" opacity=".5"/>';
+  }
   let sb='',lnHtml='';
   (S.world||[]).forEach(sp=>{
     const t=SPOT_TYPES[sp.type]||SPOT_TYPES.neutral, taken=sp.taken, col=taken?'#8fe07a':t.col;
     sb+='<g data-spot="'+sp.id+'" data-sx="'+sp.x+'" data-sy="'+sp.y+'" style="cursor:pointer" transform="translate('+sp.x+','+sp.y+')">';
-    sb+='<ellipse cx="0" cy="10" rx="26" ry="10" fill="#0a1206" opacity=".45"/>';
-    sb+='<rect x="-1.8" y="-46" width="3.6" height="52" rx="1.6" fill="#6b4a2a"/>';
-    sb+='<path d="M2 -44 l30 8 l-30 9 z" fill="'+col+'"/><path d="M2 -44 l30 8 l-30 9 z" fill="#000" opacity=".12"/>';
-    sb+='<circle cx="0" cy="-50" r="4.6" fill="'+col+'"/>';
-    if(taken)sb+='<circle cx="0" cy="-50" r="10" fill="none" stroke="#8fe07a" stroke-width="2.2" opacity=".9"/>';
-    sb+='<ellipse cx="0" cy="6" rx="18" ry="7" fill="'+(taken?'#26401a':'#241c10')+'" stroke="'+col+'" stroke-width="2.4"/>';
+    sb+='<ellipse cx="0" cy="14" rx="34" ry="12" fill="#0a1206" opacity=".42"/>';
+    sb+='<ellipse cx="0" cy="10" rx="30" ry="11" fill="'+(taken?'#1f3a16':'#1a1409')+'" stroke="'+col+'" stroke-width="2.6"/>';
+    if(sp.type==='monster'){
+      sb+='<path d="M-24 8 L0 -34 L24 8 Z" fill="#2a1d10" stroke="'+col+'" stroke-width="2.4" stroke-linejoin="round"/>';
+      sb+='<path d="M0 -34 L0 8" stroke="'+col+'" stroke-width="1.6" opacity=".55"/>';
+      sb+='<path d="M-9 8 L0 -12 L9 8 Z" fill="#0d0a05"/>';
+      sb+='<circle cx="0" cy="1" r="4" fill="#ff9a3c" opacity=".9"/>';
+    }else if(sp.type==='castle'){
+      sb+='<rect x="-17" y="-30" width="34" height="40" rx="2" fill="#3a2d1d" stroke="'+col+'" stroke-width="2.4"/>';
+      sb+='<rect x="-17" y="-40" width="10" height="12" fill="#3a2d1d" stroke="'+col+'" stroke-width="2.2"/>';
+      sb+='<rect x="7" y="-40" width="10" height="12" fill="#3a2d1d" stroke="'+col+'" stroke-width="2.2"/>';
+      sb+='<rect x="-6" y="-6" width="12" height="16" rx="6" fill="#0d0a05"/>';
+      sb+='<path d="M-8 -24 h16" stroke="'+col+'" stroke-width="1.6" opacity=".6"/>';
+    }else if(sp.type==='village'){
+      sb+='<path d="M-22 8 L-22 -8 L-8 -20 L6 -8 L6 8 Z" fill="#2f2415" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round"/>';
+      sb+='<path d="M2 8 L2 -4 L14 -14 L26 -4 L26 8 Z" fill="#261c10" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/>';
+      sb+='<rect x="-4" y="-4" width="8" height="12" fill="#0d0a05"/>';
+    }else if(sp.type==='forest'){
+      sb+='<rect x="-2" y="-6" width="4" height="14" fill="#3a2712"/>';
+      sb+='<path d="M0 -40 L14 -14 L-14 -14 Z" fill="#245018" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/>';
+      sb+='<path d="M0 -28 L12 -4 L-12 -4 Z" fill="#2e6320" stroke="'+col+'" stroke-width="1.8" stroke-linejoin="round"/>';
+    }else if(sp.type==='mine'){
+      sb+='<path d="M-22 10 A22 22 0 0 1 22 10 Z" fill="#2a2a2a" stroke="'+col+'" stroke-width="2.4"/>';
+      sb+='<path d="M-11 10 A11 11 0 0 1 11 10 Z" fill="#080605"/>';
+      sb+='<path d="M-16 -12 l10 6" stroke="#b9a06a" stroke-width="3" stroke-linecap="round"/>';
+    }else{
+      sb+='<rect x="-12" y="-22" width="24" height="32" rx="4" fill="#2a2a2a" stroke="'+col+'" stroke-width="2.2"/>';
+      sb+='<path d="M-6 -8 h12" stroke="'+col+'" stroke-width="2"/>';
+    }
+    if(taken)sb+='<circle cx="0" cy="10" r="34" fill="none" stroke="#8fe07a" stroke-width="2.2" opacity=".85"/>';
+    const canDo=sp.power<=armyPower()*0.95;
+    sb+='<circle cx="26" cy="-26" r="13" fill="#0a0a06" stroke="'+(canDo?'#e8c877':'#6b5a3a')+'" stroke-width="2.4"/>';
+    sb+='<text x="26" y="-21" text-anchor="middle" font-size="15" font-weight="800" fill="'+(canDo?'#ffe9b0':'#c9b48a')+'" font-family="Tahoma,sans-serif">'+ar(sp.lv)+'</text>';
     const lw=Math.max(112,sp.name.length*13.4), lh=62;
     const ly=50;
     lnHtml+='<path class="spln" data-ln="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.6" opacity=".8" stroke-linecap="round" style="display:none"/>';
@@ -306,7 +342,19 @@ function worldSvg(){
     sb+='</g>';
   });
   s+='<g id="mapLines">'+lnHtml+'</g>'+sb;
-  s+='<g transform="translate('+h.x+','+h.y+')"><circle r="66" fill="#e8c877" opacity=".10"/><circle r="52" fill="#101a2a" stroke="#e8c877" stroke-width="5"/><circle r="42" fill="#16233a" stroke="#f0d08a" stroke-width="2"/><path d="M-18 10 v-20 h8 v-7 h7 v7 h6 v-7 h7 v7 h8 v20 z" fill="#e8c877"/><rect x="-6" y="-2" width="12" height="12" fill="#16233a"/><text y="80" text-anchor="middle" font-size="20" font-weight="800" fill="#ffeecd" font-family="Tahoma,sans-serif">مدينتك</text></g>';
+  s+='<g transform="translate('+h.x+','+h.y+')">'+
+    '<circle r="112" fill="#e8c877" opacity=".06"/>'+
+    '<circle r="86" fill="#e8c877" opacity=".08"/>'+
+    '<circle r="70" fill="#0e1626" stroke="#e8c877" stroke-width="4"/>'+
+    '<circle r="70" fill="none" stroke="#f0d08a" stroke-width="1.6" stroke-dasharray="6 10" opacity=".8"/>'+
+    '<path d="M-40 26 L-40 -6 L-30 -6 L-30 -22 L-16 -22 L-16 -6 L-6 -6 L-6 -34 L0 -44 L6 -34 L6 -6 L16 -6 L16 -22 L30 -22 L30 -6 L40 -6 L40 26 Z" fill="#1b2436" stroke="#f0d08a" stroke-width="2.6" stroke-linejoin="round"/>'+
+    '<path d="M-40 -6 L-30 -6 L-30 -22 L-16 -22 L-16 -6 L-6 -6 L-6 -34 L0 -44 L6 -34 L6 -6 L16 -6 L16 -22 L30 -22 L30 -6 L40 -6" fill="none" stroke="#ffe9b0" stroke-width="1.4" opacity=".7"/>'+
+    '<rect x="-30" y="-18" width="7" height="8" fill="#e8c877" opacity=".9"/>'+
+    '<rect x="23" y="-18" width="7" height="8" fill="#e8c877" opacity=".9"/>'+
+    '<rect x="-7" y="-2" width="14" height="28" rx="7" fill="#0a0f1a" stroke="#e8c877" stroke-width="1.6"/>'+
+    '<circle cx="0" cy="-30" r="4" fill="#ffe9b0"/>'+
+    '<rect x="-52" y="58" width="104" height="30" rx="9" fill="rgba(8,6,2,.92)" stroke="#e8c877" stroke-width="2"/>'+
+    '<text y="79" text-anchor="middle" font-size="22" font-weight="800" fill="#ffeecd" font-family="Tahoma,sans-serif">مدينتك</text></g>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#vign)"/>';
   s+='<rect x="8" y="8" width="'+(W-16)+'" height="'+(H-16)+'" fill="none" stroke="#e8c87733" stroke-width="4" rx="18"/>';
   s+='</svg>';

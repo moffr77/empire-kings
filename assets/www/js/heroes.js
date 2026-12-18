@@ -155,8 +155,8 @@ function openStage(i){
   const stars=S.stars&&S.stars[i]?S.stars[i]:0;
   let html='<div class="vhead">'+backBtn()+'<h2>'+CHAP_NAMES[st.chap]+' — '+st.name+'</h2></div>';
   html+='<div class="card gold" style="padding:5px 8px"><div class="sgrid" style="margin-top:0;gap:5px">'+
-    '<div class="sbox" style="padding:3px 8px"><span>قوة العدو</span><b class="gold" style="font-size:13px">'+fmt(st.power)+'</b></div>'+
-    '<div class="sbox" style="padding:3px 8px"><span>قوة الفريق</span><b style="font-size:13px;color:'+(tp>=st.power?'#8fe07a':'#ff9d8c')+'">'+fmt(tp)+'</b></div></div></div>';
+    '<div class="sbox" style="padding:3px 8px"><span>قوة الفريق</span><b style="font-size:13px;color:'+(tp>=st.power?'#8fe07a':'#ff9d8c')+'">'+fmt(tp)+'</b></div>'+
+    '<div class="sbox" style="padding:3px 8px"><span>قوة العدو</span><b class="gold" style="font-size:13px">'+fmt(st.power)+'</b></div></div></div>';
   html+='<div class="row" style="gap:5px;margin-top:6px;width:100%;align-items:center">'+
     '<span class="tiny" style="flex:none">فريقك ('+ar((S.team||[]).length)+')</span>';
   (S.team||[]).forEach(id=>{
