@@ -76,11 +76,14 @@ function worldInit(){
   };
   put('castle',4);put('village',4);put('mine',3);put('forest',3);put('monster',3);put('neutral',2);
   (function ladder(){
+    // السلّم بيطلع مع المسافة: أقرب معسكر أضعف، واللي بعده أقوى — مفيش نزلة في النص
     const byD=spots.slice().sort((a,b)=>Math.hypot(a.x-home.x,a.y-home.y)-Math.hypot(b.x-home.x,b.y-home.y));
-    const step=byD[2];
-    if(step){step.power=1400;step.lv=2;step.loot=lootOf(1400);}
-    const wall=byD[4];
-    if(wall){wall.power=1700;wall.lv=2;wall.type='village';wall.loot=lootOf(1700);}
+    const LAD=[850,1000,1100,1250,1400,1700];
+    byD.slice(0,LAD.length).forEach((sp,i)=>{
+      sp.power=LAD[i];
+      sp.lv=Math.max(1,Math.round(LAD[i]/700));
+      sp.loot=lootOf(LAD[i]);
+    });
   })();
   S.world=spots;
   S.marches=[];
