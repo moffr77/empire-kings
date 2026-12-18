@@ -304,11 +304,29 @@ function previewOutcome(n,formId){
   let lootTotal=0; if(r.win&&n.loot)for(const k in n.loot)lootTotal+=Math.round(n.loot[k]*0.35);
   return {win:r.win,lost:lost,total:total,loot:lootTotal,dFrac:r.dHpMax?r.dHp/r.dHpMax:0,atk:su.atk};
 }
+function simWithArmy(nb,type,count,formId){
+  const keep=JSON.parse(JSON.stringify(S.army));
+  const z={inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]};
+  z[type||'inf'][0]=count;
+  S.army=z;
+  let pv=null;
+  try{pv=previewOutcome(nb,formId||FORMS[0].id);}catch(e){pv=null;}
+  S.army=keep;
+  return pv;
+}
+function firstWinSize(nb,type,maxCount){
+  const cap=Math.max(5,Math.min(maxCount||200,armyCap()));
+  for(let n=5;n<=cap;n+=5){
+    const pv=simWithArmy(nb,type||'inf');
+    if(pv&&pv.win)return n;
+  }
+  return 0;
+}
 function startBattle(n,formId){
   if(typeof sfx==='function')sfx('battle');
   const su=battleSetup(n,formId);
   const atk=su.atk, def=su.def, form=su.form;
-  const TER={forest:{n:'غابة',d:'الرماة +20٪'},castle:{n:'تحصينات',d:'الدفاع +15٪'},village:{n:'أرض مفتوحة',d:''},mine:{n:'أرض صخرية',d:'الحصار +١٥٪'},monster:{n:'عرين',d:'الوحوش +١٠٪'},neutral:{n:'أرض مفتوحة',d:''}};
+  const TER={forest:{n:'غابة',d:'الرماة +20٪'},castle:{n:'تحصينات',d:'الدفاع +15٪'},village:{n:'أرض مفتوحة',d:''},mine:{n:'أرض صخرية',d:'الحصار +15٪'},monster:{n:'عرين',d:'الوحوش +10٪'},neutral:{n:'أرض مفتوحة',d:''}};
   const terr=TER[n.terrain]||TER.neutral;
   if(n.terrain==='forest')def.filter(s=>s.type==='rng').forEach(s=>s.atk*=1.2);
   if(n.terrain==='castle')def.forEach(s=>s.atk*=1.15);

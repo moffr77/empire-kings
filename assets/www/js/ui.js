@@ -270,16 +270,54 @@ function offlineGains(){
   setTimeout(()=>toast('أهلًا بعودتك! جمعت '+txt,'good'),700);
 }
 
+function hintTarget(){
+  try{
+    if(!(S.world&&S.world.length))worldInit();
+    const sp=(S.world||[]).filter(x=>!x.taken).sort((a,b)=>mapDist(S.home,a)-mapDist(S.home,b))[0];
+    if(!sp)return null;
+    return {sp:sp,nb:{name:sp.name,lv:sp.lv,might:sp.power,wallHp:0,loot:sp.loot,spotId:sp.id,terrain:sp.type}};
+  }catch(e){return null;}
+}
 function renderHint(){
   const h=Q('#hint');
   if(!h)return;
   if(S.hintOff||!Q('#view').classList.contains('hidden')){h.classList.add('hidden');return;}
-  if(!h.dataset.wired){h.dataset.wired='1';h.onclick=()=>{S.hintOff=1;h.classList.add('hidden');save();};}
   let msg='';
-  if(!S.bld.barracks||S.stats.built<1)msg='<span class="stepb">1</span> اضغط على القلعة في نص المدينة وطوّرها';
-  else if(armyTotal()<10)msg='<span class="stepb">2</span> افتح «الجيش» ودرّب أول دفعة جنود';
-  else if(S.stats.battles<1)msg='<span class="stepb">3</span> من «الجيران» اهجم على قلعة قريبة وخد غنيمتها';
-  else if((S.stage||0)<1)msg='<span class="stepb">4</span> جرّب «الأبطال» وابدأ حملة المراحل';
+  if(armyTotal()<5){
+    const tg=hintTarget();
+    let need=0, cost=null;
+    if(tg&&typeof firstWinSize==='function')need=firstWinSize(tg.nb,'inf',Math.min(60,armyCap()));
+    const n=need||10;
+    const c=unitCost('inf',1);cost={};
+    for(const k in c)cost[k]=c[k]*n;
+    msg='<div class="hcard"><div class="hcard-t">درّب جيشك الأول</div>'+
+      '<div class="hcard-s">'+ar(n)+' مشاة · '+Object.keys(cost).map(k=>fmt(cost[k])+' '+RES[k].ar).join(' · ')+
+      (tg?' · يكفي لهزيمة «'+tg.sp.name+'» قوة '+fmt(tg.sp.power):'')+'</div>'+
+      '<button class="btn sm green" id="hintTrain">درّب '+ar(n)+' مشاة</button></div>';
+    h.className='wide';
+    h.innerHTML=msg;
+    const b=Q('#hintTrain');
+    if(b)b.onclick=(e)=>{e.stopPropagation();if(trainTroops('inf',1,n)){navTo('army');}};
+    h.onclick=null;
+    h.classList.remove('hidden');
+    return;
+  }else if(!S.bld.barracks||S.stats.built<1){
+    msg='<span class="stepb">2</span> اضغط على القلعة في نص المدينة وطوّرها';
+    h.className='';
+    h.innerHTML=msg;
+    h.onclick=null;
+  }else if(S.stats.battles<1){
+    const tg=hintTarget();
+    msg='<span class="stepb">3</span> من «الخريطة» اهجم على '+(tg?'«'+tg.sp.name+'» قوة '+fmt(tg.sp.power):'أقرب معسكر')+' وخد غنيمته';
+    h.className='';
+    h.innerHTML=msg;
+    h.onclick=()=>navTo('nb');
+  }else if((S.stage||0)<1){
+    msg='<span class="stepb">4</span> جرّب «الأبطال» وابدأ حملة المراحل';
+    h.className='';
+    h.innerHTML=msg;
+    h.onclick=()=>navTo('heroes');
+  }
   if(msg){h.innerHTML=msg;h.classList.remove('hidden');}
   else h.classList.add('hidden');
 }
