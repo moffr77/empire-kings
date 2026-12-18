@@ -28,11 +28,41 @@ function propsSvg(){
   });
 
 
-  // أكشاك صغيرة
-  [[9.8,9.9],[4.2,9.6]].forEach(t=>{
-    s+=box(t[0],t[1],0.7,0.5,0.42,'#b98b4b',{hi:1});
-    s+=roof(t[0],t[1],0.7,0.5,0.42,0.26,'#a4402f');
+  // أكشاك السوق
+  [[9.8,9.9],[4.2,9.6]].forEach(t=>{ s+=stallSvg(t[0],t[1]); });
+  return s;
+}
+/* كشك سوق كرتوني: منصة خشب + ٤ قوائم + مظلة مخططة + منضدة عليها صناديق */
+function stallSvg(x,y){
+  const w=0.95,d=0.75,H=0.62;
+  const p=(a,b,c)=>P(a,b,c).split(',').map(Number);
+  const pt=(a,b,c)=>P(a,b,c);
+  let s='';
+  /* ظل */
+  s+='<ellipse cx="'+p(x+w/2,y+d/2,0)[0].toFixed(1)+'" cy="'+(p(x+w/2,y+d/2,0)[1]+2).toFixed(1)+'" rx="'+(w*30).toFixed(1)+'" ry="'+(d*14).toFixed(1)+'" fill="#0b1206" opacity=".26"/>';
+  /* منصة */
+  s+=box(x,y,w,d,0.10,'#a9763f',{hi:1});
+  /* قوائم */
+  [[x+0.05,y+0.05],[x+w-0.12,y+0.05],[x+0.05,y+d-0.12],[x+w-0.12,y+d-0.12]].forEach(q=>{
+    s+=box(q[0],q[1],0.07,0.07,H,'#8a6134');
   });
+  /* مظلة مخططة (أحمر/كريمي) مائلة قليلًا */
+  const a1=p(x-0.05,y-0.05,H),a2=p(x+w+0.05,y-0.05,H),a3=p(x+w+0.05,y+d+0.05,H),a4=p(x-0.05,y+d+0.05,H);
+  s+='<polygon points="'+[a1,a2,a3,a4].map(v=>v.join(',')).join(' ')+'" fill="#c0392b" stroke="#7d2116" stroke-width="1.2"/>';
+  for(let i=0;i<4;i++){
+    const t0=-0.05+i*(w+0.1)/4, t1=t0+(w+0.1)/8;
+    const q1=p(x+t0,y-0.05,H),q2=p(x+t1,y-0.05,H),q3=p(x+t1,y+d+0.05,H),q4=p(x+t0,y+d+0.05,H);
+    s+='<polygon points="'+[q1,q2,q3,q4].map(v=>v.join(',')).join(' ')+'" fill="#f3e6c8" opacity=".92"/>';
+  }
+  /* حافة المظلة */
+  s+='<polyline points="'+[a1,a2,a3,a4,a1].map(v=>v.join(',')).join(' ')+'" fill="none" stroke="#8a2519" stroke-width="1.6" stroke-linejoin="round"/>';
+  /* منضدة */
+  s+=box(x+0.10,y+d-0.30,w-0.20,0.22,0.30,'#c9a06a',{hi:1});
+  /* صناديق وبضاعة */
+  s+=box(x+0.18,y+d-0.26,0.16,0.14,0.46,'#d9b25a');
+  s+=box(x+0.40,y+d-0.26,0.16,0.14,0.44,'#b8402e');
+  s+='<circle cx="'+p(x+0.70,y+d-0.19,0.40)[0].toFixed(1)+'" cy="'+p(x+0.70,y+d-0.19,0.40)[1].toFixed(1)+'" r="5.4" fill="#8fd14f" stroke="#4f7d2a" stroke-width="1"/>';
+  s+='<circle cx="'+p(x+0.70,y+d-0.19,0.40)[0].toFixed(1)+'" cy="'+(p(x+0.70,y+d-0.19,0.40)[1]-3).toFixed(1)+'" r="2" fill="#b6e884"/>';
   return s;
 }
 function wallParts(){

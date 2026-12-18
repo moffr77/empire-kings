@@ -772,3 +772,8 @@ html[data-look="bright"] .res b{font-size:13.5px;letter-spacing:0;font-weight:80
 html[data-theme="night"] .sptile{background:linear-gradient(180deg,#2b5f86 0%,#25594a 62%,#1d4436 100%);border-color:rgba(255,255,255,.18)}
 .sptile svg{display:block}
 .sptile img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.22))}
+/* شاشة الأبطال: زر الحملة كان نصّه كريمي على كريمي في النهار */
+html[data-look="bright"][data-theme="day"] #toCamp{color:#7a4a12!important;border-color:#d9a94a!important;background:linear-gradient(180deg,#fff6e2,#ffeccb)!important}
+html[data-look="bright"][data-theme="day"] .hcard .hadd{color:#3a2a12}
+/* صور الأبطال أفتح وأكثر تشبّعًا في الوضع المضيء */
+html[data-look="bright"][data-theme="day"] .hcard canvas,html[data-look="bright"][data-theme="day"] .hslot canvas{filter:saturate(1.12) brightness(1.14) contrast(1.02)}
