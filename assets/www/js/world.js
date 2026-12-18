@@ -97,7 +97,7 @@ function openWorld(){setNav("nb");
       return '<span class="chip gold" style="margin-inline-start:4px">دخل '+fmt(tot)+'/س</span>';})()+'</div>';
   html+='<div id="mapwrap" style="position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#0d130a;flex:1 1 auto;min-height:180px">'+
     '<div id="mapinner" style="position:absolute;left:0;top:0;transform-origin:0 0">'+worldSvg()+'</div>'+
-    '<div style="position:absolute;bottom:6px;left:6px;display:flex;flex-direction:column;gap:4px;z-index:4">'+
+    '<div id="zbar" style="position:absolute;bottom:6px;left:6px;display:flex;flex-direction:column;gap:4px;z-index:4;background:rgba(8,6,2,.88);border:1px solid rgba(232,200,119,.28);border-radius:11px;padding:4px">'+
     '<button class="btn sm ghost" id="zin">+</button><button class="btn sm ghost" id="zout">−</button></div>'+
     '<div id="maphint" style="position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:4" class="chip">اسحب الخريطة · اضغط موقع</div>'+
     '</div>';
@@ -118,6 +118,15 @@ function openWorld(){setNav("nb");
     const visBottom=Math.max(120,Math.min(wrap.clientHeight,window.innerHeight-54-wr.top));
     const vh=Math.min(wrap.clientHeight,visBottom);
     const show=sc>=0.34,GAP=10;
+    // اسم واحد بس على الخريطة: المعسكر الأقرب لوسط الشاشة
+    const cxv=vw/2, cyv=vh/2;
+    let focusId=null, bestD=1e9;
+    QA('.sppin',inner).forEach(g=>{
+      const px=tx+(+g.dataset.sx)*sc, py=ty+(+g.dataset.sy)*sc;
+      if(px<-40||px>vw+40||py<-40||py>vh+40)return;
+      const d=Math.hypot(px-cxv,(py-cyv)*1.15);
+      if(d<bestD){bestD=d;focusId=g.dataset.spot;}
+    });
     const items=[];
     QA('.splbl',inner).forEach(g=>{
       const sp=g.parentNode, ln=inner.querySelector('.spln[data-ln="'+sp.dataset.spot+'"]');
@@ -125,7 +134,7 @@ function openWorld(){setNav("nb");
       const lw=(+g.dataset.w)*sc, lh=(+g.dataset.h)*sc;
       const cx0=tx+(sx+(+g.dataset.lx))*sc, cy0=ty+(sy+(+g.dataset.ly))*sc;
       const px=tx+sx*sc, py=ty+sy*sc;
-      const off=!show||px<4||px>vw-4||py<4||py>vh-4;
+      const off=!show||px<4||px>vw-4||py<4||py>vh-4||sp.dataset.spot!==focusId;
       if(off){g.style.display='none';if(ln)ln.style.display='none';return;}
       items.push({g:g,ln:ln,sx:sx,sy:sy,px:px,py:py,lw:lw,lh:lh,cx0:cx0,cy0:cy0,dx:0,dy:0,placed:false});
     });
@@ -133,10 +142,17 @@ function openWorld(){setNav("nb");
     QA('.sppin',inner).forEach(g=>{
       const sx=+g.dataset.sx, sy=+g.dataset.sy;
       const px=tx+sx*sc, py=ty+sy*sc;
-      const L=36*sc, R=58*sc, T=66*sc, B=28*sc;
+      const L=36*sc, R=52*sc, T=66*sc, B=28*sc;
       let ddx=0, ddy=0;
       if(px-L<8)ddx=8-(px-L); if(px+R>vw-8)ddx=(vw-8)-(px+R);
       if(py-T<8)ddy=8-(py-T); if(py+B>vh-8)ddy=(vh-8)-(py+B);
+      const zb=Q('#zbar');
+      if(zb){const zr=zb.getBoundingClientRect(), wrr=wrap.getBoundingClientRect();
+        const zx0=zr.left-wrr.left-6, zx1=zr.right-wrr.left+6, zy0=zr.top-wrr.top-6, zy1=zr.bottom-wrr.top+6;
+        if(px+R>zx0&&px-L<zx1&&py+B>zy0&&py-T<zy1){
+          const pushR=zx1-(px-L), pushU=zy0-(py+B);
+          if(pushR<=pushU)ddx=pushR; else ddy=pushU;
+        }}
       const lnk=inner.querySelector('.splink[data-lnk="'+g.dataset.spot+'"]');
       if(Math.abs(ddx)<0.5&&Math.abs(ddy)<0.5){
         g.setAttribute('transform','translate('+sx+','+sy+')');
@@ -149,6 +165,12 @@ function openWorld(){setNav("nb");
     });
     items.sort((p,q)=>p.cy0-q.cy0);
     const boxes=[];
+    QA('.sppin',inner).forEach(g=>{
+      if(g.dataset.spot===focusId)return;
+      const sx=+g.dataset.sx, sy=+g.dataset.sy;
+      const px=tx+sx*sc, py=ty+sy*sc;
+      boxes.push({x0:px-36*sc,x1:px+58*sc,y0:py-66*sc,y1:py+28*sc});
+    });
     const ov=(x0,y0,w,h)=>{
       let a=0;
       for(let i=0;i<boxes.length;i++){
@@ -170,9 +192,8 @@ function openWorld(){setNav("nb");
     items.forEach(it=>{
       const vs=it.lh+GAP, hs=it.lw*0.62, cands=[[0,0]];
       [-1,0,1].forEach(ix=>[-1,0,1].forEach(iy=>{if(ix||iy)cands.push([ix*hs,iy*vs]);}));
-      [-2,2].forEach(ix=>[-1,0,1].forEach(iy=>cands.push([ix*hs,iy*vs])));
-      [-1,0,1].forEach(ix=>[-2,2].forEach(iy=>cands.push([ix*hs,iy*vs])));
-      for(let k=3;k<=5;k++){cands.push([0,-k*vs],[0,k*vs]);}
+      [-1,0,1].forEach(ix=>[-2,2].forEach(iy=>cands.push([ix*hs*0.7,iy*vs])));
+      cands.push([0,-2.4*vs],[0,2.4*vs]);
       let best=null;
       for(let i=0;i<cands.length;i++){
         const dx=cands[i][0], dy=cands[i][1];
@@ -397,10 +418,10 @@ function worldSvg(){
     sb+='<g class="sppin" data-spot="'+sp.id+'" data-sx="'+sp.x+'" data-sy="'+sp.y+'" style="cursor:pointer" transform="translate('+sp.x+','+sp.y+')">';
     sb+='<g transform="scale(0.82)">'+pinSvg(sp,t,col,taken)+'</g>';
     // شارة المستوى: أكبر عنصر على الدبوس
-    sb+='<g transform="translate(28,-34)">';
-    sb+='<circle r="23" fill="'+(canDo?'#f0d08a':'#191307')+'" stroke="'+(canDo?'#fff2cc':'#8a7550')+'" stroke-width="3.4"/>';
-    sb+='<circle r="27.5" fill="none" stroke="'+(canDo?'#f0d08a':'#6b5a3a')+'" stroke-width="1.6" opacity=".55"/>';
-    sb+='<text y="9" text-anchor="middle" font-size="27" font-weight="800" fill="'+(canDo?'#241a05':'#e6d3a6')+'" font-family="Tahoma,sans-serif">'+ar(sp.lv)+'</text>';
+    sb+='<g transform="translate(25,-42)">';
+    sb+='<circle r="20" fill="'+(canDo?'#f0d08a':'#191307')+'" stroke="'+(canDo?'#fff2cc':'#8a7550')+'" stroke-width="3.4"/>';
+    sb+='<circle r="24" fill="none" stroke="'+(canDo?'#f0d08a':'#6b5a3a')+'" stroke-width="1.6" opacity=".55"/>';
+    sb+='<text y="8" text-anchor="middle" font-size="24" font-weight="800" fill="'+(canDo?'#241a05':'#e6d3a6')+'" font-family="Tahoma,sans-serif">'+ar(sp.lv)+'</text>';
     sb+='</g>';
     const lw=Math.max(120,sp.name.length*15), lh=44, ly=62;
     lnHtml+='<path class="spln" data-ln="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.6" opacity=".8" stroke-linecap="round" style="display:none"/>';
