@@ -202,23 +202,112 @@ function sideFromArmy(troops){
 }
 function enemyArmy(n){
   const t={inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]};
-  const total=Math.round(60+n.lv*55);
+  // الحامية بتتولّد من نفس رقم القوة اللي اللاعب بيقراه — مش من المستوى لوحده
+  const power=Math.max(200,Math.round(n.might||n.power||600));
   const tier=n.lv>=18?4:n.lv>=12?3:n.lv>=6?2:1;
+  const AVG=116, tm=TIERM[tier-1];
+  const total=Math.max(4,Math.round(power/(AVG*tm)));
   const mix=[0.4,0.3,0.2,0.1];
-  TROOPK.forEach((k,i)=>{t[k][tier-1]=Math.round(total*mix[i]);});
+  TROOPK.forEach((k,i)=>{t[k][tier-1]=Math.max(1,Math.round(total*mix[i]));});
   return t;
 }
-function startBattle(n,formId){
-  if(typeof sfx==='function')sfx('battle');
+
+/* ===== محاكاة صامتة: نفس حساب المعركة بالظبط بدون رسم ===== */
+const SK_EF={inf:0.05,rng:0.09,cav:0.07,sie:0.11};
+const SK_NM={inf:'صرخة الحرب',rng:'وابل السهام',cav:'اندفاع الفرسان',sie:'هزة الأرض'};
+function battleSetup(n,formId){
   const atk=sideFromArmy(S.army);
   const def=sideFromArmy(enemyArmy(n));
   const form=FORMS.find(f=>f.id===formId)||FORMS[0];
   atk.forEach(s=>{if(s.type===form.bonus)s.atk*=1.18;});
-  const hero=S.heroes&&S.heroes[S.team[0]];
+  const hero=(S.heroes&&S.team&&S.team.length)?S.heroes[S.team[0]]:null;
   const heroBonus=hero?(1+(5+hero.rank*3)/100):1;
   atk.forEach(s=>s.atk*=heroBonus);
   const wallFactor=1+(n.wallHp||0)/20000;
   def.forEach(s=>s.atk*=wallFactor);
+  if(n.terrain==='forest')def.filter(s=>s.type==='rng').forEach(s=>s.atk*=1.2);
+  if(n.terrain==='castle')def.forEach(s=>s.atk*=1.15);
+  if(n.terrain==='mine')atk.filter(s=>s.type==='sie').forEach(s=>s.atk*=1.15);
+  if(n.terrain==='monster')def.forEach(s=>s.atk*=1.1);
+  const leadDef=hero?HERO_DEFS[hero.id]:null;
+  const cls=(leadDef&&leadDef.cls)?leadDef.cls:'inf';
+  return {atk:atk,def:def,form:form,skillPow:SK_EF[cls]||0.05,skillName:SK_NM[cls]||'صرخة الحرب'};
+}
+function capSquadsPure(arr,max){
+  const a=arr.slice();
+  while(a.length>max){
+    a.sort((x,y)=>(x.n||0)-(y.n||0));
+    const small=a.shift(), next=a.shift();
+    if(!next){a.unshift(small);break;}
+    const big=(small.n||0)>=(next.n||0)?small:next, oth=(big===small)?next:small;
+    big.n=(big.n||0)+(oth.n||0);
+    big.hp=(big.hp||0)+(oth.hp||0);
+    big.hpMax=(big.hpMax||0)+(oth.hpMax||0);
+    a.push(big);
+  }
+  return a;
+}
+function layoutPure(arr,base,dir,yBase){
+  const ORD=['cav','inf','rng','sie'], seen={};
+  arr.forEach(s=>{
+    const lane=Math.max(0,ORD.indexOf(s.type));
+    const k=seen[s.type]=(seen[s.type]===undefined?0:seen[s.type]+1);
+    s.lane=lane;s.sub=k;s.x=base;s.y=yBase+lane*0.196+k*0.010;s.goal=base+dir*0.15;
+  });
+}
+function simBattle(atk0,def0,skillPow,dur){
+  const cp=arr=>arr.map(s=>({type:s.type,n:s.n,hp:s.hp,hpMax:s.hpMax,atk:s.atk,x:0,y:0,timer:0,tier:s.tier||1,atkT:0}));
+  const a=capSquadsPure(cp(atk0),3), d=capSquadsPure(cp(def0),3);
+  layoutPure(a,0.19,1,0.335); layoutPure(d,0.81,-1,0.335);
+  const DT=1/60, LIM=dur||40;
+  const sum=arr=>arr.reduce((x,s)=>x+Math.max(0,s.hp),0);
+  let t=0, skillT=0, aHp=sum(a), dHp=sum(d);
+  while(t<LIM){
+    t+=DT;
+    const A=a.filter(x=>x.hp>0), D=d.filter(x=>x.hp>0);
+    if(!A.length||!D.length)break;
+    skillT+=DT;
+    if(skillT>=9&&D.length){skillT=0;D.forEach(x=>{x.hp-=x.hpMax*skillPow;});}
+    const fight=(s,foes,dir)=>{
+      const target=foes.reduce((best,x)=>Math.abs(x.y-s.y)<Math.abs(best.y-s.y)?x:best,foes[0]);
+      const need=(s.goal-s.x)*dir;
+      if(need>0.002){s.x+=dir*Math.min(0.16*DT,need);return;}
+      s.timer+=DT;
+      if(s.timer>=2.6){
+        s.timer=0;
+        const counter=(TROOP[s.type].beats===target.type)?1.35:(TROOP[target.type].beats===s.type?0.78:1);
+        target.hp-=s.atk*0.16*counter*(1-TROOP[target.type].def/(TROOP[target.type].def+220));
+      }
+    };
+    A.forEach(s=>fight(s,D,1));
+    D.forEach(s=>fight(s,A,-1));
+    aHp=sum(a); dHp=sum(d);
+    if(dHp<=0)break;
+  }
+  const win=(dHp<=0)||(dHp<aHp*0.65);
+  return {win:win,aHp:aHp,dHp:dHp,aHpMax:a.reduce((x,s)=>x+s.hpMax,0),dHpMax:d.reduce((x,s)=>x+s.hpMax,0),t:t};
+}
+function previewOutcome(n,formId){
+  const su=battleSetup(n,formId);
+  const r=simBattle(su.atk,su.def,su.skillPow,40);
+  const lost={inf:0,rng:0,cav:0,sie:0}; let total=0;
+  TROOPK.forEach(t=>{
+    const own=su.atk.filter(x=>x.type===t);
+    const alive=own.reduce((x,q)=>x+Math.max(0,q.hp),0);
+    const max=own.reduce((x,q)=>x+q.hpMax,0);
+    const ratio=max>0?alive/max:1;
+    const frac=r.win?Math.max(0,1-ratio):Math.max(0.3,1-ratio);
+    const dead=Math.round(armyCount(t)*frac);
+    const save=Math.min(dead,Math.round(dead*0.25*Math.min(1,(S.bld.infirmary||0)/10)));
+    lost[t]=dead-save; total+=dead-save;
+  });
+  let lootTotal=0; if(r.win&&n.loot)for(const k in n.loot)lootTotal+=Math.round(n.loot[k]*0.35);
+  return {win:r.win,lost:lost,total:total,loot:lootTotal,dFrac:r.dHpMax?r.dHp/r.dHpMax:0,atk:su.atk};
+}
+function startBattle(n,formId){
+  if(typeof sfx==='function')sfx('battle');
+  const su=battleSetup(n,formId);
+  const atk=su.atk, def=su.def, form=su.form;
   const TER={forest:{n:'غابة',d:'الرماة +20٪'},castle:{n:'تحصينات',d:'الدفاع +15٪'},village:{n:'أرض مفتوحة',d:''},mine:{n:'أرض صخرية',d:'الحصار +١٥٪'},monster:{n:'عرين',d:'الوحوش +١٠٪'},neutral:{n:'أرض مفتوحة',d:''}};
   const terr=TER[n.terrain]||TER.neutral;
   if(n.terrain==='forest')def.filter(s=>s.type==='rng').forEach(s=>s.atk*=1.2);
@@ -226,7 +315,7 @@ function startBattle(n,formId){
   if(n.terrain==='mine')atk.filter(s=>s.type==='sie').forEach(s=>s.atk*=1.15);
   if(n.terrain==='monster')def.forEach(s=>s.atk*=1.1);
   n.terr=terr;
-  runBattle({atk:atk,def:def,nb:n,form:form});
+  runBattle({atk:atk,def:def,nb:n,form:form,skillPow:su.skillPow,skillName:su.skillName});
 }
 
 function runBattle(cfg){
@@ -243,12 +332,8 @@ function runBattle(cfg){
   const _sa=_sum(cfg.atk)||1,_sd=_sum(cfg.def)||1,_mx=Math.max(_sa,_sd);
   const st={a:cfg.atk,d:cfg.def,t:0,dur:40,speed:1,done:false,nb:cfg.nb,form:cfg.form,floats:[],fx:[],shots:[],shake:0,skillT:0,skillFlash:0,
     scale:{a:Math.max(2,Math.round(8*Math.sqrt(_sa/_mx))),b:Math.max(2,Math.round(8*Math.sqrt(_sd/_mx)))}};
-  const leadHero=(S.team&&S.team.length)?S.heroes[S.team[0]]:null;
-  const leadDef=leadHero?HERO_DEFS[leadHero.id]:null;
-  const SKILLS={inf:'صرخة الحرب',rng:'وابل السهام',cav:'اندفاع الفرسان',sie:'هزة الأرض'};
-  st.skillName=leadDef?(SKILLS[leadDef.cls]||'صرخة الحرب'):'صرخة الحرب';
-  const SKILL_EF={inf:0.05,rng:0.09,cav:0.07,sie:0.11};
-  st.skillPow=leadDef?(SKILL_EF[leadDef.cls]||0.05):0.05;
+  st.skillName=cfg.skillName||'صرخة الحرب';
+  st.skillPow=(cfg.skillPow!==undefined)?cfg.skillPow:0.05;
   const ORD=['cav','inf','rng','sie'];
   function capSquads(arr,max){
     const a=arr.slice();
@@ -294,7 +379,7 @@ function runBattle(cfg){
   let speed=1;
   const SPD=['سرعة عادية','سرعة سريعة','سرعة قصوى'];
   Q('#bspd').onclick=()=>{speed=speed===1?2:speed===2?4:1;Q('#bspd').textContent=SPD[speed===1?0:speed===2?1:2];};
-  Q('#bskip').onclick=()=>{st.t=st.dur;step(0.016);};
+  Q('#bskip').onclick=()=>{let g=0;while(!st.done&&st.t<st.dur&&g<4000){step(1/60);g++;}if(!st.done){st.t=st.dur;step(1/60);}};
 
   function resize(){
     const r=view.getBoundingClientRect();
@@ -472,10 +557,14 @@ function runBattle(cfg){
     st.floats.forEach(f=>f.life-=dt*1.5);
     st.floats=st.floats.filter(f=>f.life>0);
   }
+  let acc=0;
   function loop(ts){
     const dt=Math.min(0.05,(ts-last)/1000)*speed;
     last=ts;TT+=dt;
-    if(!st.done)step(dt);
+    acc+=dt;
+    let guard=0;
+    while(acc>=(1/60)&&guard<600&&!st.done){step(1/60);acc-=1/60;guard++;}
+    if(acc>1)acc=0;
     draw();
     const a=Q('#ahp'),d=Q('#dhp');
     if(a)a.style.width=(clamp((st.aHp/st.aHpMax)*(st.a0/st.pScale),0,1)*100)+'%';

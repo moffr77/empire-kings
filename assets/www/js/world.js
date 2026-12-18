@@ -482,11 +482,17 @@ function openSpot(id){
     '<div style="flex:1"><div class="row"><span class="tiny">قوة الحامية</span><span class="sp"></span><b class="gold">'+fmt(sp.power)+'</b></div>'+
     '<div class="row" style="margin-top:3px"><span class="tiny">قوة الجيش</span><span class="sp"></span><b style="color:'+(armyPower()>sp.power?'#8fe07a':'#ff9d8c')+'">'+fmt(armyPower())+'</b></div>'+
     '<div class="row" style="margin-top:3px"><span class="tiny">المسافة</span><span class="sp"></span><b class="gold">'+ar(mapDist(S.home,sp))+' فرسخ</b></div></div></div>';
-  const rr=armyPower()/Math.max(1,sp.power);
-  const rrTxt=rr<0.75?'قوة الجيش أقل من الحامية '+ar(Math.round((1/Math.max(rr,0.01))*10)/10)+'× — غالبًا هتخسر. درّب أكتر الأول.'
-    :rr<1.1?'الحامية قريبة من قوتك — المعركة مفتوحة على الاتنين.'
-    :'قوة الجيش أعلى '+ar(Math.round(rr*10)/10)+'× — فرصة الفوز عالية.';
-  html+='<div class="tiny" style="margin-top:6px;line-height:1.6;color:'+(rr<0.75?'#ff9d8c':rr<1.1?'#ffcf8a':'#9fe08a')+'">'+rrTxt+'</div>';
+  // الحكم من نفس محاكاة المعركة، مش من نسبة قوة تقديرية
+  const nbFor={name:sp.name,lv:sp.lv,might:sp.power,wallHp:0,loot:sp.loot,spotId:sp.id,terrain:sp.type};
+  let pv=null;
+  try{pv=previewOutcome(nbFor,FORMS[0].id);}catch(e){pv=null;}
+  const willWin=pv?pv.win:(armyPower()>sp.power*1.35);
+  const pvTotal=pv?pv.total:0;
+  const rrTxt=pv?(willWin
+      ?'هتكسب · خسائرك المتوقعة '+ar(pvTotal)+' جندي'
+      :'هتخسر · خسائرك المتوقعة '+ar(pvTotal)+' جندي — درّب أكتر أو اختار هدف أضعف')
+    :'';
+  html+='<div class="tiny" style="margin-top:6px;line-height:1.6;color:'+(willWin?'#9fe08a':'#ff9d8c')+'">'+rrTxt+'</div>';
   html+='<div class="sep"></div>';
   html+='<div class="row"><span class="tiny">وقت الوصول</span><span class="sp"></span><b class="gold">'+fmtT(sec)+'</b></div>';
   html+='<div class="row" style="margin-top:4px"><span class="tiny">الغنيمة المتوقعة</span><span class="sp"></span><b class="gold">'+fmt(lootTotal)+'</b></div>';
@@ -494,8 +500,8 @@ function openSpot(id){
   if(sp.taken)html+='<div class="muted" style="margin-top:8px">الموقع ده تحت سيطرتك — بيدفع لك جزية كل ساعة.</div>';
   html+='</div><div class="sh-foot">';
   html+='<button class="btn ghost" data-x="1" style="flex:0 0 auto">إغلاق</button>';
-  const btnCls=(!sp.taken&&rr<0.95)?'ghost':'green';
-  html+='<button class="btn '+btnCls+'" id="marchBtn" style="flex:1'+(btnCls==='ghost'?';border-color:#ff9d6f88;color:#ffc9bd':'')+'">'+(sp.taken?'إرسال حامية':'أرسل جيش ('+fmtT(sec)+')')+'</button>';
+  const btnCls=(!sp.taken&&!willWin)?'ghost':'green';
+  html+='<button class="btn '+btnCls+'" id="marchBtn" style="flex:1'+(btnCls==='ghost'?';border-color:#ff6f5fcc;color:#ffb3a6':'')+'">'+(sp.taken?'إرسال حامية':(willWin?'أرسل جيش ('+fmtT(sec)+')':'أرسل رغم كده ('+fmtT(sec)+')'))+'</button>';
   html+='</div>';
   showSheet(html);
   Q('#marchBtn').onclick=()=>{sendMarch(sp.id);closeSheet();};
