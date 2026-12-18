@@ -529,7 +529,7 @@ function runBattle(cfg){
     st.d.forEach(s=>{if(s.atkT>0)s.atkT=Math.max(0,s.atkT-dt*1.9);});
     const A=st.a.filter(x=>x.hp>0),D=st.d.filter(x=>x.hp>0);
     if(!A.length||!D.length||st.t>=st.dur){finish();return;}
-    // مهارة البطل كل ٩ ثواني
+    // مهارة البطل كل 9 ثواني
     st.skillFlash=Math.max(0,st.skillFlash-dt);
     st.skillT+=dt;
     if(st.skillT>=9&&D.length){

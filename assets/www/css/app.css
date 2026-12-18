@@ -242,6 +242,7 @@ b{font-weight:800}
 #hint .hcard-t{font-size:13px;font-weight:800;color:#ffe08a}
 #hint .hcard-s{font-size:11px;color:#f3e6c8;line-height:1.55}
 #hint .hcard .btn{min-height:28px;padding:4px 12px;font-size:11.5px}
+#hint .hcard-b{display:flex;gap:6px;align-items:center;justify-content:center}
 @keyframes pulse{0%,100%{box-shadow:0 6px 18px #000b,0 0 0 0 #e8c87700}50%{box-shadow:0 6px 18px #000b,0 0 0 6px #e8c87722}}
 
 .armywrap{display:grid;grid-template-columns:1fr 1fr;gap:7px}

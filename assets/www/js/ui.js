@@ -111,6 +111,7 @@ function setNav(id){
   QA('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===id));
 }
 function navTo(id){
+  hintSnooze=false;
   setNav(id);curNav=id;
   if(id==='city'){closeView();return;}
   if(id==='army')return openArmy();
@@ -270,6 +271,7 @@ function offlineGains(){
   setTimeout(()=>toast('أهلًا بعودتك! جمعت '+txt,'good'),700);
 }
 
+let hintSnooze=false;
 function hintTarget(){
   try{
     if(!(S.world&&S.world.length))worldInit();
@@ -281,7 +283,7 @@ function hintTarget(){
 function renderHint(){
   const h=Q('#hint');
   if(!h)return;
-  if(S.hintOff||!Q('#view').classList.contains('hidden')){h.classList.add('hidden');return;}
+  if(S.hintOff||hintSnooze||!Q('#view').classList.contains('hidden')){h.classList.add('hidden');return;}
   let msg='';
   if(armyTotal()<5){
     const tg=hintTarget();
@@ -291,13 +293,16 @@ function renderHint(){
     const c=unitCost('inf',1);cost={};
     for(const k in c)cost[k]=c[k]*n;
     msg='<div class="hcard"><div class="hcard-t">درّب جيشك الأول</div>'+
-      '<div class="hcard-s">'+ar(n)+' مشاة · '+Object.keys(cost).map(k=>fmt(cost[k])+' '+RES[k].ar).join(' · ')+
-      (tg?' · يكفي لهزيمة «'+tg.sp.name+'» قوة '+fmt(tg.sp.power):'')+'</div>'+
-      '<button class="btn sm green" id="hintTrain">درّب '+ar(n)+' مشاة</button></div>';
+      '<div class="hcard-s"><b>'+ar(n)+' مشاة</b> — '+Object.keys(cost).map(k=>fmt(cost[k])+' '+RES[k].ar).join(' · ')+'.'+
+      (tg?' يكفي لهزيمة «'+tg.sp.name+'» قوة '+fmt(tg.sp.power)+'.':'')+'</div>'+
+      '<div class="hcard-b"><button class="btn sm green" id="hintTrain">درّب '+ar(n)+' مشاة</button>'+
+      '<button class="btn sm ghost" id="hintX">بعدين</button></div></div>';
     h.className='wide';
     h.innerHTML=msg;
     const b=Q('#hintTrain');
     if(b)b.onclick=(e)=>{e.stopPropagation();if(trainTroops('inf',1,n)){navTo('army');}};
+    const x=Q('#hintX');
+    if(x)x.onclick=(e)=>{e.stopPropagation();hintSnooze=true;h.classList.add('hidden');};
     h.onclick=null;
     h.classList.remove('hidden');
     return;
