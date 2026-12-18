@@ -20,7 +20,7 @@ const SPOT_NAMES={
 };
 
 function worldInit(){
-  if(S.world&&S.world.length&&S.worldV===3)return;
+  if(S.world&&S.world.length&&S.worldV===4)return;
   let seed=1337;
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
   const spots=[];
@@ -75,10 +75,15 @@ function worldInit(){
     }
   };
   put('castle',4);put('village',4);put('mine',3);put('forest',3);put('monster',3);put('neutral',2);
+  (function ladder(){
+    const byD=spots.slice().sort((a,b)=>Math.hypot(a.x-home.x,a.y-home.y)-Math.hypot(b.x-home.x,b.y-home.y));
+    const step=byD[2];
+    if(step){step.power=1400;step.lv=2;step.loot=lootOf(1400);}
+  })();
   S.world=spots;
   S.marches=[];
   S.home=home;
-  S.worldV=3;
+  S.worldV=4;
   save();
 }
 function spotById(id){return (S.world||[]).find(s=>s.id===id);}
