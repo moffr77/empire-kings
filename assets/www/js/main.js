@@ -27,6 +27,13 @@ function boot(){
   Q('#lordBtn').onclick=openLord;
   Q('#sheetwrap').addEventListener('click',e=>{if(e.target.id==='sheetwrap')closeSheet();});
   setNav('city');
+  /* صوت ضغطة + اهتزاز خفيف على أي زرار في اللعبة (مستمع واحد لكل الشاشات) */
+  document.addEventListener('click',function(e){
+    const t=e.target&&e.target.closest?e.target.closest('.btn,.nav,.res,.sic,.card[data-m],[data-up],[data-x],[data-gem],[data-rush],[data-ti],[data-spot]'):null;
+    if(!t)return;
+    if(typeof sfx==='function')sfx('tap');
+    if(typeof vib==='function')vib(8);
+  },true);
   __last=performance.now();
   requestAnimationFrame(loop);
   splash();

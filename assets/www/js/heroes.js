@@ -95,7 +95,7 @@ function openHero(id){
     '<div style="flex:1 1 250px;min-width:0">'+
       '<div class="tiny" style="line-height:1.6">'+d.bio+'</div>'+
       '<div class="row wrap" style="gap:5px;margin-top:6px">'+
-        '<span class="chip">قوة <b class="gold">'+fmt(heroPower(h))+'</b></span>'+
+        '<span class="chip">قوة <b class="gold">'+fmtS(heroPower(h))+'</b></span>'+
         '<span class="chip">'+TROOP[d.cls].ar+'</span>'+
         '<span class="chip">المستوى <b class="gold">'+ar(h.lv)+'</b></span>'+
         '<span class="chip">الرتبة <b class="gold">'+frac(ar(h.rank),ar(8))+'</b></span>'+
@@ -151,7 +151,7 @@ function openCampaign(){setNav("");
     '</div>'+
     '<div class="muted" style="margin-top:9px;line-height:1.7">كل مرحلة تفتح اللي بعدها. الفوز بيمنح ميداليات وجواهر ترفع بيها أبطالك.</div>'+
     '<div class="row" style="margin-top:auto;padding-top:9px;gap:9px;border-top:1px solid rgba(255,255,255,.07)">'+
-      '<span class="tiny">المرحلة الجاية: '+ar(nextI+1)+' · قوة العدو <b class="gold">'+fmt(nst.power)+'</b></span>'+
+      '<span class="tiny">المرحلة الجاية: '+ar(nextI+1)+' · قوة العدو <b class="gold">'+fmtS(nst.power)+'</b></span>'+
       '<button class="btn sm green" id="nextStage">ابدأ المعركة</button></div></div>';
   renderView(html);
   QA('[data-stage]').forEach(b=>b.onclick=()=>openStage(+b.dataset.stage));
@@ -165,7 +165,7 @@ function openStage(i){
   const stars=S.stars&&S.stars[i]?S.stars[i]:0;
   let html='<div class="vhead">'+backBtn()+'<h2>'+CHAP_NAMES[st.chap]+' — '+st.name+'</h2></div>';
   html+='<div class="card gold" style="padding:5px 8px"><div class="sgrid" style="margin-top:0;gap:5px">'+
-    '<div class="sbox" style="padding:3px 8px"><span>قوة الفريق</span><b style="font-size:١٣px;color:'+(tp>=st.power?'#8fe07a':'#ff9d8c')+'">'+fmt(tp)+'</b></div>'+
+    '<div class="sbox" style="padding:3px 8px"><span>قوة الفريق</span><b style="font-size:١٣px;color:'+(tp>=st.power?'#8fe07a':'#ff9d8c')+'">'+fmtS(tp)+'</b></div>'+
     '<div class="sbox" style="padding:3px 8px"><span>قوة العدو</span><b class="gold" style="font-size:13px">'+fmt(st.power)+'</b></div></div></div>';
   html+='<div class="row" style="gap:5px;margin-top:6px;width:100%;align-items:center">'+
     '<span class="tiny" style="flex:none">فريقك ('+ar((S.team||[]).length)+')</span>';
@@ -220,6 +220,8 @@ function heroBattle(i){
         if(st.gems)S.gems+=st.gems;
         S.heroes[st.hero].lv+=1;
         awardQuest('stage');
+        if(typeof sfx==='function')sfx('win');
+        vib([12,40,18]);
         save();
         showHeroResult(true,stars,st);
       }else{

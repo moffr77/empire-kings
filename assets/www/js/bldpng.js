@@ -16,7 +16,10 @@ const BLD_PNG={
   academy:     {f:'house1',            ar:499/343,  k:0.68},
   embassy:     {f:'house1b',           ar:489/345,  k:0.66},
   mine:        {f:'mine',              ar:448/512,  k:0.94},
-  gold:        {f:'gold',              ar:448/512,  k:0.94}
+  gold:        {f:'gold',              ar:448/512,  k:0.94},
+  market:      {f:'house1d',           ar:486/345,  k:0.70},
+  smith:       {f:'blacksmith',        ar:397/360,  k:0.80},
+  beacon:      {f:'watchtower_wooden', ar:1.95,      k:0.60}
 };
 const ART_MODE=(function(){
   const m=(location.search.match(/[?&]art=([a-z]+)/)||[])[1];
@@ -114,6 +117,19 @@ function bldProps(k,x,y,W,H,bx,by){
     rect(-26,-7,14,5,'#4a4a52','rx="1.6"');rect(-24,-12,10,5,'#5d5d66','rx="1"');
   }else if(k==='watchtower'){
     rect(-24,-14,2,14,'#6b4a2a');for(let i=0;i<4;i++){rect(-24,-3-i*3.4,8,1.4,'#8a6a3a');}
+  }else if(k==='smith'){
+    /* سندان + كور نار + شرارات — يميّز الحدّاد عن أي بيت */
+    rect(20,-6,7,4,'#3a3a42','rx="1"');rect(22,-9,3,3,'#4a4a52','rx=".8"');
+    ell(30,-3,3.4,2.2,'#2a2118');
+    ell(30,-6.5,2.6,2.2,'#ff8a2b');ell(30,-8,1.5,1.4,'#ffd166');
+    o.push('<circle cx="'+(bx+30*s).toFixed(1)+'" cy="'+(by-13*s).toFixed(1)+'" r="'+(1.1*s).toFixed(1)+'" fill="#ffb347" opacity=".85"/>');
+    o.push('<circle cx="'+(bx+26*s).toFixed(1)+'" cy="'+(by-16*s).toFixed(1)+'" r="'+(.8*s).toFixed(1)+'" fill="#ffd166" opacity=".6"/>');
+    rect(-28,-5,16,5,'#6b5238','rx="1.6"');ell(-20,-6,3,1.6,'#8d8578');
+  }else if(k==='beacon'){
+    /* نار على قمة البرج + هالة ضوء — برج النار */
+    ell(0,-34,4.2,5.2,'#ff8a2b');ell(0,-36,2.4,3,'#ffd166');
+    o.push('<circle cx="'+(bx+0*s).toFixed(1)+'" cy="'+(by-34*s).toFixed(1)+'" r="'+(9*s).toFixed(1)+'" fill="#ff9a3c" opacity=".16"/>');
+    rect(-6,-22,12,2,'#5a3d22','rx="1"');
   }
   return o.join('');
 }

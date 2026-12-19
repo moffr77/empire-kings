@@ -29,6 +29,9 @@ function armyTotal(){return TROOPK.reduce((a,t)=>a+armyCount(t),0);}
 function armyPower(){
   let p=0;
   TROOPK.forEach(t=>{for(let i=0;i<5;i++)p+=S.army[t][i]*(TROOP[t].atk*TIERM[i]);});
+  // الحدّاد: +٣٪ هجوم لكل مستوى — بيبان في قوة الجيش في شاشة الجيش وفي المعركة
+  const sm=S.bld.smith||0;
+  if(sm)p*=1+0.03*sm;
   return Math.round(p);
 }
 function unitCost(type,tier){
@@ -135,6 +138,8 @@ function trainTroops(type,tier,qty){
   const manorB=1+0.05*(S.bld.manor||0);
   const dur=Math.max(2,Math.round(trainTimePerUnit(type,tier)*qty/manorB));
   S.tq={type:type,tier:tier,n:qty,start:now(),dur:dur};
+  if(typeof sfx==='function')sfx('train');
+  vib(10);
   save();renderAll();toast('بدأ تدريب '+ar(qty)+' '+TROOP[type].ar);
   return true;
 }
@@ -148,7 +153,7 @@ function openNeighbors(){
     const tone=pct>135?'r':pct>85?'':'g';
     html+='<div class="nbcard"><div class="nbthumb">'+bldThumb('castle',Math.min(25,Math.max(1,n.lv)),10,(n.id%5)+1)+'</div>'+
       '<div class="nbinfo"><div class="row" style="gap:5px"><b style="font-size:11.5px">'+n.name+'</b><span class="chip '+tone+'" style="font-size:١١px">قلعة '+ar(n.lv)+'</span></div>'+
-      '<div class="tiny" style="margin-top:2px">قوة '+fmt(n.might)+' · سور '+fmt(n.wallHp)+' · فخاخ '+ar(n.traps)+(n.scouted?' · <span class="gold">غنيمة '+fmt(n.loot.food+n.loot.wood+n.loot.stone+n.loot.ore+n.loot.gold)+'</span>':'')+'</div></div>'+
+      '<div class="tiny" style="margin-top:2px">قوة '+fmtS(n.might)+' · سور '+fmtS(n.wallHp)+' · فخاخ '+ar(n.traps)+(n.scouted?' · <span class="gold">غنيمة '+fmtS(n.loot.food+n.loot.wood+n.loot.stone+n.loot.ore+n.loot.gold)+'</span>':'')+'</div></div>'+
       '<div class="nbbtns"><button class="btn sm ghost" data-scout="'+n.id+'">كشف</button><button class="btn sm" data-atk="'+n.id+'">هجوم</button></div></div>';
   });
   renderView(html);
@@ -407,10 +412,10 @@ function runBattle(cfg){
   st.hpScale=Math.max(st.aHpMax,st.dHpMax)||1;
   st.a0=Math.max(1,armyPower());st.p0=Math.max(1,Math.round(st.nb.might||st.nb.power||1));st.pScale=Math.max(st.a0,st.p0);
   Q('#btop').innerHTML='<div class="bhud">'+
-    '<div class="bteam a"><span class="btl">'+icon('swords','sic')+'قوة الجيش</span><b class="gold">'+fmt(st.a0)+'</b>'+
+    '<div class="bteam a"><span class="btl">'+icon('swords','sic')+'قوة الجيش</span><b class="gold">'+fmtS(st.a0)+'</b>'+
       '<div class="bar g"><i id="ahp" style="width:'+Math.round((st.aHp/st.aHpMax)*(st.a0/st.pScale)*100)+'%"></i></div></div>'+
     '<div class="bvs">ضد</div>'+
-    '<div class="bteam d"><span class="btl">'+icon('shield','sic')+'قوة الحامية</span><b class="gold">'+fmt(st.p0)+'</b>'+
+    '<div class="bteam d"><span class="btl">'+icon('shield','sic')+'قوة الحامية</span><b class="gold">'+fmtS(st.p0)+'</b>'+
       '<div class="bar r"><i id="dhp" style="width:'+Math.round((st.dHp/st.dHpMax)*(st.p0/st.pScale)*100)+'%"></i></div></div>'+
     '<div class="bmeta">'+
       (st.nb.terr?'<span class="chip">'+icon('terrain','sic')+st.nb.terr.n+(st.nb.terr.d?' · '+st.nb.terr.d:'')+'</span>':'')+
@@ -719,6 +724,8 @@ function resolveBattle(st,win){
   }else{
     addReport({type:'attack',win:false,nb:nb.name,loot:null,lost:lost,t:now(),terr:(nb.terr||null),skill:(st.skillName||''),enemy:fmt(nb.might||0)});
   }
+  if(typeof sfx==='function')sfx(win?'win':'lose');
+  vib(win?[12,40,18]:[18,60,18]);
   save();
   return {win:win,loot:loot,lost:lost,nb:nb,a0:st.a0,p0:st.p0,dFrac:(st.dHpMax?st.dHp/st.dHpMax:0)};
 }
@@ -734,8 +741,8 @@ function showBattleResult(res){
     '<div class="sh-head" style="padding-bottom:3px"><div class="sh-title">'+(res.win?'انتصار':'هزيمة')+'</div></div>'+
     '<div class="sh-body" style="padding-top:4px">';
   h+='<div class="sgrid" style="margin-top:0;gap:5px">'+
-    '<div class="sbox" style="padding:2px 7px"><span>قوة الجيش</span><b class="gold" style="font-size:13px">'+fmt(a0)+'</b></div>'+
-    '<div class="sbox" style="padding:2px 7px"><span>قوة الحامية</span><b class="gold" style="font-size:13px">'+fmt(p0)+'</b></div></div>';
+    '<div class="sbox" style="padding:2px 7px"><span>قوة الجيش</span><b class="gold" style="font-size:13px">'+fmtS(a0)+'</b></div>'+
+    '<div class="sbox" style="padding:2px 7px"><span>قوة الحامية</span><b class="gold" style="font-size:13px">'+fmtS(p0)+'</b></div></div>';
   if(res.loot){
     h+='<div class="costs" style="margin-top:5px">'+
       Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(res.loot[k])+'</span>').join('')+'</div>';
@@ -763,7 +770,10 @@ function raidArmy(power,lv){
 function raidDefenders(){
   const def=sideFromArmy(S.army);
   const wf=1+wallHp()/12000;
-  def.forEach(s=>s.atk*=wf);
+  // برج النار: +٥٪ دفاع لكل مستوى — بيبان في «دفاعك» على شاشة الغارة
+  const bf=1+0.05*(S.bld.beacon||0);
+  const wallFactor=wf*bf;
+  def.forEach(s=>s.atk*=wallFactor);
   // ميليشيا السور على خطين + فخاخ، عشان الدفاع يبقى له نفس عدد ضربات المهاجم
   const militiaN=Math.max(3,Math.round((S.bld.wall||1)*2+trapCount()*0.5));
   const half=Math.max(1,Math.round(militiaN/2));
@@ -771,8 +781,10 @@ function raidDefenders(){
     const hp=n*900, atk=n*40+trapCount()*18;
     return {type:type,n:n,nMax:n,hp:hp,hpMax:hp,atk:atk,x:0,y:0,timer:0,tier:1,atkT:0,seed:seed};
   };
-  def.push(mk('inf',half,3));
-  def.push(mk('rng',Math.max(1,militiaN-half),5));
+  const m1=mk('inf',half,3), m2=mk('rng',Math.max(1,militiaN-half),5);
+  // الميليشيا كمان بتاخد تقوية السور وبرج النار (كانت بتتضاف بعد التقييس فكانت من غير مفعول)
+  m1.atk*=wallFactor; m2.atk*=wallFactor;
+  def.push(m1); def.push(m2);
   return def;
 }
 function simRaid(raid){
@@ -845,8 +857,8 @@ function showRaidResult(raid,res){
   const stolen=res.stealTotal;
   let h='<div class="sh-head"><div><div class="sh-title">'+(res.raidWins?'الغارة عدّت':'صدّيت الغارة')+'</div>'+
     '<div class="sh-sub">قوة الغارة '+fmt(res.atkPower)+' · دفاعك '+fmt(res.defPower)+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
-  h+='<div class="row" style="gap:8px"><div class="card" style="flex:1;margin:0"><div class="tiny">قوة الغارة</div><div class="row"><b class="gold" style="font-size:15px">'+fmt(res.atkPower)+'</b><span class="sp"></span><span class="tiny">مستوى '+ar(raid.lv)+'</span></div></div>'+
-    '<div class="card" style="flex:1;margin:0"><div class="tiny">دفاعك</div><div class="row"><b style="font-size:١٥px;color:'+(res.raidWins?'#ff9d8c':'#9fe08a')+'">'+fmt(res.defPower)+'</b><span class="sp"></span><span class="tiny">سور '+fmt(res.wallHp)+' · فخاخ '+ar(res.traps)+'</span></div></div></div>';
+  h+='<div class="row" style="gap:8px"><div class="card" style="flex:1;margin:0"><div class="tiny">قوة الغارة</div><div class="row"><b class="gold" style="font-size:15px">'+fmtS(res.atkPower)+'</b><span class="sp"></span><span class="tiny">مستوى '+ar(raid.lv)+'</span></div></div>'+
+    '<div class="card" style="flex:1;margin:0"><div class="tiny">دفاعك</div><div class="row"><b style="font-size:١٥px;color:'+(res.raidWins?'#ff9d8c':'#9fe08a')+'">'+fmtS(res.defPower)+'</b><span class="sp"></span><span class="tiny">سور '+fmt(res.wallHp)+' · فخاخ '+ar(res.traps)+'</span></div></div></div>';
   h+='<div class="row" style="margin-top:7px"><span class="tiny">خسائرك</span><span class="sp"></span><span class="tiny">'+fmt(res.lostTotal)+' جندي</span></div>';
   h+='<div class="costs" style="margin-top:3px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div>';
   if(stolen>0){

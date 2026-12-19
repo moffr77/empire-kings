@@ -13,6 +13,8 @@ function toast(msg,kind){
 function showSheet(html){
   const w=Q('#sheetwrap');
   w.classList.remove('hidden');
+  /* المودال بيغطي شريط المهمة — بنخبّيه لحد ما يتقفل */
+  const _h=Q('#hint'); if(_h)_h.classList.add('hidden');
   Q('#sheet').innerHTML=html;
   QA('[data-x]').forEach(b=>b.onclick=closeSheet);
   const bd=Q('.sh-body',Q('#sheet'));
@@ -24,6 +26,7 @@ function showSheet(html){
 function closeSheet(){
   Q('#sheetwrap').classList.add('hidden');
   Q('#sheet').innerHTML='';
+  if(typeof renderHint==='function')renderHint();
 }
 /* سهم الرجوع كـSVG — الحرف › بيتقلب في RTL */
 function backBtn(){return '<button class="back" data-back="1"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';}
@@ -391,7 +394,8 @@ function hintTarget(){
 function renderHint(){
   const h=Q('#hint');
   if(!h)return;
-  if(S.hintOff||hintSnooze||!Q('#view').classList.contains('hidden')){h.classList.add('hidden');return;}
+  const sheetUp=Q('#sheetwrap')&&!Q('#sheetwrap').classList.contains('hidden');
+  if(S.hintOff||hintSnooze||sheetUp||!Q('#view').classList.contains('hidden')){h.classList.add('hidden');return;}
   if(typeof questCard==='function'&&questCard(h))return;
   if(h.getAttribute('style'))h.removeAttribute('style');
   let msg='';
