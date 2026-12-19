@@ -116,7 +116,7 @@ function bldProps(k,x,y,W,H,bx,by){
   return o.join('');
 }
 
-const BLD_NUDGE={farm:[-0.9,-1.0],lumber:[1.2,-1.0],mine:[1.2,0.9],gold:[-0.7,0.7]};
+const BLD_NUDGE={farm:[-0.9,-1.0],lumber:[1.2,-1.0],mine:[0,0],gold:[-0.7,0.7]};
 (function(){
   if(ART_MODE!=='png')return;
   Object.keys(BLD_PNG).forEach(k=>{

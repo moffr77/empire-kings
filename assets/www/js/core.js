@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.8.0';
+const APP_VER='0.8.1';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
@@ -74,9 +74,9 @@ const BLD={
     base:{wood:600,stone:900,gold:200},bt:40,unlock:0,ring:true},
   farm:{ar:'مزرعة الطعام',desc:'تنتج الطعام لجيشك',max:25,gx:0.7,gy:4.4,w:2.0,d:2.0,h:0.9,prod:'food',rate:1400,
     base:{wood:400,stone:200,gold:100},bt:30,unlock:0},
-  lumber:{ar:'المنشرة',desc:'تنتج الخشب للبناء',max:25,gx:13.7,gy:3.0,w:2.0,d:2.0,h:0.9,prod:'wood',rate:1300,
+  lumber:{ar:'المنشرة',desc:'تنتج الخشب للبناء',max:25,gx:13.5,gy:2.5,w:2.0,d:2.0,h:0.9,prod:'wood',rate:1300,
     base:{wood:200,stone:400,gold:100},bt:30,unlock:0},
-  mine:{ar:'منجم الحديد',desc:'ينتج الخام والحجر',max:25,gx:13.8,gy:9.0,w:2.0,d:2.0,h:0.9,prod:'ore',rate:1000,stone:true,
+  mine:{ar:'منجم الحديد',desc:'ينتج الخام والحجر',max:25,gx:12.4,gy:4.4,w:2.0,d:2.0,h:0.9,prod:'ore',rate:1000,stone:true,
     base:{wood:350,stone:350,gold:120},bt:30,unlock:0},
   gold:{ar:'منجم الذهب',desc:'ينتج الذهب',max:25,gx:0.5,gy:8.6,w:2.0,d:2.0,h:0.9,prod:'gold',rate:620,
     base:{wood:450,stone:400,gold:150},bt:40,unlock:3},
