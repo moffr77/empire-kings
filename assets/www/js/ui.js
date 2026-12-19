@@ -252,16 +252,16 @@ function openReports(){setNav("");
 function openHelp(){
   let html='<div class="vhead">'+backBtn()+'<h2>كيف تلعب</h2></div>';
   const steps=[
-    ['ابنِ','اضغط على أي مبنى في المدينة وطوّره. القلعة بتطلب السور ومبنى تاني كل مستوى.'],
-    ['درّب','من «الجيش» درّب مشاة ورماة وفرسان وحصار. كل نوع بيقاوم نوع.'],
-    ['اهجم','من «الجيران» اختار قلعة قريبة من قوتك واهجم. خد الغنيمة وارجع طوّر.'],
-    ['طوّر','الغنيمة + الإنتاج = ترقيات أسرع. الأكاديمية بتفتح جنود أعلى.'],
-    ['أبطال','حملة الأبطال بتديك ميداليات ترفع بيها رتب ودرجات أبطالك.']
+    ['ابنِ','اضغط على أي مبنى في المدينة وطوّره. القلعة بتطلب السور ومبنى تاني كل مستوى.','castle'],
+    ['درّب','من «الجيش» درّب مشاة ورماة وفرسان وحصار. كل نوع بيقاوم نوع.','swords'],
+    ['اهجم','من «الخريطة» اختار معسكر قريب من قوتك واهجم. خد الغنيمة وارجع.','map'],
+    ['طوّر','الغنيمة + الإنتاج = ترقيات أسرع. الأكاديمية بتفتح جنود أعلى، والأبطال بيفتحوا مراحل.','crown']
   ];
-  steps.forEach((s,i)=>{
-    html+='<div class="card" style="margin-bottom:6px"><div class="row"><span class="chip">'+ar(i+1)+'</span><b>'+s[0]+'</b></div><div class="muted" style="margin-top:4px">'+s[1]+'</div></div>';
+  steps.forEach((s2,i)=>{
+    html+='<div class="howstep"><div class="howimg">'+icon(s2[2],'howic')+'<span class="how-n">'+ar(i+1)+'</span></div>'+
+      '<div class="howtxt"><b>'+s2[0]+'</b><span class="muted">'+s2[1]+'</span></div></div>';
   });
-  html+='<div class="card gold"><div class="tiny">اللعبة أوفلاين بالكامل: مفيش سيرفر ولا شراء. الجواهر بتكسبها من المهام والمراحل.</div></div>';
+  html+='<div class="card gold" style="margin-top:8px"><div class="tiny">اللعبة أوفلاين بالكامل: مفيش سيرفر ولا شراء. الجواهر بتكسبها من المهام والمراحل.</div></div>';
   renderView(html);
 }
 function openSettings(){
@@ -384,6 +384,8 @@ function renderHint(){
   const h=Q('#hint');
   if(!h)return;
   if(S.hintOff||hintSnooze||!Q('#view').classList.contains('hidden')){h.classList.add('hidden');return;}
+  if(typeof questCard==='function'&&questCard(h))return;
+  if(h.getAttribute('style'))h.removeAttribute('style');
   let msg='';
   if(armyTotal()<5){
     const tg=hintTarget();

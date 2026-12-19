@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.2';
+const APP_VER='0.9.3';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
@@ -163,7 +163,7 @@ function freshState(){
     reports:[],quests:{},raids:0,
     shieldUntil:0,raidAt:now()+1000*60*45,raidNext:null,
     seen:{},sound:{on:true,vol:0.6},
-    stats:{battles:0,wins:0,loot:0,trained:0,built:0},
+    stats:{battles:0,wins:0,loot:0,trained:0,built:0,gained:{food:0,wood:0,stone:0,ore:0,gold:0}},
     tut:0
   };
 }
@@ -228,6 +228,12 @@ function canPay(r){
 function pay(r){for(const k in r){S.res[k]-=r[k];}}
 function gainRes(r){
   for(const k in r){S.res[k]=Math.min(totalCap()*2,(S.res[k]||0)+r[k]);}
+  trackGain(r);
+}
+function trackGain(r){
+  if(!S||!S.stats)return;
+  if(!S.stats.gained)S.stats.gained={food:0,wood:0,stone:0,ore:0,gold:0};
+  for(const k in r){if(S.stats.gained[k]!=null)S.stats.gained[k]+=Math.max(0,r[k]||0);}
 }
 
 function tickEconomy(dt){
@@ -237,7 +243,9 @@ function tickEconomy(dt){
     let rate=inc[k];
     if(k==='food')rate-=up;
     if(rate<=0&&k==='food'){continue;}
+    const _b=S.res[k];
     S.res[k]=clamp(S.res[k]+(rate/3600)*dt,0,cap);
+    if(S.res[k]>_b)trackGain({[k]:S.res[k]-_b});
   }
   S.stamina=Math.min(60,S.stamina+dt/180);
   if(typeof maybeRaid==='function')maybeRaid(dt);

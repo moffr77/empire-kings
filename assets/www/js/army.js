@@ -418,7 +418,11 @@ function runBattle(cfg){
     '</div>'+
   '</div>';
   /* الأزرار تحت الساحة (مش فوق): العناوين والـHP لوحدهم على حرف الساحة */
-  Q('#bbot').innerHTML='<div class="bacts">'+
+  if(!(S.seen&&S.seen.battleTip)){
+    S.seen=S.seen||{};S.seen.battleTip=1;save();
+    Q('#bbot').innerHTML='<div class="btip">'+icon('skip','sic')+'<span>اضغط «تخطي» عشان تشوف النتيجة على طول</span></div>';
+  }
+  Q('#bbot').innerHTML+='<div class="bacts">'+
       '<button class="btn sm ghost" id="bspd">'+icon('speed','sic')+'<span>عادية</span></button>'+
       '<button class="btn sm ghost" id="bskip">'+icon('skip','sic')+' تخطي</button>'+
     '</div>';
