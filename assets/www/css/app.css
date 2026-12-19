@@ -106,8 +106,10 @@ html[data-theme="day"] #veil{opacity:0}
 /* الشاشة المفتوحة بتحل محل المدينة: المدينة تتشال من الرسم خالص */
 #stage.view-on #citywrap{display:none}
 #view{position:absolute;inset:0;z-index:10;background:linear-gradient(180deg,var(--view-a),var(--view-b));
-  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:8px 12px 10px;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:8px 12px calc(var(--botH) + 14px);
   display:flex;flex-direction:column;animation:fadein .18s ease}
+/* أطفال الشاشة مايتضغطوش — المحتوى الطويل يتمرّر بدل ما يتقص */
+#view>*{flex:0 0 auto}
 @keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 #view>*{flex:0 0 auto}
 
@@ -393,9 +395,12 @@ html[data-theme="day"] #veil{opacity:0}
 
 /* ===== الجيش ===== */
 .armywrap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;align-items:stretch;flex:0 0 auto}
-.armycol #doTrain{position:sticky;bottom:-2px;z-index:3;margin-top:auto}
+.armycol #doTrain{position:static;z-index:3;margin-top:auto}
+@media (max-height:420px){.armycol{gap:4px;padding:6px 8px}.armycol .rng{height:16px}}
 .armycol{background:linear-gradient(180deg,var(--card-a),var(--card-b));border:1px solid var(--line-soft);
-  border-radius:var(--r-md);padding:8px 10px;min-width:0;display:flex;flex-direction:column;gap:5px}
+  border-radius:var(--r-md);padding:8px 10px;min-width:0;display:flex;flex-direction:column;gap:5px;
+  overflow-y:auto;min-height:0;scrollbar-width:none}
+.armycol::-webkit-scrollbar{width:0;height:0}
 .udesc{font-size:var(--fs-1);line-height:1.45;color:var(--dim);overflow-wrap:anywhere}
 .uinfo{background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:9px;padding:4px 8px;display:flex;flex-direction:column;gap:3px}
 @media (max-width:700px){.armywrap{grid-template-columns:1fr 1fr}}
@@ -442,7 +447,7 @@ html[data-theme="day"] #veil{opacity:0}
 .srow .gold{font-weight:700}
 
 /* بطاقات الأبطال */
-.hgrid{grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:7px}
+.hgrid{padding-bottom:12px;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:7px}
 .hslot{width:46px;height:54px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}
 .hslot-n{font-size:var(--fs-1);line-height:1;max-width:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
 .hcard{position:relative;padding:8px 9px;cursor:pointer;border-radius:var(--r-md);
@@ -461,7 +466,8 @@ html[data-theme="day"] #veil{opacity:0}
 .rgrid3.fill>.card{display:flex;flex-direction:column;min-height:0}
 .rlist{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-evenly;min-height:0}
 .rgrid3.fill .stages{flex:1 1 auto;align-content:space-evenly}
-#view>.rgrid3.fill,#view>.cfoot{flex:1 1 auto}
+#view>.rgrid3.fill{flex:1 1 auto}
+#view>.cfoot{flex:0 0 auto}
 .cfoot{display:flex;flex-direction:column;margin-top:8px;min-height:0}
 .cf3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .cstat{background:linear-gradient(180deg,var(--card-a),var(--card-b));border:1px solid var(--line-soft);
@@ -483,7 +489,11 @@ html[data-theme="day"] #veil{opacity:0}
 .stwrap{display:flex;flex-direction:column;height:100%;min-height:100%}
 .stwrap .stkfoot{margin-top:auto}
 /* كارت الزعيم والزرار كتلة واحدة متوسّطة — الفراغ بيتوزّع فوق وتحت مش جوّه الكارت */
-.stbody{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.stbody{flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
+.stbody>*{flex:0 0 auto}
+/* كروت شاشة الزعيم ما تتضغطش — لو المحتوى أطول، الشاشة تتمرّر */
+.stwrap>*{flex:0 0 auto}
+.stwrap{overflow-y:auto}
 /* كارت العدو يلزق في محتواه — الفراغ يروح بينه وبين الزرار مش جوّه الكارت */
 .stwrap .stcard{flex:0 0 auto}
 .stkfoot{position:sticky;bottom:0;margin-top:10px;padding:9px 0 3px;z-index:5;
@@ -527,7 +537,8 @@ html[data-theme="day"] #veil{opacity:0}
 
 /* ===== شاشة الجيش ===== */
 .lbl{font-size:var(--fs-1);color:var(--faint);font-weight:700;letter-spacing:.02em}
-.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.tgrid .tab{min-width:0}
 .tgrid .tab{justify-content:flex-start;padding:0 9px;width:100%;min-height:clamp(26px,6.4vh,30px)}
 .statrow{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:auto;padding-top:4px;border-top:1px solid var(--line-soft)}
 .statrow span{font-size:var(--fs-1);color:var(--dim)}
@@ -545,6 +556,9 @@ input.rng{width:100%;margin:2px 0;accent-color:var(--gold);height:22px}
 .armywrap>.armycol:nth-child(1){grid-area:unit}
 .armywrap>.armycol:nth-child(2){grid-area:qty}
 .armywrap>.armycol{overflow-y:auto;min-height:0;scrollbar-width:none}
+/* أزرار الكمية تنكمش بدل ما تطلع بره العمود على ٣٦٠ */
+.armywrap>.armycol .row{min-width:0;gap:4px;flex-wrap:wrap}
+.armywrap>.armycol .row .btn{min-width:0;flex:0 1 auto;padding:0 5px;white-space:nowrap}
 .armywrap>.armycol::-webkit-scrollbar{width:0;height:0}
 #view>.armywrap{flex:1 1 auto;height:100%;min-height:0;margin-bottom:0}
 .armystrip{grid-area:strip;display:flex;align-items:center;gap:7px;min-width:0;position:relative;z-index:1;
@@ -769,7 +783,7 @@ body.battling #topbar,body.battling #bottombar{display:none!important}
 
 /* الزر الأساسي ثابت تحت، والمحتوى بيتسكرول فوقه من غير ما يتغطى */
 @media (orientation:landscape){
-  #view{padding-bottom:58px!important;box-sizing:border-box!important}
+  #view{padding-bottom:10px!important;box-sizing:border-box!important}
   #view #go{position:fixed!important;bottom:60px!important;left:50%!important;right:auto!important;
     transform:translateX(-50%)!important;margin:0!important;z-index:9!important;
     box-shadow:0 6px 16px rgba(90,60,10,.25)!important}
@@ -1013,3 +1027,8 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
 .nbhead{min-width:0}
 .nbstats{min-width:0;text-align:center;font-size:var(--fs-1);color:var(--dim);line-height:1.5}
 .nbstats b{color:var(--txt);font-weight:800}
+
+/* شاشة الأبطال: آخر صف يبان كإن في محتوى تحت — تلاشي بدل قطع حاد */
+#view:has(.hgrid){-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 24px),rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(180deg,#000 calc(100% - 24px),rgba(0,0,0,0) 100%)}
+#view:has(.hgrid) .hgrid{padding-bottom:28px}

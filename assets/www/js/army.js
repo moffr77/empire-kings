@@ -82,12 +82,19 @@ function openArmy(){setNav("army");
   html+='</div>';
   /* ===== العمود الثاني: الكمية والتدريب ===== */
   html+='<div class="armycol">';
-  html+='<div class="row"><span class="tiny lbl" style="margin:0">الكمية</span><span class="sp"></span><b class="bignum">'+fmt(sel.qty)+'</b></div>';
   if(sel.qty>affordMax)sel.qty=Math.max(1,affordMax);
+  /* الكمية والزراير في سطر واحد — على ٦٤٠×٣٦٠ السطرين الزايدين كانوا بيدفعوا زرار التدريب تحت الشريط */
+  html+='<div class="row" style="gap:5px;align-items:center"><span class="tiny lbl" style="margin:0;flex:none">الكمية</span>'+
+    '<b class="bignum" style="flex:none">'+fmt(sel.qty)+'</b><span class="sp"></span>'+
+    '<button class="btn sm ghost" data-q="-10" style="flex:0 0 auto;padding:0 9px">−10</button>'+
+    '<button class="btn sm ghost" data-q="10" style="flex:0 0 auto;padding:0 9px">+10</button>'+
+    '<button class="btn sm ghost" data-q="max" style="flex:0 0 auto;padding:0 9px">أقصى</button></div>';
   html+='<input id="qty" type="range" min="1" max="'+affordMax+'" value="'+sel.qty+'" dir="ltr" class="rng">';
-  html+='<div class="row" style="gap:5px"><button class="btn sm ghost" data-q="-10" style="flex:1">−10</button><button class="btn sm ghost" data-q="10" style="flex:1">+10</button><button class="btn sm ghost" data-q="max" style="flex:1.3">'+icon('plus','sic')+' الأقصى</button></div>';
-  html+='<div class="costs" style="margin-top:2px">'+Object.keys(c).map(k=>'<span class="cost'+(S.res[k]<c[k]*sel.qty?' no':'')+'">'+icon(k,'ric')+fmt(c[k]*sel.qty)+'</span>').join('')+'</div>';
-  html+='<div class="row" style="gap:6px"><span class="tiny">'+icon('hourglass','sic')+' '+fmtT(trainTimePerUnit(sel.type,sel.tier)*sel.qty)+'</span><span class="sp"></span><span class="tiny">أقصى <b class="gold">'+fmt(affordMax)+'</b></span></div>';
+  /* التكاليف والوقت في سطر واحد — على ٦٤٠×٣٦٠ السطرين كانوا بيدفعوا الزرار يغطي الشريط */
+  html+='<div class="row" style="gap:5px;flex-wrap:wrap;align-items:center;margin-top:2px">'+
+    Object.keys(c).map(k=>'<span class="cost'+(S.res[k]<c[k]*sel.qty?' no':'')+'">'+icon(k,'ric')+fmt(c[k]*sel.qty)+'</span>').join('')+
+    '<span class="sp"></span>'+
+    '<span class="tiny nowrap">'+icon('hourglass','sic')+' '+fmtT(trainTimePerUnit(sel.type,sel.tier)*sel.qty)+'</span></div>';
   const noRoom=(free<=0);
   html+='<button class="btn '+(noRoom?'locked':'green')+' block" id="doTrain" '+((S.tq||noRoom)?'disabled':'')+'>'+
     icon(noRoom?'lock':'sword','sic')+' '+(S.tq?'الطابور مشغول':noRoom?'السعة ممتلئة: طور الثكنات':'درب '+fmt(sel.qty)+' '+TROOP[sel.type].ar)+'</button>';
