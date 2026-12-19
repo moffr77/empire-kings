@@ -1,27 +1,27 @@
-/* ===== سلسلة المهام — أول ١٠ دقايق بتعلّم اللاعب بنفسه ===== */
+/* ===== سلسلة المهام — أول 10 دقايق بتعلّم اللاعب بنفسه ===== */
 'use strict';
 
 const QCHAIN=[
-  {id:'q_train', counter:'trained', need:10,  title:'درّب ١٠ مشاة',
-   goTxt:'افتح الجيش', go:()=>{navTo('army');}, reward:{food:250,wood:150}, rew:'٢٥٠ أكل · ١٥٠ خشب'},
-  {id:'q_wood',  counter:'wood',    need:500, title:'اجمع ٥٠٠ خشب',
-   goTxt:'افتح المنشرة', go:()=>{navTo('city');setTimeout(()=>{try{openBuilding('lumber');}catch(e){}},260);}, reward:{wood:300,stone:200}, rew:'٣٠٠ خشب · ٢٠٠ حجر'},
-  {id:'q_mine',abs:true,  counter:'mine',    need:2,   title:'طوّر منجم الحديد للمستوى ٢',
-   goTxt:'افتح المنجم', go:()=>{navTo('city');try{openBuilding('mine');}catch(e){}}, reward:{ore:200,gold:150}, rew:'٢٠٠ خام · ١٥٠ ذهب'},
+  {id:'q_train', counter:'trained', need:10,  title:'درّب 10 مشاة',
+   goTxt:'افتح الجيش', go:()=>{navTo('army');}, reward:{food:250,wood:150}, rew:'250 أكل · 150 خشب'},
+  {id:'q_wood',  counter:'wood',    need:500, title:'اجمع 500 خشب',
+   goTxt:'افتح المنشرة', go:()=>{navTo('city');setTimeout(()=>{try{openBuilding('lumber');}catch(e){}},260);}, reward:{wood:300,stone:200}, rew:'300 خشب · 200 حجر'},
+  {id:'q_mine',abs:true,  counter:'mine',    need:2,   title:'طوّر منجم الحديد للمستوى 2',
+   goTxt:'افتح المنجم', go:()=>{navTo('city');try{openBuilding('mine');}catch(e){}}, reward:{ore:200,gold:150}, rew:'200 خام · 150 ذهب'},
   {id:'q_raid',  counter:'battles', need:1,   title:'اهجم على معسكر مجاور',
-   goTxt:'افتح الخريطة', go:()=>{navTo('nb');}, reward:{food:400,wood:400}, rew:'٤٠٠ أكل · ٤٠٠ خشب'},
-  {id:'q_castle',abs:true,counter:'castle',  need:2,   title:'ارفع قلعتك للمستوى ٢',
-   goTxt:'افتح القلعة', go:()=>{navTo('city');try{openBuilding('castle');}catch(e){}}, reward:{gems:60}, rew:'٦٠ جوهرة'},
-  {id:'q_barracks',abs:true,counter:'barracks',need:3, title:'طوّر الثكنات للمستوى ٣',
-   goTxt:'افتح الثكنات', go:()=>{navTo('city');try{openBuilding('barracks');}catch(e){}}, reward:{wood:500,stone:300}, rew:'٥٠٠ خشب · ٣٠٠ حجر'},
-  {id:'q_rng',  counter:'trained',  need:15,  title:'درّب ١٥ جندي كمان',
-   goTxt:'افتح الجيش', go:()=>{navTo('army');}, reward:{food:600,gold:300}, rew:'٦٠٠ أكل · ٣٠٠ ذهب'},
-  {id:'q_wall',abs:true, counter:'wall',     need:2,   title:'طوّر السور للمستوى ٢',
-   goTxt:'افتح السور', go:()=>{navTo('city');try{openBuilding('wall');}catch(e){}}, reward:{stone:600,gold:250}, rew:'٦٠٠ حجر · ٢٥٠ ذهب'},
+   goTxt:'افتح الخريطة', go:()=>{navTo('nb');}, reward:{food:400,wood:400}, rew:'400 أكل · 400 خشب'},
+  {id:'q_castle',abs:true,counter:'castle',  need:2,   title:'ارفع قلعتك للمستوى 2',
+   goTxt:'افتح القلعة', go:()=>{navTo('city');try{openBuilding('castle');}catch(e){}}, reward:{gems:60}, rew:'60 جوهرة'},
+  {id:'q_barracks',abs:true,counter:'barracks',need:3, title:'طوّر الثكنات للمستوى 3',
+   goTxt:'افتح الثكنات', go:()=>{navTo('city');try{openBuilding('barracks');}catch(e){}}, reward:{wood:500,stone:300}, rew:'500 خشب · 300 حجر'},
+  {id:'q_rng',  counter:'trained',  need:15,  title:'درّب 15 جندي كمان',
+   goTxt:'افتح الجيش', go:()=>{navTo('army');}, reward:{food:600,gold:300}, rew:'600 أكل · 300 ذهب'},
+  {id:'q_wall',abs:true, counter:'wall',     need:2,   title:'طوّر السور للمستوى 2',
+   goTxt:'افتح السور', go:()=>{navTo('city');try{openBuilding('wall');}catch(e){}}, reward:{stone:600,gold:250}, rew:'600 حجر · 250 ذهب'},
   {id:'q_gold',abs:true, counter:'gold',     need:1,   title:'ابنِ منجم الذهب',
-   goTxt:'افتح منجم الذهب', go:()=>{navTo('city');setTimeout(()=>{try{openBuilding('gold');}catch(e){toast('منجم الذهب في شمال غرب المدينة','bad');}},260);}, reward:{wood:700,stone:500}, rew:'٧٠٠ خشب · ٥٠٠ حجر'},
+   goTxt:'افتح منجم الذهب', go:()=>{navTo('city');setTimeout(()=>{try{openBuilding('gold');}catch(e){toast('منجم الذهب في شمال غرب المدينة','bad');}},260);}, reward:{wood:700,stone:500}, rew:'700 خشب · 500 حجر'},
   {id:'q_hero',abs:true, counter:'stage',    need:1,   title:'اكسب أول مرحلة أبطال',
-   goTxt:'افتح الأبطال', go:()=>{navTo('heroes');}, reward:{gems:80}, rew:'٨٠ جوهرة'}
+   goTxt:'افتح الأبطال', go:()=>{navTo('heroes');}, reward:{gems:80}, rew:'80 جوهرة'}
 ];
 
 function qCounters(){

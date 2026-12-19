@@ -874,7 +874,7 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
 .howtxt .muted{font-size:var(--fs-2);line-height:1.55}
 
 .howgrid{display:flex;flex-direction:column}
-/* الشاشات الواسعة: نفس الشبكة ٢×٢ عشان الصفحة ما تبقاش سطر طويل وفاضي */
+/* الشاشات الواسعة: نفس الشبكة 2×2 عشان الصفحة ما تبقاش سطر طويل وفاضي */
 @media (min-width:900px){
   .howgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
   .howstep{margin-bottom:0;padding:14px;gap:13px}
@@ -884,7 +884,7 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
   .howtxt b{font-size:16px}
   .howtxt .muted{font-size:13px}
 }
-/* صفحة كيف تلعب على الشاشات القصيرة: الأربع خطوات في شبكة ٢×٢ كلها تبان */
+/* صفحة كيف تلعب على الشاشات القصيرة: الأربع خطوات في شبكة 2×2 كلها تبان */
 @media (orientation:landscape) and (max-height:400px){
   #view .vhead{margin-bottom:4px}
   #view .vhead h2{font-size:14px}
@@ -915,9 +915,9 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
 .ql-rew .sic{width:12px;height:12px}
 @media (orientation:landscape) and (max-height:400px){ .how-note{display:none} }
 
-/* أرقام الموارد أكبر على الشاشات الواسعة — الصفر العربي «٠» نقطة، فبيحتاج حجم أكبر عشان يبان */
+/* أرقام الموارد أكبر على الشاشات الواسعة — الصفر العربي «0» نقطة، فبيحتاج حجم أكبر عشان يبان */
 @media (min-width:700px){ .res{font-size:15px!important} .res .ric{width:14px;height:14px} }
-/* الصفر العربي «٠» نقطة — نوسّع المسافة بين الأرقام عشان ما يتقروش كنقط حذف */
+/* الصفر العربي «0» نقطة — نوسّع المسافة بين الأرقام عشان ما يتقروش كنقط حذف */
 #resbar .res b{font-weight:800}
 @media (min-width:1100px){ .res{font-size:16px!important} }
 /* ===== لوحة نتيجة المعركة ===== */
@@ -954,3 +954,19 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
   .bres-card .sh-foot{padding-top:3px!important}
   .bres-card .sh-foot .btn{min-height:30px!important;font-size:12px!important}
 }
+
+/* صفوف نتيجة الغارة: الليبل جنب الرقم، مفيش فراغ في النص */
+.rrowx{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--dim)}
+.rrowx b{color:var(--txt);font-size:12.5px;font-weight:800}
+.rrowx b.bad{color:#ff9d8c}
+.rrowx .sep{color:var(--line);font-weight:400;margin:0 2px}
+
+/* تلميح الخريطة: بيل بخلفية صلبة عشان يتقري على أي أرض */
+#maphint{background:rgba(12,9,5,.88)!important;color:#f6e3b6!important;
+  border:1px solid rgba(216,169,79,.45)!important;box-shadow:0 3px 12px rgba(0,0,0,.45)!important;
+  font-weight:700!important}
+
+/* بوكس القرار في نتيجة الغارة: الرقم كامل + سطر صغير تحته */
+.rbox{display:flex;flex-direction:column;gap:1px;padding:4px 9px!important}
+.rbox b{font-size:15px;line-height:1.1}
+.rbox i{font-style:normal;font-size:10.5px;color:var(--dim);line-height:1.25}

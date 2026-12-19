@@ -104,7 +104,7 @@ function openWorld(){setNav("nb");
     '<div id="zbar" style="display:flex;gap:4px;align-items:center;margin-inline-start:8px">'+
     '<button class="btn sm ghost" id="zin">'+icon('plus','sic')+'تكبير</button><button class="btn sm ghost" id="zout">− تصغير</button></div>'+
     '<span class="sp"></span>'+
-    '<span class="chip">أراضيك: قلعتك + '+ar((S.world||[]).filter(x=>x.taken).length)+' من '+ar((S.world||[]).length)+'</span>'+
+    '<span class="chip">أراضيك: '+ar((S.world||[]).filter(x=>x.taken).length)+' من '+ar((S.world||[]).length)+'</span>'+
     (function(){const n=(S.world||[]).filter(x=>x.taken).length;if(!n)return '';
       const inc=incomePerHour();let tot=0;for(const k in inc)tot+=inc[k];
       return '<span class="chip gold" style="margin-inline-start:4px">دخل '+fmt(tot)+'/س</span>';})()+
@@ -515,7 +515,7 @@ function openSpot(id){
     S.stamina=Math.max(0,(S.stamina||0)-10);
     S.marchBoost=true;
     sendMarch(sp.id);closeSheet();
-    toast('الغنيمة اتضاعفت — ١٠ ستامينا','good');
+    toast('الغنيمة اتضاعفت — 10 ستامينا','good');
   };
 }
 function sendMarch(id){

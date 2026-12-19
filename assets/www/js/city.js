@@ -335,7 +335,7 @@ function openBuilding(key){setNav("city");
     const nx2=lv+1;
     if(nx2<=25){
       const opens=Object.keys(BLD).filter(k=>BLD[k].unlock===nx2).map(k=>BLD[k].ar);
-      stats.push(['المستوى '+ar(nx2)+' بيفتح',opens.length?opens.join(' · '):'+٢٪ إنتاج وحد جيش أكبر']);
+      stats.push(['المستوى '+ar(nx2)+' بيفتح',opens.length?opens.join(' · '):'+2٪ إنتاج وحد جيش أكبر']);
     }
   }
   if(key==='academy'){stats.push(['أقصى تير جنود',ar(maxTier())]);}

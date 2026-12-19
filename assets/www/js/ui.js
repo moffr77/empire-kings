@@ -89,7 +89,7 @@ function renderTop(){
   let h='';
   RESK.forEach(k=>{
     const v=S.res[k];
-    // الشريط العلوي: اختصار بالكلام («٧ آلاف») لأن سلسلة أصفار «٠٠٠» بتتشاف «...»
+    // الشريط العلوي: اختصار بالكلام («7 آلاف») لأن سلسلة أصفار «000» بتتشاف «...»
     const num=fmtBar(v);
     h+='<div class="res'+(v<inc[k]*0.2?' low':'')+'" data-res="'+k+'">'+icon(k,'ric')+'<b>'+num+'</b></div>';
   });
@@ -185,12 +185,12 @@ function openMore(){setNav("more");
 }
 
 const QUESTS=[
-  {id:'q_build',ar:'طوّر ٣ مباني',need:3,get:()=>S.stats.built,reward:40},
-  {id:'q_train',ar:'درّب ٥٠ جندي',need:50,get:()=>S.stats.trained,reward:40},
+  {id:'q_build',ar:'طوّر 3 مباني',need:3,get:()=>S.stats.built,reward:40},
+  {id:'q_train',ar:'درّب 50 جندي',need:50,get:()=>S.stats.trained,reward:40},
   {id:'q_win',ar:'اكسب معركة على جار',need:1,get:()=>S.stats.wins,reward:60},
   {id:'q_stage',ar:'أكمل مرحلة أبطال',need:1,get:()=>S.stage||0,reward:30},
   {id:'q_res',ar:'ابدأ بحثًا في الأكاديمية',need:1,get:()=>Object.keys(S.res_nodes).reduce((a,k)=>a+(S.res_nodes[k]||0),0),reward:25},
-  {id:'q_castle',ar:'وصّل القلعة للمستوى ٥',need:5,get:()=>S.bld.castle||1,reward:80}
+  {id:'q_castle',ar:'وصّل القلعة للمستوى 5',need:5,get:()=>S.bld.castle||1,reward:80}
 ];
 function openQuests(){setNav("");
   let html='<div class="vhead">'+backBtn()+'<h2>المهام</h2><span class="sp"></span><span class="chip">'+icon('gem','sic')+' '+fmt(S.gems)+'</span></div>';
@@ -247,7 +247,7 @@ function openReports(){setNav("");
         (r.enemy?'<span class="chip" style="font-size:11px">حامية '+r.enemy+'</span>':'')+
         (r.skill?'<span class="chip" style="font-size:11px">مهارة: '+r.skill+'</span>':'')+'</div>';
       if(r.loot)html+='<div class="costs" style="margin-top:5px">'+Object.keys(r.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(r.loot[k])+'</span>').join('')+'</div>';
-      html+='<div class="row" style="margin-top:5px;gap:6px"><span class="tiny">خسائرك</span><b style="font-size:١١px;color:'+(tot?'#ff9d8c':'#8fe07a')+'">'+ar(tot)+' جندي</b><span class="sp"></span>'+(r.win?'<span class="tiny" style="color:#8fe07a">قتلت '+ar(r.enemy||0)+'</span>':'')+'</div>';
+      html+='<div class="row" style="margin-top:5px;gap:6px"><span class="tiny">خسائرك</span><b style="font-size:11px;color:'+(tot?'#ff9d8c':'#8fe07a')+'">'+ar(tot)+' جندي</b><span class="sp"></span>'+(r.win?'<span class="tiny" style="color:#8fe07a">قتلت '+ar(r.enemy||0)+'</span>':'')+'</div>';
       if(tot)html+='<div class="costs" style="margin-top:4px">'+TROOPK.filter(t=>r.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(r.lost[t])+'</span>').join('')+'</div>';
       html+='</div>';
     }else{
@@ -380,7 +380,7 @@ function offlineGains(){
     if((S.shieldUntil||0)<until){S.shieldUntil=until;grace=true;}
   }
   const txt=Object.keys(gain).map(k=>fmt(gain[k])+' '+RES[k].ar).join(' · ');
-  setTimeout(()=>toast('أهلًا بعودتك! جمعت '+txt+(grace?' · عندك ١٠ دقايق هدوء قبل أي غارة':''),'good'),700);
+  setTimeout(()=>toast('أهلًا بعودتك! جمعت '+txt+(grace?' · عندك 10 دقايق هدوء قبل أي غارة':''),'good'),700);
 }
 
 let hintSnooze=false;
@@ -422,7 +422,7 @@ function renderHint(){
     h.classList.remove('hidden');
     return;
   }else if(!S.bld.barracks||S.stats.built<1){
-    msg='<span class="stepb">٢</span> اضغط على القلعة في نص المدينة وطوّرها';
+    msg='<span class="stepb">2</span> اضغط على القلعة في نص المدينة وطوّرها';
     h.className='';
     h.innerHTML=msg;
     h.onclick=null;
@@ -442,7 +442,7 @@ function renderHint(){
     h.classList.remove('hidden');
     return;
   }else if((S.stage||0)<1){
-    msg='<span class="stepb">٤</span> جرّب «الأبطال» وابدأ حملة المراحل';
+    msg='<span class="stepb">4</span> جرّب «الأبطال» وابدأ حملة المراحل';
     h.className='';
     h.innerHTML=msg;
     h.onclick=()=>navTo('heroes');

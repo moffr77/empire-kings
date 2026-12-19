@@ -19,47 +19,39 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.13';
+const APP_VER='0.9.16';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
-const AR_D='٠١٢٣٤٥٦٧٨٩';
-function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
+const AR_D='٠١٢٣٤٥٦٧٨٩';   /* محفوظ للتوافق — الواجهة بقت بأرقام لاتينية */
+function ar(v){return String(v);}
 /* كسر رقمي معزول اتجاهيًا: يمنع قلب «3 / 24» في السياق العربي */
 function frac(a,b){return '<span dir="ltr" style="display:inline-block">'+a+' / '+b+'</span>';}
 /* قاعدة الأرقام الموحدة في اللعبة كلها:
-   أقل من ١٠٬٠٠٠ = رقم كامل بفاصل «٩٨٤ / ١٬٣٠٠» · أكبر = «١٠٣ ألف» · مليون وطالع = «٢ مليون» */
+   أقل من 10,000 = رقم كامل بفاصل «984 / 1,300» · أكبر = «103 ألف» · مليون وطالع = «2 مليون» */
 function fmt(n){
   n=Math.round(Number(n)||0);
-  const a=Math.abs(n);
-  const sg=n<0?'−':'';
-  /* الألف الكاملة بتتكتب بالكلام: «٢٬٠٠٠» بتتقري «٢...» لأن الصفر العربي نقطة في الحجم الصغير */
-  if(a>=1000&&a%1000===0)return fmtBar(a);
-  if(a<10000)return sg+ar(String(a).replace(/\B(?=(\d{3})+(?!\d))/g,'٬'));
-  if(a<995000)return sg+ar(Math.round(a/1000))+' ألف';
-  if(a<995e6)return sg+ar(Math.round(a/1e6))+' مليون';
-  return sg+ar(Math.round(a/1e9))+' مليار';
+  const a=Math.abs(n), sg=n<0?'-':'';
+  if(a<10000)return sg+String(a).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  if(a<995000)return sg+Math.round(a/1000)+'K';
+  if(a<995e6)return sg+(Math.round(a/1e5)/10).toFixed(1).replace(/\.0$/,'')+'M';
+  return sg+(Math.round(a/1e8)/10).toFixed(1).replace(/\.0$/,'')+'B';
 }
-/* اختصار للشريط العلوي: الصفر العربي «٠» بيتشبه بالنقطة، فسلسلة أصفار بتتشاف «...».
-   فبنكتب الوحدات بالكلام: «٧ آلاف» بدل «٧٠٠٠»، والرقم الدقيق في لوحة المورد نفسها. */
-function fmtBar(n){
-  /* الاختصار بالكلام — للشريط العلوي والخانات الضيقة بس */
+
+/* اختصار للشريط العلوي: الصفر العربي «0» بيتشبه بالنقطة، فسلسلة أصفار بتتشاف «...».
+   فبنكتب الوحدات بالكلام: «7 آلاف» بدل «7000»، والرقم الدقيق في لوحة المورد نفسها. */
+/* رقم كامل بالفواصل — للبوكسات اللي القرار بيتبني عليها (مفيش اختصار) */
+function fmtFull(n){
   n=Math.round(Number(n)||0);
-  const a=Math.abs(n);
-  const sg=n<0?'−':'';
-  if(a<1000)return sg+ar(a);
-  if(a<995000){
-    const k=a/1000, r=Math.round(k);
-    if(Math.abs(k-r)<0.05){
-      let w=' ألف';
-      if(r>=3&&r<=10)w=' آلاف';
-      return sg+ar(r)+w;
-    }
-    if(a>=100000)return sg+ar(Math.round(k))+' ألف';
-    return sg+ar(String(Math.round(k*10)/10))+' ألف';
-  }
-  const m=a/1e6;
-  if(Math.abs(m-Math.round(m))<0.05)return sg+ar(Math.round(m))+' مليون';
-  return sg+ar(String(Math.round(m*10)/10))+' مليون';
+  return (n<0?'-':'')+String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 }
+function fmtBar(n){
+  /* الاختصار — للشريط العلوي والخانات الضيقة */
+  n=Math.round(Number(n)||0);
+  const a=Math.abs(n), sg=n<0?'-':'';
+  if(a<1000)return sg+String(a);
+  if(a<995000){const k=a/1000;return sg+(k<10?(Math.round(k*10)/10).toFixed(1).replace(/\.0$/,''):String(Math.round(k)))+'K';}
+  const m=a/1e6;return sg+(m<10?(Math.round(m*10)/10).toFixed(1).replace(/\.0$/,''):String(Math.round(m)))+'M';
+}
+
 
 /* fmtS: أرقام القوة/النتائج (مش تكاليف) — بتتكتب بالكلام لما تكبر عشان تتقري */
 function fmtS(n){return fmt(n);}
@@ -133,12 +125,12 @@ const BLD={
     base:{wood:900,stone:700,gold:500},bt:80,unlock:12},
   watchtower:{ar:'برج المراقبة',desc:'ينذر بالهجوم ويقلل قوة العدو',max:25,gx:10.4,gy:2.2,w:1.3,d:1.3,h:2.0,
     base:{wood:500,stone:900,gold:250},bt:60,unlock:8},
-  /* ===== ٣ مباني جديدة — كل واحد تأثيره رقمي وبيبان في شاشة تانية ===== */
-  market:{ar:'السوق',desc:'التجار يزودوا دخل الذهب ٦٪ لكل مستوى',max:25,gx:9.8,gy:4.0,w:1.6,d:1.4,h:1.0,
+  /* ===== 3 مباني جديدة — كل واحد تأثيره رقمي وبيبان في شاشة تانية ===== */
+  market:{ar:'السوق',desc:'التجار يزودوا دخل الذهب 6٪ لكل مستوى',max:25,gx:9.8,gy:4.0,w:1.6,d:1.4,h:1.0,
     base:{wood:800,stone:500,gold:300},bt:55,unlock:2},
-  smith:{ar:'الحدّاد',desc:'يزوّد هجوم الجيش ٣٪ لكل مستوى',max:25,gx:11.4,gy:2.0,w:1.5,d:1.4,h:1.0,
+  smith:{ar:'الحدّاد',desc:'يزوّد هجوم الجيش 3٪ لكل مستوى',max:25,gx:11.4,gy:2.0,w:1.5,d:1.4,h:1.0,
     base:{wood:700,stone:800,gold:350},bt:60,unlock:3},
-  beacon:{ar:'برج النار',desc:'يقوّي دفاع المدينة ٥٪ لكل مستوى',max:25,gx:7.4,gy:1.7,w:1.3,d:1.3,h:1.4,
+  beacon:{ar:'برج النار',desc:'يقوّي دفاع المدينة 5٪ لكل مستوى',max:25,gx:7.4,gy:1.7,w:1.3,d:1.3,h:1.4,
     base:{wood:600,stone:900,gold:250},bt:65,unlock:4}
 };
 const BLDK=Object.keys(BLD);
@@ -216,7 +208,7 @@ function freshState(){
   };
 }
 /* بنختم وقت الحفظ في S.ts — عليه بيتحسب دخل الغياب. من غيره اللعبة كانت
-   بتحسب الغياب من لحظة إنشاء الحفظ، يعني كل فتحة تدي ٨ ساعات موارد */
+   بتحسب الغياب من لحظة إنشاء الحفظ، يعني كل فتحة تدي 8 ساعات موارد */
 function save(){try{S.ts=now();localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 function load(){
   try{
@@ -233,7 +225,7 @@ function load(){
     if(typeof S.stamina!=='number'||!isFinite(S.stamina))S.stamina=40;
     if(typeof S.marchBoost!=='boolean')S.marchBoost=false;
     if(!S.medals)S.medals={};
-    /* migration: أي حفظ قديم (٠٫٨ وأقدم) بيتكمل بالحقول الجديدة بدل ما اللعبة تقع */
+    /* migration: أي حفظ قديم (0.8 وأقدم) بيتكمل بالحقول الجديدة بدل ما اللعبة تقع */
     const fresh=freshState();
     if(!S.bld)S.bld={};
     BLDK.forEach(k=>{if(typeof S.bld[k]!=='number')S.bld[k]=0;});
