@@ -248,7 +248,8 @@ html[data-theme="day"] #veil{opacity:0}
 .btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
   color:var(--gold-l);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .btn.gold{background:linear-gradient(180deg,#ffeec2,#d8a94f 55%,#a9741f);color:#1e1403;border-color:#ffe6b8}
-.btn.green{background:linear-gradient(180deg,#9ae9a4,#3f9a45 58%,#256b2a);color:#04170a;border-color:#c8f5b6}
+/* 0.9.31: مفيش أزرار خضرا — التأكيد في اللعبة ذهبي. الاسم .green فاضل للتوافق بس. */
+.btn.green{background:linear-gradient(180deg,#ffeec2,#d8a94f 55%,#a9741f);color:#1e1403;border-color:#ffe6b8}
 .btn.red{background:linear-gradient(180deg,#f0a08c,#a8342a 58%,#6f1f16);color:#fff0ea;border-color:#e79a8a}
 .btn.locked,.btn[disabled],.btn.off{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
   color:var(--faint);border:1px solid var(--line-soft);box-shadow:none;filter:none;pointer-events:none}
@@ -447,9 +448,10 @@ html[data-theme="day"] #veil{opacity:0}
 .hcard{position:relative;padding:8px 9px;cursor:pointer;border-radius:var(--r-md);
   background:linear-gradient(180deg,var(--card-a),var(--card-b));border:1px solid var(--line-soft)}
 .hcard.on{border-color:var(--line);box-shadow:inset 0 0 18px rgba(216,169,79,.14)}
-.hadd{position:absolute;bottom:6px;left:6px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);
-  background:rgba(0,0,0,.45);color:var(--gold-l);font-size:13px;font-weight:800;display:grid;place-items:center;line-height:1}
-.hadd.on{background:linear-gradient(180deg,#2f7a3a,#1b4a24);border-color:var(--good);color:#e6ffe0}
+.hadd{position:absolute;bottom:6px;left:6px;width:24px;height:24px;border-radius:50%;border:1.4px solid #ffe6b8;
+  background:linear-gradient(180deg,#ffeec2,#d8a94f 55%,#a9741f);color:#1e1403;font-size:14px;font-weight:900;
+  display:grid;place-items:center;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.hadd.on{background:linear-gradient(180deg,#fff6dc,#e6c268 55%,#b98a2a);border-color:#fff3cf;color:#1e1403}
 .hav{display:inline-block;border-radius:50%;border:1px solid var(--line);overflow:hidden;flex:0 0 auto;
   box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .hav-b{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.45)}
@@ -480,8 +482,10 @@ html[data-theme="day"] #veil{opacity:0}
 @media (max-width:520px){.sgrid{grid-template-columns:1fr}}
 .stwrap{display:flex;flex-direction:column;height:100%;min-height:100%}
 .stwrap .stkfoot{margin-top:auto}
-/* كارت العدو بيكبر ويملا الفراغ بدل ما يفضل فاضي تحت الزرار */
-.stwrap .stcard{flex:1 1 auto}
+/* كارت الزعيم والزرار كتلة واحدة متوسّطة — الفراغ بيتوزّع فوق وتحت مش جوّه الكارت */
+.stbody{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:0}
+/* كارت العدو يلزق في محتواه — الفراغ يروح بينه وبين الزرار مش جوّه الكارت */
+.stwrap .stcard{flex:0 0 auto}
 .stkfoot{position:sticky;bottom:0;margin-top:10px;padding:9px 0 3px;z-index:5;
   background:linear-gradient(180deg,transparent,var(--sheet-b) 34%)}
 .ricb{width:30px;height:30px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;
@@ -542,7 +546,7 @@ input.rng{width:100%;margin:2px 0;accent-color:var(--gold);height:22px}
 .armywrap>.armycol:nth-child(2){grid-area:qty}
 .armywrap>.armycol{overflow-y:auto;min-height:0;scrollbar-width:none}
 .armywrap>.armycol::-webkit-scrollbar{width:0;height:0}
-#view>.armywrap{flex:1 1 auto;min-height:0;margin-bottom:0}
+#view>.armywrap{flex:1 1 auto;height:100%;min-height:0;margin-bottom:0}
 .armystrip{grid-area:strip;display:flex;align-items:center;gap:7px;min-width:0;position:relative;z-index:1;
   background:linear-gradient(180deg,var(--card-a),var(--card-b));border:1px solid var(--line-soft);
   border-radius:var(--r-md);padding:4px 7px;min-height:40px}

@@ -220,7 +220,7 @@ function openStage(i){
     '<div class="tiny" style="margin-top:3px;line-height:1.55;color:'+dc+'">محتاج '+ar(3)+' نجوم بقوة '+fmtFull(t3)+' عشان تعدّي — '+tip+'</div>'+
     (st.boss?'<div class="tiny" style="margin-top:4px;line-height:1.5;color:#8a5a10;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+
       'مكافأة الزعيم: '+st.boss.trophy+' · '+fmt(st.medals)+' ميدالية · '+fmt(st.gems)+' جوهرة</div>':'')+'</div>';
-  html+='<div class="stkfoot"><button class="btn block" id="fight">ابدأ المعركة</button></div>';
+  html+='<div class="stkfoot"><button class="btn block" id="fight">ابدأ المعركة</button></div></div></div>';
   renderView(html);
   Q('#fight').onclick=()=>heroBattle(i);
 }
