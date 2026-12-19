@@ -19,22 +19,47 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.22';
+const APP_VER='0.9.23';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 const AR_SEP='٬';            /* فاصل الآلاف العربي */
 /* كل رقم اللاعب بيشوفه بيتحوّل هنا — مفيش رقم لاتيني على أي شاشة */
-function toAr(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]);}
+function toAr(v){return String(v).replace(/(\d)\.(\d)/g,'$1\u066B$2').replace(/[0-9]/g,d=>AR_D[+d]);}
 function ar(v){return toAr(v);}
 /* ===== شبكة أمان الأرقام =====
    أي نص بيوصل للاعب لازم يبقى عربي-هندي، حتى لو حد كتب رقم لاتيني في سترينج.
    بتمشي على كل text node بعد أي رسم وبتستبدل [0-9] و«%»، وبتتخطى [data-lat] والـinputs. */
 const AR_OBS_SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,SVG:1};
+const AR_RUN=/\u00D7?[\u0660-\u0669]+(?:[.\u066B\u066C][\u0660-\u0669]+)*/g;
 function arFixText(node){
-  const t=node.nodeValue;
+  let t=node.nodeValue;
   if(!t)return;
-  if(t.indexOf('%')<0&&!/[0-9]/.test(t))return;
-  node.nodeValue=t.replace(/[0-9]/g,d=>AR_D[+d]).replace(/%/g,'٪');
+  if(t.indexOf('%')<0&&!/[0-9]/.test(t)&&!/[\u0660-\u0669]/.test(t))return;
+  t=t.replace(/(\d)\.(\d)/g,'$1\u066B$2').replace(/[0-9]/g,d=>AR_D[+d]).replace(/%/g,'٪')
+     .replace(/([\u0660-\u0669])\.([\u0660-\u0669])/g,'$1\u066B$2');
+  if(t!==node.nodeValue)node.nodeValue=t;
+  /* الأرقام بتتلف في span.num عشان تكبر وتبقى أتقل بصريًا من النص حواليها */
+  const par=node.parentElement;
+  if(!par||par.classList.contains('num'))return;
+  if(par.tagName==='SCRIPT'||par.tagName==='STYLE')return;
+  if(!/[\u0660-\u0669]/.test(t))return;
+  AR_RUN.lastIndex=0;
+  if(!AR_RUN.test(t))return;
+  AR_RUN.lastIndex=0;
+  const frag=document.createDocumentFragment();
+  let last=0,m;
+  while((m=AR_RUN.exec(t))){
+    if(m.index>last)frag.appendChild(document.createTextNode(t.slice(last,m.index)));
+    const sp=document.createElement('span');
+    sp.className='num';
+    const big=par.matches&&par.matches('.nbstats b,.sh-body .row b,.row b.dec,.nbstats .gold');
+    sp.style.cssText='font-size:'+(big?'1.55em':'1.32em')+';font-weight:700;line-height:1;display:inline-block;vertical-align:-.06em';
+    sp.textContent=m[0];
+    frag.appendChild(sp);
+    last=m.index+m[0].length;
+  }
+  if(last<t.length)frag.appendChild(document.createTextNode(t.slice(last)));
+  if(node.parentNode)node.parentNode.replaceChild(frag,node);
 }
 function arFixNode(root){
   if(!root)return;
@@ -42,9 +67,11 @@ function arFixNode(root){
   if(root.nodeType!==1)return;
   if(AR_OBS_SKIP[root.tagName])return;
   if(root.dataset&&'lat' in root.dataset)return;
-  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+  /* بنجمع النصوص الأول: التعديل أثناء المرور بالـTreeWalker بيخلي المرور يتخطى عُقد */
+  const nodes=[];const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
   let n;
-  while((n=w.nextNode()))arFixText(n);
+  while((n=w.nextNode()))nodes.push(n);
+  for(const t of nodes)arFixText(t);
 }
 function arDigitsWatch(){
   arFixNode(document.body);

@@ -979,6 +979,14 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
 .rbox i{font-style:normal;font-size:10.5px;color:var(--dim);line-height:1.25}
 
 /* لوحة اختيار وسط الشاشة (مش شيت من تحت) */
+/* ===== الأرقام ===== */
+/* كل رقم في الواجهة بيلف في span.num: أكبر من النص حواليه وأتقل، و«٠/٥» بتتقري */
+.num{font-size:1.3em;font-size:max(1.3em,14.5px);font-weight:700;line-height:1;letter-spacing:.01em;
+  font-variant-numeric:tabular-nums;display:inline-block;vertical-align:-.06em}
+/* أرقام القرار (قوة/غنيمة/مضاعفات) أكبر بدرجة */
+.nbstats b .num,.sh-body .row b .num{font-size:1.5em;font-size:max(1.5em,17px)}
+.nbstats b,.sh-body .row b{font-size:1.08em}
+
 /* مودال متوسّط رأسيًا: الحاوية بتتوسّط والورقة بتاخد نفس الفراغ فوق وتحت */
 #sheetwrap.mid{align-items:center}
 #sheetwrap.mid #sheet{background:none;border:0;box-shadow:none;width:100%;max-width:none;
