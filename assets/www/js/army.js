@@ -851,12 +851,23 @@ function resolveBattle(st,win){
   return {win:win,loot:loot,lost:lost,nb:nb,a0:st.a0,p0:st.p0,revenge:revBonus,shave:shave,dFrac:(st.dHpMax?st.dHp/st.dHpMax:0)};
 }
 
+/* الحكم النصي بيتحسب من نفس الرقمين اللي على الشاشة، ومستحيل يقول «أعلى» والرقم أقل.
+   الفوز/الخسارة جايين من محاكاة المعركة (تشكيل وأرض ومهارة) مش من مقارنة رقمين،
+   فالجملة بتوصف الفرق العددي بس، والحكم في الهيدر. */
+function verdictLine(a0,p0){
+  a0=Math.max(1,Math.round(a0||1));p0=Math.max(1,Math.round(p0||1));
+  const r=a0/p0;
+  if(Math.abs(r-1)<0.01)return {dir:'eq',pct:0,txt:'قوة الجيش والحامية متساوية تقريبًا — الفرق بيحسمه التشكيل والأرض والمهارة.'};
+  if(r>1){const p=Math.round((r-1)*100);return {dir:'up',pct:p,txt:'قوة الجيش أعلى من الحامية بـ'+ar(p)+'٪'};}
+  const p=Math.round((1-r)*100);return {dir:'down',pct:p,txt:'قوة الجيش أقل من الحامية بـ'+ar(p)+'٪'};
+}
 function showBattleResult(res){
   const box=Q('#bres');
   if(!box)return;
   box.classList.remove('hidden');
   const p0=Math.max(1,res.p0||(res.nb&&res.nb.might)||1), a0=Math.max(1,res.a0||armyPower());
   const eLoss=Math.round((1-(res.dFrac==null?1:res.dFrac))*100);
+  const vl=verdictLine(a0,p0);
   const lostN=Object.keys(res.lost).reduce((a,k)=>a+res.lost[k],0);
   /* لوحة نتيجة واحدة: رأس + قوة + غنيمة + خسائر + زرار */
   let h='<div class="sheet bres-card" style="width:min(520px,96%);max-height:calc(100% - 8px);border-radius:16px;border:1.6px solid var(--line)">'+
@@ -867,8 +878,8 @@ function showBattleResult(res){
     '</div>'+
     '<div class="sh-body" style="padding-top:6px">';
   h+='<div class="sgrid" style="margin-top:0;gap:5px">'+
-    '<div class="sbox" style="padding:2px 7px"><span>قوة الجيش</span><b class="gold" style="font-size:13px">'+fmtFull(a0)+'</b></div>'+
-    '<div class="sbox" style="padding:2px 7px"><span>قوة الحامية</span><b class="gold" style="font-size:13px">'+fmtFull(p0)+'</b></div></div>';
+    '<div class="sbox" style="padding:2px 7px"><span>قوة الجيش قبل المعركة</span><b class="gold" style="font-size:13px">'+fmtFull(a0)+'</b></div>'+
+    '<div class="sbox" style="padding:2px 7px"><span>قوة الحامية قبل المعركة</span><b class="gold" style="font-size:13px">'+fmtFull(p0)+'</b></div></div>';
   if(res.shave>0){
     h+='<div class="tiny" style="margin-top:5px;color:#ffd98a;font-weight:800">'+icon('hammer','sic')+' أسرى من القرية قصّروا طابور البناء '+fmtT(res.shave)+'</div>';
   }
@@ -883,9 +894,8 @@ function showBattleResult(res){
     '<div class="tiny bres-enemy">العدو خسر '+ar(eLoss)+'٪ من قواته</div>'+
     '<div class="bres-sec" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><div class="bres-lab" style="margin:0">'+icon('helmet','sic')+'خسائرك</div>'+
     '<div class="costs" style="margin:0;flex:1 1 auto;justify-content:flex-start">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny" style="color:#8fe07a">بدون خسائر</span>')+'</div></div>'+
-    (window.innerHeight>430?('<div class="tiny" style="margin-top:6px;line-height:1.6">'+(res.win
-      ?'قوة الجيش كانت أعلى من الحامية بـ'+ar(Math.round((a0/Math.max(1,p0)-1)*100))+'٪ — كمل على الأهداف اللي حواليها.'
-      :'قوة الجيش كانت '+ar(Math.round(a0/Math.max(1,p0)*100))+'٪ من الحامية — ناقصة '+ar(Math.max(0,Math.round((1-a0/Math.max(1,p0))*100)))+'٪. درّب جيش أكبر أو اختار هدف أضعف.')+'</div>'):'');
+    (window.innerHeight>430?('<div class="tiny" style="margin-top:6px;line-height:1.6">'+vl.txt+
+      (res.win?' — التشكيل والأرض كسبوا المعركة.':' — درّب جيش أكبر أو اختار هدف أضعف.')+'</div>'):'');
   h+='</div><div class="sh-foot" style="padding-top:4px"><button class="btn block" id="bback">عودة للمدينة</button></div></div>';
   box.innerHTML=h;
   Q('#bback').onclick=()=>{closeView();renderAll();};

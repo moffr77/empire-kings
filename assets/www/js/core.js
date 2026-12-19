@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.25';
+const APP_VER='0.9.26';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 const AR_SEP='٬';            /* فاصل الآلاف العربي */
@@ -210,6 +210,14 @@ const CASTLE_REQ={
 function cost(b,lvl){
   const d=BLD[b], f=Math.pow(1.42,lvl-1), out={};
   for(const k in d.base) out[k]=Math.round(d.base[k]*f/10)*10;
+  /* من مستوى ١٣ وطالع: الخام والحجر بيبقوا العنق الحقيقي —
+     إنتاجهم أبطأ من الطعام والخشب، والغارة هي اللي بتغطي الفرق. */
+  if(lvl>=13){
+    /* خام إضافي من مستوى ١٣: إنتاجه أبطأ مورد في اللعبة، والغارة بقت مصدره الأساسي */
+    const addOre=Math.round((out.wood||0)*0.55/10)*10;
+    out.ore=(out.ore||0)+addOre;
+    if(out.stone)out.stone=Math.round(out.stone*1.45/10)*10;
+  }
   return out;
 }
 function btime(b,lvl){
@@ -246,8 +254,10 @@ function freshNeighbors(){
     const wallMul=arch==='دفاعي'?1.9:arch==='هجومي'?0.8:1;
     const lootMul=arch==='غني'?1.7:1;
     out.push({id:i,name:names[i],arch:arch,lv:lv,might:Math.round(1200*Math.pow(1.35,lv)*SPREAD[i]),
-      loot:{food:Math.round(900*lv*1.6*lootMul),wood:Math.round(800*lv*1.6*lootMul),stone:Math.round(700*lv*1.6*lootMul),
-            ore:Math.round(500*lv*1.6*lootMul),gold:Math.round(300*lv*1.6*lootMul)},
+      /* الغنيمة بقت «موارد نادرة»: خام وحجر أكتر، وطعام وخشب أقل —
+         عشان الغزو يبقى شرط تقدّم مش زيادة على إنتاج بيفيض. */
+      loot:{food:Math.round(420*lv*1.6*lootMul),wood:Math.round(480*lv*1.6*lootMul),stone:Math.round(1150*lv*1.6*lootMul),
+            ore:Math.round(1450*lv*1.6*lootMul),gold:Math.round(340*lv*1.6*lootMul)},
       wallHp:Math.round(600*lv*1.4*wallMul),traps:Math.round(lv*6*(arch==='دفاعي'?1.6:1)),scouted:false,beaten:0});
   }
   return out;
