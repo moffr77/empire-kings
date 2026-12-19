@@ -284,13 +284,13 @@ function openSettings(){
     '<span class="chip">'+icon('gear','sic')+'الإصدار '+ar(APP_VER)+'</span></div>';
   html+='<div class="setcard">';
   html+='<div class="setrow"><div class="setmain"><b>'+icon('moon','sic')+'مظهر اللعبة</b>'+
-    '<span class="tiny">الشكل الحالي: ليل أزرق فاتح وذهب دافي على ورق عاجي — نفس الواجهة في كل الشاشات.</span></div>'+
+    '<span class="tiny">ليل أو نهار — الشكل بيتغيّر في كل الشاشات.</span></div>'+
     '<div class="setctl seg">'+
       '<button class="btn sm '+(th==='night'?'gold':'ghost')+'" id="thNight">'+icon('moon','sic')+' ليلي</button>'+
       '<button class="btn sm '+(th==='day'?'gold':'ghost')+'" id="thDay">'+icon('sun','sic')+' نهاري</button>'+
     '</div></div>';
   html+='<div class="setrow"><div class="setmain"><b>'+icon(S.sound.on?'sound':'mute','sic')+'المؤثرات الصوتية</b>'+
-    '<span class="tiny">أصوات مولّدة جوه اللعبة — مفيش ملفات صوت ولا إنترنت.</span></div>'+
+    '<span class="tiny">مفاتيح، فوز، وإحصائيات — من غير إنترنت.</span></div>'+
     '<div class="setctl grow">'+
       '<button class="btn sm '+(S.sound.on?'gold':'ghost')+'" id="sndToggle">'+
         icon(S.sound.on?'mute':'sound','sic')+(S.sound.on?' اقفل':' شغل')+'</button>'+
