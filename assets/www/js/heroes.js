@@ -26,9 +26,31 @@ const HERO_DEFS=[
 const GRADES=['عادي','غير شائع','نادر','ملحمي','أسطوري'];
 const GRADE_COL=['#b9a98c','#7fd36a','#7ad1ff','#c98bff','#f2c14e'];
 const GRADE_TXT=['#6f6350','#2f7a3a','#1f5f8a','#6a3a9a','#8a5a10'];
-const CHAP_NAMES=['وادي الفجر','قلعة الرمال','ممر الجليد','سهل النار','قمة العواصف'];
-const STAGES_PER=8;
-const STAGE_TOTAL=CHAP_NAMES.length*STAGES_PER;   /* 40 مرحلة على 5 فصول */
+const CHAP_NAMES=['وادي الفجر','قلعة الرمال','ممر الجليد'];
+const STAGES_PER=11;
+const STAGE_TOTAL=CHAP_NAMES.length*STAGES_PER;   /* ٣٣ مرحلة: ٣٠ عادية + ٣ زعماء (١١، ٢٢، ٣٣) */
+/* ===== قاعدة المراحل — الرقم بيتظبط من هنا وبس ===== */
+const STAGE_RULE={
+  base:900,          /* قوة المرحلة الأولى */
+  growth:1.033,      /* نمو القوة لكل مرحلة */
+  bossMul:1.40,      /* الزعيم أقوى ٤٠٪ من مرحلته */
+  bossEvery:11,      /* كل ١١ مرحلة زعيم */
+  medalBase:3,       /* ميداليات أول مرحلة */
+  medalPer:3,        /* +ميدالية كل ٣ مراحل */
+  bossMedalMul:3,    /* الزعيم بيدّي ٣ أضعاف الميداليات */
+  bossGems:25,       /* وجواهر الزعيم */
+  castleSpan:23      /* آخر ١٠ مراحل (٢٤–٣٣) تحتاج قلعة ٢٥ */
+};
+const BOSS_DEFS=[
+  {name:'ملك الرمال',title:'زعيم وادي الفجر',ic:'skull',col:'#d8693f',trophy:'تاج الرمال'},
+  {name:'سيد الجليد',title:'زعيم قلعة الرمال',ic:'skull',col:'#7ad1ff',trophy:'درع الجليد'},
+  {name:'إمبراطور العواصف',title:'زعيم ممر الجليد',ic:'crown',col:'#f2c14e',trophy:'صولجان العواصف'}
+];
+function isBossStage(n){return n%STAGE_RULE.bossEvery===0;}
+function stagePowerOf(n){const b=isBossStage(n)?STAGE_RULE.bossMul:1;
+  return Math.round(STAGE_RULE.base*Math.pow(STAGE_RULE.growth,n-1)*b/10)*10;}
+function stageCastleOf(n){return Math.min(25,1+Math.round((n-1)*24/STAGE_RULE.castleSpan));}
+function bossOf(n){return isBossStage(n)?BOSS_DEFS[Math.min(BOSS_DEFS.length-1,Math.floor(n/STAGE_RULE.bossEvery)-1)]:null;}
 
 function initHeroes(){
   if(S.heroes&&S.heroes.length)return;
@@ -117,12 +139,13 @@ function openHero(id){
 }
 
 function stageInfo(i){
-  /* منحنى أهدى من الأول (1.15 بدل 1.32): آخر مرحلة تبقى قوة معقولة واللاعب يقدر يخلص الحملة،
-     وكل مرحلتين بيفتحوا بطل جديد — 20 بطل على 40 مرحلة */
-  const power=Math.round(420*Math.pow(1.15,i));
+  const n=i+1, boss=bossOf(n);
   const hero=Math.floor(i/2);
-  return {i:i,power:power,hero:Math.min(HERO_DEFS.length-1,hero),medals:2+Math.floor(i/4),gems:i%3===2?5:0,
-    chap:Math.floor(i/STAGES_PER),name:'مرحلة '+ar((i%STAGES_PER)+1)};
+  const medals=Math.round((STAGE_RULE.medalBase+Math.floor((n-1)/STAGE_RULE.medalPer))*(boss?STAGE_RULE.bossMedalMul:1));
+  const gems=boss?STAGE_RULE.bossGems:(n%3===0?5:0);
+  return {i:i,n:n,power:stagePowerOf(n),hero:Math.min(HERO_DEFS.length-1,hero),
+    medals:medals,gems:gems,boss:boss,castle:stageCastleOf(n),
+    chap:Math.floor(i/STAGES_PER),name:(boss?'زعيم — '+boss.name:'مرحلة '+ar((i%STAGES_PER)+1))};
 }
 function openCampaign(){setNav("");
   initHeroes();
@@ -137,13 +160,18 @@ function openCampaign(){setNav("");
       const st=stageInfo(i);
       const locked=i>done;
       const stars=S.stars[i]||0;
-      html+='<button class="stage'+(i<=done?' on':'')+'" data-stage="'+i+'" style="'+(locked?'opacity:.42':'')+'">'+
-        '<b>'+ar(j+1)+'</b><span>'+(stars?'★'.repeat(stars):(locked?icon('lock','sic'):'·'))+'</span></button>';
+      const cLock=(S.bld.castle||1)<st.castle;
+      const mark=st.boss?(cLock?icon('lock','sic'):icon(st.boss.ic,'sic')):(stars?'★'.repeat(stars):(locked?icon('lock','sic'):'·'));
+      html+='<button class="stage'+(i<=done?' on':'')+(st.boss?' boss':'')+'" data-stage="'+i+'" '+
+        'style="'+(locked||cLock?'opacity:.42':'')+(st.boss?'border-color:'+(st.boss.col||'#f2c14e')+';border-width:1.6px;':'')+'" '+
+        'title="'+(cLock?'محتاج قلعة '+st.castle:'')+'">'+
+        '<b>'+ar(j+1)+'</b><span>'+mark+'</span></button>';
     }
     html+='</div></div>';
   }
   html+='</div>';
   const nextI=Math.min(done,STAGE_TOTAL-1), nst=stageInfo(nextI);
+  const nextLock=(S.bld.castle||1)<nst.castle;
   const stars=Object.keys(S.stars||{}).reduce((a,k)=>a+(S.stars[k]||0),0);
   const med=Object.keys(S.stars||{}).reduce((a,k)=>a+((S.stars[k]||0)>0?stageInfo(+k).medals:0),0);
   html+='<div class="card cfoot">'+
@@ -154,32 +182,28 @@ function openCampaign(){setNav("");
     '</div>'+
     '<div class="muted" style="margin-top:9px;line-height:1.7">كل مرحلة تفتح اللي بعدها. الفوز بيمنح ميداليات وجواهر ترفع بيها أبطالك.</div>'+
     '<div class="row" style="margin-top:auto;padding-top:9px;gap:9px;border-top:1px solid rgba(255,255,255,.07)">'+
-      '<span class="tiny">المرحلة الجاية: '+ar(nextI+1)+' · قوة العدو <b class="gold">'+fmtS(nst.power)+'</b></span>'+
-      '<button class="btn sm green" id="nextStage">ابدأ المعركة</button></div></div>';
+      '<span class="tiny">'+(nextLock?'المرحلة الجاية محتاجة <b class="gold">قلعة '+ar(nst.castle)+'</b>'
+        :'المرحلة الجاية: '+ar(nextI+1)+(nst.boss?' (زعيم)':'')+' · قوة العدو <b class="gold">'+fmtS(nst.power)+'</b>')+'</span>'+
+      '<button class="btn sm green" id="nextStage" '+(nextLock?'disabled':'')+'>'+(nextLock?'مقفولة':'ابدأ المعركة')+'</button></div></div>';
   renderView(html);
   QA('[data-stage]').forEach(b=>b.onclick=()=>openStage(+b.dataset.stage));
-  const ns=Q('#nextStage');if(ns)ns.onclick=()=>openStage(nextI);
+  const ns=Q('#nextStage');if(ns&&!nextLock)ns.onclick=()=>openStage(nextI);
 }
 function openStage(i){
   const st=stageInfo(i);
   if(i>(S.stage||0)){toast('أكمل المرحلة السابقة الأول','bad');return;}
+  if((S.bld.castle||1)<st.castle){toast('محتاج قلعة مستوى '+ar(st.castle)+' للمرحلة دي','bad');return;}
   const h=S.heroes[st.hero];
   const tp=teamPower();
   const stars=S.stars&&S.stars[i]?S.stars[i]:0;
-  let html='<div class="vhead">'+backBtn()+'<h2>'+CHAP_NAMES[st.chap]+' — '+st.name+'</h2></div>';
+  const title=st.boss?(CHAP_NAMES[st.chap]+' — '+st.boss.name):(CHAP_NAMES[st.chap]+' — '+st.name);
+  let html='<div class="vhead">'+backBtn()+'<h2>'+title+'</h2><span class="sp"></span>'+
+    (st.boss?'<span class="chip" style="color:'+(st.boss.col||'#f2c14e')+';font-weight:800">'+icon(st.boss.ic,'sic')+' زعيم</span>':'')+'</div>';
   html+='<div class="card gold" style="padding:5px 8px"><div class="sgrid" style="margin-top:0;gap:5px">'+
-    '<div class="sbox" style="padding:3px 8px"><span>قوة الفريق</span><b style="font-size:13px;color:'+(tp>=st.power?'#8fe07a':'#ff9d8c')+'">'+fmtS(tp)+'</b></div>'+
+    '<div class="sbox" style="padding:3px 8px"><span>قوة الفريق ('+ar((S.team||[]).length)+')</span><b style="font-size:13px;color:'+(tp>=st.power?'#8fe07a':'#ff9d8c')+'">'+fmtS(tp)+'</b></div>'+
     '<div class="sbox" style="padding:3px 8px"><span>قوة العدو</span><b class="gold" style="font-size:13px">'+fmt(st.power)+'</b></div></div></div>';
-  html+='<div class="row" style="gap:5px;margin-top:6px;width:100%;align-items:center">'+
-    '<span class="tiny" style="flex:none">فريقك ('+ar((S.team||[]).length)+')</span>';
-  (S.team||[]).forEach(id=>{
-    const d=HERO_DEFS[id],hh=S.heroes[id];
-    html+='<div class="card" style="flex:1 1 0;display:flex;align-items:center;gap:5px;padding:4px 6px;min-width:0">'+
-      '<span class="sic" style="width:17px;height:17px;flex:none">'+ICONS.hero+'</span>'+
-      '<span style="min-width:0;flex:1"><b style="display:block;font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+d.name+'</b>'+
-      '<span class="tiny" style="font-size:11px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+d.title+' · مستوى '+ar(hh?hh.lv:1)+'</span></span></div>';
-  });
-  html+='</div>';
+  const teamNames=(S.team||[]).map(id=>HERO_DEFS[id]?HERO_DEFS[id].short||HERO_DEFS[id].name:'').filter(Boolean);
+  if(!teamNames.length)html+='<div class="card" style="margin-top:6px;padding:4px 8px"><div class="tiny">مفيش أبطال في الفريق — اختار من شاشة الأبطال</div></div>';
   const diff=st.power/Math.max(1,tp);
   const dl=diff<0.7?'سهلة':diff<1.05?'متوازنة':diff<1.5?'صعبة':'خطيرة';
   const dc=diff<0.7?'#8fe07a':diff<1.05?'#f0d08a':diff<1.5?'#ffb066':'#ff8a78';
@@ -195,7 +219,10 @@ function openStage(i){
     '<span class="tiny" style="font-size:11px;flex:none">'+fmt(st.medals)+' ميدالية</span>'+
     '<span class="tiny" style="font-size:11px;flex:none">'+fmt(st.gems||0)+' جوهرة</span>'+
     '<span class="tiny" style="font-size:11px;font-weight:800;flex:none;color:'+dc+'">'+dl+'</span></div>'+
-    '<div class="row" style="margin-top:3px"><span class="tiny">3 نجوم عند '+fmt(t3)+'</span><span class="sp"></span><span class="tiny" style="color:'+dc+'">'+tip+'</span><span class="tiny">أفضل: '+(stars?'★'.repeat(stars):'—')+'</span></div></div>';
+    '<div class="row" style="margin-top:3px;gap:6px;min-width:0"><span class="tiny" style="flex:none">3 نجوم عند '+fmt(t3)+'</span>'+
+      '<span class="tiny" style="flex:1 1 auto;min-width:0;text-align:start;color:'+dc+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+tip+'</span></div>'+
+    (st.boss?'<div class="tiny" style="margin-top:4px;line-height:1.5;color:#8a5a10;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+
+      'مكافأة الزعيم: '+st.boss.trophy+' · '+fmt(st.medals)+' ميدالية · '+fmt(st.gems)+' جوهرة</div>':'')+'</div>';
   html+='<div class="stkfoot"><button class="btn green block" id="fight">ابدأ المعركة</button></div>';
   renderView(html);
   Q('#fight').onclick=()=>heroBattle(i);
@@ -262,6 +289,7 @@ function showHeroResult(win,stars,st,reinf){
     '<div class="sh-body" style="text-align:center">'+
     '<div class="sic" style="width:30px;height:30px;margin:0 auto">'+(win?ICONS.trophy:ICONS.skull)+'</div>'+
     (win?'<div class="gold" style="margin-top:6px;font-size:18px">'+'★'.repeat(stars)+'</div>':'')+
+    (win&&st.boss?'<div class="tiny" style="margin-top:5px;font-weight:800;color:'+(st.boss.col||'#f2c14e')+'">'+st.boss.trophy+' بقى في خزنتك</div>':'')+
     '<div class="tiny" style="margin-top:6px">'+(win?'+'+ar(Math.round(st.medals*(reinf?0.6:1)))+' ميدالية لـ'+HERO_DEFS[st.hero].name+(st.gems?' · +'+ar(Math.round(st.gems*(reinf?0.6:1)))+' جوهرة':''):'قوّي فريقك وارجع')+'</div>'+
     reinfLine+
     '</div><div class="sh-foot"><button class="btn block" id="hclose">تمام</button></div></div>';

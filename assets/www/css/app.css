@@ -336,7 +336,7 @@ html[data-theme="day"] #veil{opacity:0}
 }
 
 /* مراحل الحملة */
-.stages{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
 .stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:clamp(38px,9.6vh,48px);
   border-radius:10px;background:rgba(255,255,255,.035);border:1px solid var(--line-soft);color:var(--dim);font-size:var(--fs-1)}
 .stage b{font-size:var(--fs-2);color:var(--txt)}
@@ -344,6 +344,12 @@ html[data-theme="day"] #veil{opacity:0}
 .stage.on{border-color:var(--line);background:linear-gradient(180deg,rgba(216,169,79,.18),rgba(216,169,79,.04));color:var(--gold-l)}
 .stage.on b{color:var(--gold-l)}
 .stage:active{transform:scale(.97)}
+/* مرحلة زعيم: لون وملمس مختلف — مش نفس البلاطة برقم أكبر */
+.stage.boss{background:linear-gradient(180deg,rgba(216,169,79,.30),rgba(216,169,79,.06));
+  box-shadow:inset 0 0 0 1px rgba(216,169,79,.30)}
+.stage.boss{grid-column:span 2}
+.stage.boss b{color:#8a5a10}
+.stage.boss span{color:#a8761f}
 
 /* بطاقات الجيران */
 .nbcard{display:flex;align-items:center;gap:9px;padding:9px 10px;margin-bottom:7px;border-radius:var(--r-md);
