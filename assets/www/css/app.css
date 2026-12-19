@@ -487,7 +487,8 @@ html[data-theme="day"] #veil{opacity:0}
 .sbox b{font-size:var(--fs-3);color:var(--gold-l);line-height:1.3;font-variant-numeric:tabular-nums}
 @media (max-width:520px){.sgrid{grid-template-columns:1fr}}
 .stwrap{display:flex;flex-direction:column;height:100%;min-height:100%}
-.stwrap .stkfoot{margin-top:auto}
+.stwrap{justify-content:space-between}
+.stwrap .stkfoot{margin-top:0}
 /* كارت الزعيم والزرار كتلة واحدة متوسّطة — الفراغ بيتوزّع فوق وتحت مش جوّه الكارت */
 .stbody{flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
 .stbody>*{flex:0 0 auto}
@@ -556,6 +557,9 @@ input.rng{width:100%;margin:2px 0;accent-color:var(--gold);height:22px}
 .armywrap>.armycol:nth-child(1){grid-area:unit}
 .armywrap>.armycol:nth-child(2){grid-area:qty}
 .armywrap>.armycol{overflow-y:auto;min-height:0;scrollbar-width:none}
+/* عمود الكمية يلزق في محتواه — الفراغ يروح تحت الكروت مش جوّاهم */
+.armywrap{align-items:start;align-content:start;grid-template-rows:auto auto}
+.armywrap>.armycol{align-self:start}
 /* أزرار الكمية تنكمش بدل ما تطلع بره العمود على ٣٦٠ */
 .armywrap>.armycol .row{min-width:0;gap:4px;flex-wrap:wrap}
 .armywrap>.armycol .row .btn{min-width:0;flex:0 1 auto;padding:0 5px;white-space:nowrap}
@@ -1028,7 +1032,13 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
 .nbstats{min-width:0;text-align:center;font-size:var(--fs-1);color:var(--dim);line-height:1.5}
 .nbstats b{color:var(--txt);font-weight:800}
 
-/* شاشة الأبطال: آخر صف يبان كإن في محتوى تحت — تلاشي بدل قطع حاد */
-#view:has(.hgrid){-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 24px),rgba(0,0,0,0) 100%);
-  mask-image:linear-gradient(180deg,#000 calc(100% - 24px),rgba(0,0,0,0) 100%)}
-#view:has(.hgrid) .hgrid{padding-bottom:28px}
+/* الأبطال على المقاسات القصيرة: الـ١٢ بطل يدخلوا كلهم من غير سكرول */
+@media (max-height:430px){
+  .tstrip{padding:5px 8px}
+  .hslot{width:38px;height:40px}
+  .hgrid{gap:5px;padding-bottom:4px}
+  .hcard{padding:4px 7px}
+  .hcard .hav{width:30px!important;height:30px!important}
+  .hcard .hav svg,.hcard .hav img{width:100%!important;height:100%!important}
+  .hadd{width:20px;height:20px;font-size:12px;bottom:4px;left:4px}
+}
