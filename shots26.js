@@ -22,21 +22,21 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     eval('('+mk+')')(25200,18300,true);
     return {a0:fmtFull(25200),p0:fmtFull(18300),line:verdictLine(25200,18300).txt,pct:verdictLine(25200,18300).pct};
   },mk.toString());
-  await sleep(500);
+  await sleep(1500);
   await p.screenshot({path:'/downloads/shots/light/n26-win.png'});
   /* هزيمة: جيش أقل */
   out.lose=await p.evaluate((mk)=>{
     eval('('+mk+')')(25200,36100,false);
     return {a0:fmtFull(25200),p0:fmtFull(36100),line:verdictLine(25200,36100).txt,pct:verdictLine(25200,36100).pct};
   },mk.toString());
-  await sleep(500);
+  await sleep(1500);
   await p.screenshot({path:'/downloads/shots/light/n26-lose.png'});
   /* هزيمة بجيش أعلى (التشكيل خسر) — لازم تقول «أعلى» وتفضل هزيمة */
   out.loseUp=await p.evaluate((mk)=>{
     eval('('+mk+')')(40000,26000,false);
     return {a0:fmtFull(40000),p0:fmtFull(26000),line:verdictLine(40000,26000).txt,pct:verdictLine(40000,26000).pct};
   },mk.toString());
-  await sleep(500);
+  await sleep(1500);
   await p.screenshot({path:'/downloads/shots/light/n26-loseup.png'});
   console.log(JSON.stringify({out,errs},null,1));
   await b.close();
