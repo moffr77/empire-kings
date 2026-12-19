@@ -190,6 +190,7 @@ const QUESTS=[
   {id:'q_train',ar:'درّب 50 جندي',need:50,get:()=>S.stats.trained,reward:40},
   {id:'q_win',ar:'اكسب معركة على جار',need:1,get:()=>S.stats.wins,reward:60},
   {id:'q_stage',ar:'أكمل مرحلة أبطال',need:1,get:()=>S.stage||0,reward:30},
+  {id:'q_doc',ar:'اختار تخصصك من شاشة الأبحاث',need:1,get:()=>S.doc?1:0,reward:30},
   {id:'q_res',ar:'ابدأ بحثًا في الأكاديمية',need:1,get:()=>Object.keys(S.res_nodes).reduce((a,k)=>a+(S.res_nodes[k]||0),0),reward:25},
   {id:'q_castle',ar:'وصّل القلعة للمستوى 5',need:5,get:()=>S.bld.castle||1,reward:80}
 ];
@@ -330,6 +331,7 @@ function openLord(){
 }
 
 function renderAll(){
+  if(typeof maybeDoctrine==='function'){try{maybeDoctrine();}catch(e){}}
   renderTop();
   renderHint();
   renderRaidBar();

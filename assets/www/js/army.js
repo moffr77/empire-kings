@@ -32,6 +32,8 @@ function armyPower(){
   // الحدّاد: +3٪ هجوم لكل مستوى — بيبان في قوة الجيش في شاشة الجيش وفي المعركة
   const sm=S.bld.smith||0;
   if(sm)p*=1+0.03*sm;
+  /* تخصص الحرب: +18٪ قوة جيش — التخصص التاني (اقتصاد) بيقوّي الإنتاج بدلها */
+  if(S.doc==='war')p*=1.18;
   return Math.round(p);
 }
 function unitCost(type,tier){
@@ -136,7 +138,7 @@ function trainTroops(type,tier,qty){
   if(armyTotal()+qty>armyCap()){toast('حد الجيش '+fmt(armyCap()),'bad');return false;}
   pay(tot);
   const manorB=1+0.05*(S.bld.manor||0);
-  const dur=Math.max(2,Math.round(trainTimePerUnit(type,tier)*qty/manorB));
+  const dur=Math.max(2,Math.round(trainTimePerUnit(type,tier)*qty/manorB*(S.doc==='war'?0.8:1)));
   S.tq={type:type,tier:tier,n:qty,start:now(),dur:dur};
   if(typeof sfx==='function')sfx('train');
   vib(10);
@@ -816,6 +818,7 @@ function resolveBattle(st,win){
   S.stats.battles++;
   let loot=null;
   let revBonus=false;
+  let shave=0;
   if(win){
     S.stats.wins++;
     loot={};
@@ -831,6 +834,8 @@ function resolveBattle(st,win){
     }
     gainRes(loot);
     S.stats.loot+=Object.keys(loot).reduce((a,k)=>a+loot[k],0);
+    /* الغنيمة اللي بتفرق فعلاً: أسرى وعمّال من القرية المكسورة بيقصّروا طابور البناء. */
+    shave=shaveQueue(nb);
     nb.beaten=(nb.beaten||0)+1;
     nb.might=Math.round(nb.might*0.88);
     if(nb.spotId!==undefined&&typeof spotById==='function'){
@@ -845,15 +850,33 @@ function resolveBattle(st,win){
   if(typeof sfx==='function')sfx(win?'win':'lose');
   vib(win?[12,40,18]:[18,60,18]);
   save();
-  return {win:win,loot:loot,lost:lost,nb:nb,a0:st.a0,p0:st.p0,revenge:revBonus,dFrac:(st.dHpMax?st.dHp/st.dHpMax:0)};
+  return {win:win,loot:loot,lost:lost,nb:nb,a0:st.a0,p0:st.p0,revenge:revBonus,shave:shave,dFrac:(st.dHpMax?st.dHp/st.dHpMax:0)};
 }
 
+/* الحكم النصي بيتحسب من نفس الرقمين اللي على الشاشة، ومستحيل يقول «أعلى» والرقم أقل.
+   الفوز/الخسارة جايين من محاكاة المعركة (تشكيل وأرض ومهارة) مش من مقارنة رقمين،
+   فالجملة بتوصف الفرق العددي بس، والحكم في الهيدر. */
+function verdictLine(a0,p0){
+  a0=Math.max(1,Math.round(a0||1));p0=Math.max(1,Math.round(p0||1));
+  const r=a0/p0;
+  if(Math.abs(r-1)<0.01)return {dir:'eq',pct:0,txt:'قوة الجيش والحامية متساوية تقريبًا — الفرق بيحسمه التشكيل والأرض والمهارة.'};
+  if(r>1){const p=Math.round((r-1)*100);return {dir:'up',pct:p,txt:'قوة الجيش أعلى من الحامية بـ'+ar(p)+'٪'};}
+  const p=Math.round((1-r)*100);return {dir:'down',pct:p,txt:'قوة الجيش أقل من الحامية بـ'+ar(p)+'٪'};
+}
+/* النصيحة لازم تطابق الحالة: جيش أعلى وخسر ≠ «درّب جيش أكبر» */
+function adviceLine(win,a0,p0){
+  if(win)return 'التشكيل والأرض كسبوا المعركة.';
+  if(Math.abs(a0/p0-1)<0.01)return 'القوتين متساويتين والتشكيل هو اللي حسم — غيّر تشكيلك أو طوّر أبطالك.';
+  if(a0>p0)return 'التشكيل أو الأرض خسّروا المعركة مع إن جيشك أقوى، غيّر تشكيلك أو طوّر أبطالك.';
+  return 'درّب جيش أكبر أو اختار هدف أضعف.';
+}
 function showBattleResult(res){
   const box=Q('#bres');
   if(!box)return;
   box.classList.remove('hidden');
   const p0=Math.max(1,res.p0||(res.nb&&res.nb.might)||1), a0=Math.max(1,res.a0||armyPower());
   const eLoss=Math.round((1-(res.dFrac==null?1:res.dFrac))*100);
+  const vl=verdictLine(a0,p0);
   const lostN=Object.keys(res.lost).reduce((a,k)=>a+res.lost[k],0);
   /* لوحة نتيجة واحدة: رأس + قوة + غنيمة + خسائر + زرار */
   let h='<div class="sheet bres-card" style="width:min(520px,96%);max-height:calc(100% - 8px);border-radius:16px;border:1.6px solid var(--line)">'+
@@ -864,8 +887,11 @@ function showBattleResult(res){
     '</div>'+
     '<div class="sh-body" style="padding-top:6px">';
   h+='<div class="sgrid" style="margin-top:0;gap:5px">'+
-    '<div class="sbox" style="padding:2px 7px"><span>قوة الجيش</span><b class="gold" style="font-size:13px">'+fmtFull(a0)+'</b></div>'+
-    '<div class="sbox" style="padding:2px 7px"><span>قوة الحامية</span><b class="gold" style="font-size:13px">'+fmtFull(p0)+'</b></div></div>';
+    '<div class="sbox" style="padding:2px 7px"><span>قوة الجيش قبل المعركة</span><b class="gold" style="font-size:13px">'+fmtFull(a0)+'</b></div>'+
+    '<div class="sbox" style="padding:2px 7px"><span>قوة الحامية قبل المعركة</span><b class="gold" style="font-size:13px">'+fmtFull(p0)+'</b></div></div>';
+  if(res.shave>0){
+    h+='<div class="tiny" style="margin-top:5px;color:#ffd98a;font-weight:800">'+icon('hammer','sic')+' أسرى من القرية قصّروا طابور البناء '+fmtT(res.shave)+'</div>';
+  }
   if(res.loot){
     const tot=Object.keys(res.loot).reduce((a,k)=>a+(res.loot[k]||0),0);
     h+='<div class="bres-sec"><div class="bres-lab">'+icon('gem','sic')+'الغنيمة</div>'+
@@ -877,9 +903,8 @@ function showBattleResult(res){
     '<div class="tiny bres-enemy">العدو خسر '+ar(eLoss)+'٪ من قواته</div>'+
     '<div class="bres-sec" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><div class="bres-lab" style="margin:0">'+icon('helmet','sic')+'خسائرك</div>'+
     '<div class="costs" style="margin:0;flex:1 1 auto;justify-content:flex-start">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny" style="color:#8fe07a">بدون خسائر</span>')+'</div></div>'+
-    (window.innerHeight>430?('<div class="tiny" style="margin-top:6px;line-height:1.6">'+(res.win
-      ?'قوة الجيش كانت أعلى من الحامية بـ'+ar(Math.round((a0/Math.max(1,p0)-1)*100))+'٪ — كمل على الأهداف اللي حواليها.'
-      :'قوة الجيش كانت '+ar(Math.round(a0/Math.max(1,p0)*100))+'٪ من الحامية — ناقصة '+ar(Math.max(0,Math.round((1-a0/Math.max(1,p0))*100)))+'٪. درّب جيش أكبر أو اختار هدف أضعف.')+'</div>'):'');
+    '<div class="tiny vline" style="margin-top:6px;line-height:1.6">'+vl.txt+
+      ' — '+adviceLine(res.win,a0,p0)+'</div>';
   h+='</div><div class="sh-foot" style="padding-top:4px"><button class="btn block" id="bback">عودة للمدينة</button></div></div>';
   box.innerHTML=h;
   Q('#bback').onclick=()=>{closeView();renderAll();};
@@ -948,6 +973,24 @@ function simRaid(raid){
   }
   return {raidWins:raidWins,lost:lost,lostTotal:total,steal:steal,stealTotal:stealTotal,
     atkPower:atkPower,defPower:defPower,wallHp:wallHp(),traps:trapCount()};
+}
+/* أسرى الحرب: كل غارة ناجحة بتاخد من الوقت في طابور البناء بدل ما ترمي موارد زيادة.
+   المقدار من قوة الجار — الأقوى بيدّي عمّال أكتر — وبحد أقصى نص الوقت الباقي. */
+function shaveQueue(nb){
+  if(!S.bq||!S.bq.length)return 0;
+  const might=Math.max(1,(nb&&nb.might)||1);
+  const want=clamp(Math.round(Math.pow(might,0.62)/3),60,1800);
+  let done=0;
+  for(const j of S.bq){
+    const rem=Math.max(0,(j.start+j.dur*1000-now())/1000);
+    if(rem<=1)continue;
+    const cut=Math.min(want,Math.round(rem*0.5));
+    if(cut<=0)continue;
+    j.dur=Math.max(1,j.dur-cut);
+    done=Math.max(done,cut);
+  }
+  if(done>0){save();renderAll();}
+  return done;
 }
 function raidSchedule(){
   // الغارة بتتظبط على دفاعك الحالي: أقرب لقرار من ضريبة، ومش مستحيلة
