@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.7';
+const APP_VER='0.9.10';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
@@ -201,7 +201,9 @@ function freshState(){
     tut:0
   };
 }
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+/* بنختم وقت الحفظ في S.ts — عليه بيتحسب دخل الغياب. من غيره اللعبة كانت
+   بتحسب الغياب من لحظة إنشاء الحفظ، يعني كل فتحة تدي ٨ ساعات موارد */
+function save(){try{S.ts=now();localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 function load(){
   try{
     const raw=localStorage.getItem(SAVE_KEY);
@@ -217,6 +219,28 @@ function load(){
     if(typeof S.stamina!=='number'||!isFinite(S.stamina))S.stamina=40;
     if(typeof S.marchBoost!=='boolean')S.marchBoost=false;
     if(!S.medals)S.medals={};
+    /* migration: أي حفظ قديم (٠٫٨ وأقدم) بيتكمل بالحقول الجديدة بدل ما اللعبة تقع */
+    const fresh=freshState();
+    if(!S.bld)S.bld={};
+    BLDK.forEach(k=>{if(typeof S.bld[k]!=='number')S.bld[k]=0;});
+    if(!S.res) S.res=fresh.res;
+    RESK.forEach(k=>{if(typeof S.res[k]!=='number')S.res[k]=0;});
+    if(!S.army)S.army=fresh.army;
+    TROOPK.forEach(t=>{if(!Array.isArray(S.army[t]))S.army[t]=[0,0,0,0,0];
+      for(let i=0;i<5;i++)if(typeof S.army[t][i]!=='number')S.army[t][i]=0;});
+    if(!S.stats)S.stats=fresh.stats;
+    if(!S.stats.gained)S.stats.gained={food:0,wood:0,stone:0,ore:0,gold:0};
+    ['battles','wins','loot','trained','built'].forEach(k=>{if(typeof S.stats[k]!=='number')S.stats[k]=0;});
+    if(!S.q)S.q={i:0,base:{}};
+    if(!S.q.base)S.q.base={};
+    if(!S.world)S.world=[];
+    if(!S.marches)S.marches=[];
+    if(!S.bq)S.bq=[];
+    if(!S.reports)S.reports=[];
+    if(!S.seen)S.seen={};
+    if(!S.sound)S.sound={on:true,vol:0.6};
+    if(!S.heroes)initHeroes();
+    S.v=Math.max(1,S.v||1);
     return true;
   }catch(e){return false;}
 }

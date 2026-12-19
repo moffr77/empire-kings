@@ -361,9 +361,52 @@ function startBattle(n,formId){
   runBattle({atk:atk,def:def,nb:n,form:form,skillPow:su.skillPow,skillName:su.skillName});
 }
 
+/* أرض المعركة: طبقة تفاصيل بتترسم مرة واحدة في بداية المعركة
+   (عشب + حصى + مسار ترابي + تظليل أطراف) — بعدها بتتلصق كصورة كل إطار */
+function makeBattleGround(W,H,day){
+  const dpr=Math.min(1.5,window.devicePixelRatio||1);
+  const c=document.createElement('canvas');
+  c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
+  const g=c.getContext('2d');
+  g.setTransform(dpr,0,0,dpr,0,0);
+  let seed=7717;
+  const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+  const grass=day?['#4d6b31','#5d7d3a','#3f5a28','#6b8c45']:['#2a3d1c','#33481f','#22331a','#3b5226'];
+  const gx0=W*0.02, gx1=W*0.98, gy0=H*0.30, gy1=H*0.98;
+  /* مسار ترابي بين الجيشين */
+  g.save();
+  g.globalAlpha=.30;
+  const path=(a,b,cx2,cy2,col)=>{g.beginPath();g.moveTo(a,cy2);g.quadraticCurveTo(cx2,cy2-H*0.10,b,cy2);g.lineWidth=H*0.09;g.strokeStyle=col;g.stroke();};
+  path(W*0.10,W*0.95,W*0.55,H*0.80,'#7b6340');
+  g.globalAlpha=.18;path(W*0.18,W*0.90,W*0.55,H*0.80,'#a58a5c');
+  g.restore();
+  /* عشب */
+  for(let i=0;i<300;i++){
+    const x=gx0+rnd()*(gx1-gx0), y=gy0+rnd()*(gy1-gy0);
+    const h=1.6+rnd()*4.4, lean=(rnd()-.5)*2.6;
+    g.strokeStyle=grass[(rnd()*grass.length)|0];
+    g.globalAlpha=.35+rnd()*.45;
+    g.lineWidth=.9+rnd()*1.1;
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+lean,y-h);g.stroke();
+  }
+  /* حصى */
+  g.globalAlpha=1;
+  for(let i=0;i<90;i++){
+    const x=gx0+rnd()*(gx1-gx0), y=gy0+rnd()*(gy1-gy0), r=.7+rnd()*2.1;
+    g.fillStyle=day?'rgba(150,146,132,.55)':'rgba(120,118,104,.42)';
+    g.beginPath();g.ellipse(x,y,r,r*.6,0,0,7);g.fill();
+  }
+  /* تظليل الأطراف عشان العين تروح على النص */
+  const vg=g.createRadialGradient(W*0.5,H*0.62,H*0.18,W*0.5,H*0.62,H*0.78);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,day?'rgba(20,26,12,.42)':'rgba(0,0,0,.55)');
+  g.fillStyle=vg;g.fillRect(0,0,W,H);
+  return c;
+}
 function runBattle(cfg){
   const view=Q('#view');
   view.classList.remove('hidden');
+  /* في المعركة الشرائط العليا والسفلية بتختفي — الساحة كلها للقتال */
+  document.body.classList.add('battling');
   view.innerHTML='<div id="bat" style="position:absolute;inset:0;overflow:hidden">'+
     '<canvas id="bcv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>'+
     '<div id="btop" style="position:absolute;top:6px;left:8px;right:8px;z-index:3"></div>'+
@@ -374,8 +417,8 @@ function runBattle(cfg){
   const _sum=q=>q.reduce((t,x)=>t+(x.n||0),0);
   const _sa=_sum(cfg.atk)||1,_sd=_sum(cfg.def)||1,_mx=Math.max(_sa,_sd);
   const cpS=arr=>arr.map(s=>Object.assign({},s));
-  const st={a:cfg.atk,d:cfg.def,cfgA:cpS(cfg.atk),cfgD:cpS(cfg.def),t:0,dur:40,speed:1,done:false,nb:cfg.nb,form:cfg.form,floats:[],fx:[],shots:[],shake:0,skillT:0,skillFlash:0,
-    scale:{a:Math.max(2,Math.round(9*Math.sqrt(_sa/_mx))),b:Math.max(2,Math.round(9*Math.sqrt(_sd/_mx)))}};
+  const st={a:cfg.atk,d:cfg.def,cfgA:cpS(cfg.atk),cfgD:cpS(cfg.def),t:0,dur:40,speed:1,done:false,nb:cfg.nb,form:cfg.form,floats:[],fx:[],shots:[],falls:[],shake:0,skillT:0,skillFlash:0,
+    scale:{a:Math.max(2,Math.round(7*Math.sqrt(_sa/_mx))),b:Math.max(2,Math.round(7*Math.sqrt(_sd/_mx)))}};
   st.skillName=cfg.skillName||'صرخة الحرب';
   st.skillPow=(cfg.skillPow!==undefined)?cfg.skillPow:0.05;
   const ORD=['cav','inf','rng','sie'];
@@ -402,11 +445,11 @@ function runBattle(cfg){
       s.lane=lane;s.sub=k;
       s.x=base;
       s.y=yBase+lane*0.196+k*0.010;
-      s.goal=base+dir*0.15;
+      s.goal=base+dir*0.11;
     });
   };
-  layout(st.a,0.19,1,0.335);
-  layout(st.d,0.81,-1,0.335);
+  layout(st.a,0.27,1,0.335);
+  layout(st.d,0.73,-1,0.335);
   st.aHp=st.a.reduce((x,s)=>x+s.hpMax,0);st.dHp=st.d.reduce((x,s)=>x+s.hpMax,0);
   st.aHpMax=st.aHp;st.dHpMax=st.dHp;
   st.hpScale=Math.max(st.aHpMax,st.dHpMax)||1;
@@ -428,17 +471,18 @@ function runBattle(cfg){
     Q('#bbot').innerHTML='<div class="btip">'+icon('skip','sic')+'<span>اضغط «تخطي» عشان تشوف النتيجة على طول</span></div>';
   }
   Q('#bbot').innerHTML+='<div class="bacts">'+
-      '<button class="btn sm ghost" id="bspd">'+icon('speed','sic')+'<span>عادية</span></button>'+
+      '<button class="btn sm ghost" id="bspd">'+icon('speed','sic')+'<span>سرعة ١×</span></button>'+
       '<button class="btn sm ghost" id="bskip">'+icon('skip','sic')+' تخطي</button>'+
     '</div>';
   let speed=1;
-  const SPD=['عادية','سريعة','قصوى'];
+  const SPD=['سرعة ١×','سرعة ٢×','سرعة ٤×'];
   Q('#bspd').onclick=()=>{speed=speed===1?2:speed===2?4:1;const sp=Q('#bspd').querySelector('span');if(sp)sp.textContent=SPD[speed===1?0:speed===2?1:2];};
   Q('#bskip').onclick=()=>{let g=0;while(!st.done&&st.t<st.dur&&g<4000){step(1/60);g++;}if(!st.done){st.t=st.dur;step(1/60);}};
 
   function resize(){
     const r=view.getBoundingClientRect();
-    const dpr=Math.min(2,window.devicePixelRatio||1);
+    /* 1.5x كفاية للوضوح وعلى الأجهزة الضعيفة بيوفر نصّ الشغل في الرسم */
+    const dpr=Math.min(1.5,window.devicePixelRatio||1);
     cvs.width=Math.round(r.width*dpr);cvs.height=Math.round(r.height*dpr);
     st.W=r.width;st.H=r.height;st.dpr=dpr;
   }
@@ -457,11 +501,21 @@ function runBattle(cfg){
     const px=s.x*W, py=(s.y)*H;
     const n=Math.max(1,Math.ceil(s.n));
     const scale=(st.scale&&st.scale[team])||8;
-    const shown=Math.max(1,Math.min(scale,Math.ceil(n)));
+    const full=Math.max(1,Math.min(scale,Math.ceil(n)));
+    const hpF=clamp(s.hp/s.hpMax,0,1);
+    const shown=Math.max(1,Math.min(full,Math.max(1,Math.round(full*hpF))));
+    const prevShown=(s.lastShown===undefined)?shown:s.lastShown;
+    if(shown<prevShown){
+      const lost=prevShown-shown;
+      for(let k2=0;k2<lost&&k2<3;k2++)st.falls.push({team:team,type:s.type,tier:s.tier,dir:dir,t:0,
+        dur:0.58+Math.random()*0.22,ox:(Math.random()-.5)*0.045,oy:(Math.random()-.5)*0.05,sx:s.x,sy:s.y});
+    }
+    s.lastShown=shown;
+    if(st.falls.length>26)st.falls.splice(0,st.falls.length-26);
     const cols=Math.min(8,shown);
     const rows=Math.ceil(shown/cols);
     const persp=0.92+clamp(s.y,0,1)*0.20;
-    const sp=clamp(H*0.13,14,29)*persp*(1+(s.tier-1)*0.03);   /* وحدات 38–42px على ارتفاع 360 */
+    const sp=clamp(H*0.175,19,38)*persp*(1+(s.tier-1)*0.03);   /* وحدات 38–42px على ارتفاع 360 */
     const spr=warSprite(team,s.type,s.tier,pose(s));
     const rgap=(s.type==='cav')?sp*1.12:sp*0.66;
     const xgap=(s.type==='cav')?sp*1.34:(s.type==='sie')?sp*1.55:sp*1.15;
@@ -485,7 +539,7 @@ function runBattle(cfg){
         ctx.translate(bx,by+bob);
         if(dir<0)ctx.scale(-1,1);
         /* حدّ ظل خفيف يفصل الوحدة عن الأرض */
-        ctx.shadowColor='rgba(4,7,3,.55)';ctx.shadowBlur=3.2;ctx.shadowOffsetY=1.6;
+        ctx.shadowColor='rgba(4,7,3,.55)';ctx.shadowBlur=2;ctx.shadowOffsetY=1.4;
         ctx.drawImage(spr,-w/2,-h,w,h);
         ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
         ctx.restore();
@@ -500,7 +554,7 @@ function runBattle(cfg){
     ctx.restore();ctx.globalAlpha=1;
     if(s.sub===0){
       const bw=Math.max(22,cols*sp*1.02);
-      const by2=py+((rows-1)/2)*rgap+sp*0.34;
+      const by2=py+((rows-1)/2)*rgap+sp*0.16;
       st.bars.push({x:px-bw/2,y:by2,w:bw,f:clamp(s.hp/s.hpMax,0,1),dir:dir});
     }
   }
@@ -511,26 +565,58 @@ function runBattle(cfg){
     if(st.shake>0.05){ctx.translate((Math.random()-.5)*st.shake,(Math.random()-.5)*st.shake);}
     const _day=(document.documentElement.getAttribute('data-theme')==='day');
     warBg(ctx,W,H,TT,_day?'#8ea6c2':'#221c33',_day?'#46562c':'#151c0f');
-    /* الحصن البعيد: أصغر وأغمق ومدفون في الضباب */
-    ctx.save();
-    ctx.translate(W*0.5,H*0.335);ctx.scale(0.56,0.56);ctx.translate(-W*0.5,-H*0.42);
+    const gkey=Math.round(W)+'x'+Math.round(H)+(_day?'d':'n');
+    if(!st.ground||st.gkey!==gkey){st.ground=makeBattleGround(W,H,_day);st.gkey=gkey;}
+    if(st.ground)ctx.drawImage(st.ground,0,0,W,H);
+    /* الحصن البعيد: أصغر وأغمق ومدفون في الضباب
+       الفلتر (blur) بيتحسب مرة واحدة على كانفس مخزّن — فلتر كل إطار كان بيهبد الـfps */
     const keep=LK('keep');
-    if(keep)ctx.filter=`saturate(${keep.s}) brightness(${keep.b}) contrast(.82) blur(${keep.blur}px)`;
-    ctx.globalAlpha=keep?keep.a:.95;warCastle(ctx,W,H,'b');
-    ctx.restore();
+    const kkey='keep'+Math.round(W)+'x'+Math.round(H)+(_day?'d':'n')+(keep?('_'+keep.s+'_'+keep.b+'_'+keep.blur+'_'+keep.a):'');
+    if(!st.keepCv||st.kkeep!==kkey){
+      const kc=document.createElement('canvas');
+      kc.width=Math.max(2,Math.round(W));kc.height=Math.max(2,Math.round(H));
+      const kg=kc.getContext('2d');
+      kg.save();
+      kg.translate(W*0.5,H*0.335);kg.scale(0.56,0.56);kg.translate(-W*0.5,-H*0.42);
+      if(keep)kg.filter=`saturate(${keep.s}) brightness(${Math.min(0.5,keep.b)}) contrast(.95) blur(${keep.blur}px)`;
+      kg.globalAlpha=1;
+      warCastle(kg,W,H,'b');
+      /* تلوين غامق على بكسلات الحصن نفسه: silhouette بعيد بدل مستطيل فاتح */
+      kg.globalCompositeOperation='source-atop';
+      kg.fillStyle=keep?('rgba(18,15,11,'+(0.55*keep.a).toFixed(2)+')'):'rgba(18,15,11,.5)';
+      kg.fillRect(0,0,kc.width,kc.height);
+      kg.globalCompositeOperation='source-over';
+      kg.restore();
+      st.keepCv=kc;st.kkeep=kkey;
+    }
+    ctx.drawImage(st.keepCv,0,0,W,H);
     /* غلالة جوّ على الحصن عشان يغرق في البُعد بدل ما يبقى أسطع حاجة في النص */
-    if(!LOOK){const _day2=(document.documentElement.getAttribute('data-theme')==='day');
-     const _hg=ctx.createLinearGradient(0,H*0.26,0,H*0.50);
-     _hg.addColorStop(0,_day2?'rgba(226,214,186,.13)':'rgba(150,132,104,.16)');
-     _hg.addColorStop(1,_day2?'rgba(226,214,186,0)':'rgba(150,132,104,0)');
-     ctx.fillStyle=_hg;ctx.fillRect(W*0.24,H*0.26,W*0.52,H*0.24);}
     {const hz2=ctx.createLinearGradient(0,H*0.28,0,H*0.52);
      const fog=LK('haze')||{col:'236,206,166',a:.34};
      hz2.addColorStop(0,`rgba(${fog.col},0)`);hz2.addColorStop(.48,`rgba(${fog.col},${fog.a})`);hz2.addColorStop(1,`rgba(${fog.col},0)`);
      ctx.fillStyle=hz2;ctx.fillRect(0,H*0.28,W,H*0.24);}
+    /* الجنود اللي بيموتوا: يقعوا ويتلاشوا بدل ما يختفوا فجأة */
+    st.falls.forEach(f=>{
+      const k=clamp(f.t/f.dur,0,1);
+      const fx2=(f.sx+f.ox)*W, fy2=(f.sy+f.oy)*H;
+      const persp=0.92+clamp(f.sy+f.oy,0,1)*0.20;
+      const sp2=clamp(H*0.175,19,38)*persp*(1+((f.tier||1)-1)*0.03);
+      const ts2=((f.type==='cav')?1.10:(f.type==='sie')?1.05:1)*0.80;
+      const w2=sp2*1.42*ts2, h2=sp2*1.78*ts2;
+      const spr2=warSprite(f.team,f.type,f.tier||1,0);
+      ctx.save();
+      ctx.globalAlpha=Math.max(0,1-k*k*1.2);
+      ctx.translate(fx2,fy2);
+      if(f.dir<0)ctx.scale(-1,1);
+      ctx.rotate(k*1.30);
+      ctx.translate(0,k*sp2*0.06);
+      ctx.drawImage(spr2,-w2/2,-h2*(1-k*0.12),w2,h2*(1-k*0.12));
+      ctx.restore();
+    });
+    ctx.globalAlpha=1;
     const all=[];
-    st.a.forEach(s=>{if(s.hp>0)all.push({s:s,team:'a',dir:1});});
-    st.d.forEach(s=>{if(s.hp>0)all.push({s:s,team:'b',dir:-1});});
+    st.a.forEach(s=>{if(s.hp>0)all.push({s:s,team:'a',dir:1});else wipeFall(s,'a',1);});
+    st.d.forEach(s=>{if(s.hp>0)all.push({s:s,team:'b',dir:-1});else wipeFall(s,'b',-1);});
     all.sort((p,q)=>p.s.y-q.s.y);
     st.bars=[];
     all.forEach(o=>drawSquad(o.s,o.team,o.dir));
@@ -566,7 +652,7 @@ function runBattle(cfg){
     st.floats.forEach(f=>{
       const a=clamp(f.life,0,1);
       ctx.globalAlpha=a;
-      ctx.font='bold 13px Tahoma';ctx.textAlign='center';
+      ctx.font='bold 15px Tahoma';ctx.textAlign='center';
       const tw=ctx.measureText(f.txt).width+10;
       ctx.fillStyle='rgba(8,5,2,.78)';
       const rx=f.x*W-tw/2, ry=f.y*H-14;
@@ -580,6 +666,13 @@ function runBattle(cfg){
     ctx.restore();
   }
 
+  function wipeFall(s,team,dir){
+    const k=Math.max(0,Math.min(5,s.lastShown||0));
+    for(let i=0;i<k;i++)st.falls.push({team:team,type:s.type,tier:s.tier,dir:dir,t:0,
+      dur:0.60+Math.random()*0.24,ox:(Math.random()-.5)*0.055,oy:(Math.random()-.5)*0.06,sx:s.x,sy:s.y});
+    s.lastShown=0;
+    if(st.falls.length>26)st.falls.splice(0,st.falls.length-26);
+  }
   function burst(x,y,n,col,kind,spd){
     for(let i=0;i<n;i++){
       const a=Math.random()*Math.PI*2, v=(0.4+Math.random())*(spd||90);
@@ -592,6 +685,8 @@ function runBattle(cfg){
     st.shake=Math.max(0,st.shake-dt*26);
     st.fx.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=260*dt;f.life-=dt;});
     st.fx=st.fx.filter(f=>f.life>0);
+    st.falls.forEach(f=>f.t+=dt);
+    st.falls=st.falls.filter(f=>f.t<f.dur);
     st.shots.forEach(s=>s.t+=dt);
     st.shots=st.shots.filter(s=>s.t<s.dur);
     st.a.forEach(s=>{if(s.atkT>0)s.atkT=Math.max(0,s.atkT-dt*1.9);});
@@ -624,7 +719,7 @@ function runBattle(cfg){
           const dmg=s.atk*0.32*counter*(1-TROOP[target.type].def/(TROOP[target.type].def+220));
           target.hp-=dmg;
           const tx=target.x*W, ty=(0.17+target.y*0.80)*H-10;
-          if(st.floats.length<6)st.floats.push({x:target.x+(Math.random()-.5)*0.02,y:target.y-0.055,txt:fmt(dmg),col:dir>0?'#ffe9a8':'#ffb0a0',life:0.65});
+          if(st.floats.length<8)st.floats.push({x:target.x+(Math.random()-.5)*0.025,y:target.y-0.06,txt:fmt(dmg),col:dir>0?'#ffe9a8':'#ffb0a0',life:0.9,max:0.9});
           if(s.type==='rng'){
             st.shots.push({x0:s.x*W,y0:(0.235+s.y*0.72)*H-16,x1:tx,y1:ty,t:0,dur:0.22,arc:H*0.05,kind:'arrow'});
           }else if(s.type==='sie'){
@@ -737,21 +832,30 @@ function showBattleResult(res){
   const p0=Math.max(1,res.p0||(res.nb&&res.nb.might)||1), a0=Math.max(1,res.a0||armyPower());
   const eLoss=Math.round((1-(res.dFrac==null?1:res.dFrac))*100);
   const lostN=Object.keys(res.lost).reduce((a,k)=>a+res.lost[k],0);
-  let h='<div class="sheet" style="width:min(520px,96%);max-height:calc(100% - 8px);border-radius:14px;border:1.6px solid var(--line)">'+
-    '<div class="sh-head" style="padding-bottom:3px"><div class="sh-title">'+(res.win?'انتصار':'هزيمة')+'</div></div>'+
-    '<div class="sh-body" style="padding-top:4px">';
+  /* لوحة نتيجة واحدة: رأس + قوة + غنيمة + خسائر + زرار */
+  let h='<div class="sheet bres-card" style="width:min(520px,96%);max-height:calc(100% - 8px);border-radius:16px;border:1.6px solid var(--line)">'+
+    '<div class="bres-top '+(res.win?'win':'lose')+'">'+
+      '<span class="sic">'+(res.win?ICONS.crown:ICONS.shield)+'</span>'+
+      '<b>'+(res.win?'انتصار':'هزيمة')+'</b>'+
+      '<span class="bres-nb">'+(res.nb&&res.nb.name?res.nb.name:'')+'</span>'+
+    '</div>'+
+    '<div class="sh-body" style="padding-top:6px">';
   h+='<div class="sgrid" style="margin-top:0;gap:5px">'+
     '<div class="sbox" style="padding:2px 7px"><span>قوة الجيش</span><b class="gold" style="font-size:13px">'+fmtS(a0)+'</b></div>'+
     '<div class="sbox" style="padding:2px 7px"><span>قوة الحامية</span><b class="gold" style="font-size:13px">'+fmtS(p0)+'</b></div></div>';
   if(res.loot){
-    h+='<div class="costs" style="margin-top:5px">'+
-      Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(res.loot[k])+'</span>').join('')+'</div>';
+    const tot=Object.keys(res.loot).reduce((a,k)=>a+(res.loot[k]||0),0);
+    h+='<div class="bres-sec"><div class="bres-lab">'+icon('gem','sic')+'الغنيمة</div>'+
+      '<div class="costs" style="margin-top:3px">'+
+      Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(res.loot[k])+'</span>').join('')+
+      '<span class="cost" style="border-color:rgba(216,169,79,.65);color:#ffd98a;font-weight:900">'+fmtS(tot)+'</span></div></div>';
   }
-  h+='<div class="row" style="margin-top:5px"><span class="tiny">خسائرك</span><span class="sp"></span><span class="tiny">'+fmt(lostN)+' جندي · العدو خسر '+ar(eLoss)+'٪</span></div>'+
-    '<div class="costs" style="margin-top:3px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div>'+
-    '<div class="tiny" style="margin-top:6px;line-height:1.6">'+(res.win
+  h+='<div class="tiny bres-enemy">العدو خسر '+ar(eLoss)+'٪ من قواته</div>'+
+    '<div class="bres-sec" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><div class="bres-lab" style="margin:0">'+icon('helmet','sic')+'خسائرك</div>'+
+    '<div class="costs" style="margin:0;flex:1 1 auto;justify-content:flex-start">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny" style="color:#8fe07a">بدون خسائر</span>')+'</div></div>'+
+    (window.innerHeight>430?('<div class="tiny" style="margin-top:6px;line-height:1.6">'+(res.win
       ?'قوة الجيش كانت أعلى من الحامية بـ'+ar(Math.round((a0/Math.max(1,p0)-1)*100))+'٪ — كمل على الأهداف اللي حواليها.'
-      :'قوة الجيش كانت '+ar(Math.round(a0/Math.max(1,p0)*100))+'٪ من الحامية — ناقصة '+ar(Math.max(0,Math.round((1-a0/Math.max(1,p0))*100)))+'٪. درّب جيش أكبر أو اختار هدف أضعف.')+'</div>';
+      :'قوة الجيش كانت '+ar(Math.round(a0/Math.max(1,p0)*100))+'٪ من الحامية — ناقصة '+ar(Math.max(0,Math.round((1-a0/Math.max(1,p0))*100)))+'٪. درّب جيش أكبر أو اختار هدف أضعف.')+'</div>'):'');
   h+='</div><div class="sh-foot" style="padding-top:4px"><button class="btn block" id="bback">عودة للمدينة</button></div></div>';
   box.innerHTML=h;
   Q('#bback').onclick=()=>{closeView();renderAll();};

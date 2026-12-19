@@ -5,7 +5,7 @@ const QCHAIN=[
   {id:'q_train', counter:'trained', need:10,  title:'درّب ١٠ مشاة',
    goTxt:'افتح الجيش', go:()=>{navTo('army');}, reward:{food:250,wood:150}, rew:'٢٥٠ أكل · ١٥٠ خشب'},
   {id:'q_wood',  counter:'wood',    need:500, title:'اجمع ٥٠٠ خشب',
-   goTxt:'روح للمدينة', go:()=>{navTo('city');}, reward:{wood:300,stone:200}, rew:'٣٠٠ خشب · ٢٠٠ حجر'},
+   goTxt:'افتح المنشرة', go:()=>{navTo('city');setTimeout(()=>{try{openBuilding('lumber');}catch(e){}},260);}, reward:{wood:300,stone:200}, rew:'٣٠٠ خشب · ٢٠٠ حجر'},
   {id:'q_mine',abs:true,  counter:'mine',    need:2,   title:'طوّر منجم الحديد للمستوى ٢',
    goTxt:'افتح المنجم', go:()=>{navTo('city');try{openBuilding('mine');}catch(e){}}, reward:{ore:200,gold:150}, rew:'٢٠٠ خام · ١٥٠ ذهب'},
   {id:'q_raid',  counter:'battles', need:1,   title:'اهجم على معسكر مجاور',
@@ -19,7 +19,7 @@ const QCHAIN=[
   {id:'q_wall',abs:true, counter:'wall',     need:2,   title:'طوّر السور للمستوى ٢',
    goTxt:'افتح السور', go:()=>{navTo('city');try{openBuilding('wall');}catch(e){}}, reward:{stone:600,gold:250}, rew:'٦٠٠ حجر · ٢٥٠ ذهب'},
   {id:'q_gold',abs:true, counter:'gold',     need:1,   title:'ابنِ منجم الذهب',
-   goTxt:'روح للمدينة', go:()=>{navTo('city');try{openBuilding('gold');}catch(e){}}, reward:{wood:700,stone:500}, rew:'٧٠٠ خشب · ٥٠٠ حجر'},
+   goTxt:'افتح منجم الذهب', go:()=>{navTo('city');setTimeout(()=>{try{openBuilding('gold');}catch(e){toast('منجم الذهب في شمال غرب المدينة','bad');}},260);}, reward:{wood:700,stone:500}, rew:'٧٠٠ خشب · ٥٠٠ حجر'},
   {id:'q_hero',abs:true, counter:'stage',    need:1,   title:'اكسب أول مرحلة أبطال',
    goTxt:'افتح الأبطال', go:()=>{navTo('heroes');}, reward:{gems:80}, rew:'٨٠ جوهرة'}
 ];
