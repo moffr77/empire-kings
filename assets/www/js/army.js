@@ -153,7 +153,7 @@ function openNeighbors(){
   if(rvNb){
     html+='<div class="card" style="margin-bottom:7px;border-color:#b3261e88;background:linear-gradient(180deg,rgba(140,30,20,.20),rgba(140,30,20,.04))">'+
       '<div class="row" style="gap:6px">'+icon('swords','sic')+'<b style="font-size:11.5px">عندك انتقام</b><span class="sp"></span><span class="tiny">'+rvNb.name+'</span></div>'+
-      '<div class="tiny" style="margin-top:3px;line-height:1.6;white-space:normal;overflow:visible">'+rvNb.name+' هجم عليك — قوته '+fmtBar(rvNb.might)+' وقوتك '+fmtBar(armyPower())+' · غنيمتك منه ×1.5</div>'+
+      '<div class="tiny" style="margin-top:3px;line-height:1.6;white-space:normal;overflow:visible">'+rvNb.name+' هجم عليك — قوته '+fmtFull(rvNb.might)+' وقوتك '+fmtFull(armyPower())+' · غنيمتك منه ×1.5</div>'+
       '<button class="btn sm red" style="margin-top:6px" id="rvGo">اهجم عليه وخد حقك</button></div>';
   }
   S.nb.forEach(n=>{
@@ -165,7 +165,7 @@ function openNeighbors(){
       (isRv?'<span class="chip r" style="font-size:11px">انتقام</span>':'')+
       (n.arch?'<span class="chip" style="font-size:11px">'+n.arch+'</span>':'')+
       '<span class="chip '+tone+'" style="font-size:11px">قلعة '+ar(n.lv)+'</span></div>'+
-      '<div class="tiny" style="margin-top:2px">قوة '+fmtS(n.might)+' · سور '+fmtS(n.wallHp)+' · فخاخ '+ar(n.traps)+(n.scouted?' · <span class="gold">غنيمة '+fmtS(n.loot.food+n.loot.wood+n.loot.stone+n.loot.ore+n.loot.gold)+'</span>':'')+'</div></div>'+
+      '<div class="tiny" style="margin-top:2px">قوة '+fmtFull(n.might)+' · سور '+fmtFull(n.wallHp)+' · فخاخ '+ar(n.traps)+(n.scouted?' · <span class="gold">غنيمة '+fmtFull(n.loot.food+n.loot.wood+n.loot.stone+n.loot.ore+n.loot.gold)+'</span>':'')+'</div></div>'+
       '<div class="nbbtns"><button class="btn sm ghost" data-scout="'+n.id+'">كشف</button><button class="btn sm" data-atk="'+n.id+'">هجوم</button></div></div>';
   });
   renderView(html);
@@ -863,14 +863,14 @@ function showBattleResult(res){
     '</div>'+
     '<div class="sh-body" style="padding-top:6px">';
   h+='<div class="sgrid" style="margin-top:0;gap:5px">'+
-    '<div class="sbox" style="padding:2px 7px"><span>قوة الجيش</span><b class="gold" style="font-size:13px">'+fmtS(a0)+'</b></div>'+
-    '<div class="sbox" style="padding:2px 7px"><span>قوة الحامية</span><b class="gold" style="font-size:13px">'+fmtS(p0)+'</b></div></div>';
+    '<div class="sbox" style="padding:2px 7px"><span>قوة الجيش</span><b class="gold" style="font-size:13px">'+fmtFull(a0)+'</b></div>'+
+    '<div class="sbox" style="padding:2px 7px"><span>قوة الحامية</span><b class="gold" style="font-size:13px">'+fmtFull(p0)+'</b></div></div>';
   if(res.loot){
     const tot=Object.keys(res.loot).reduce((a,k)=>a+(res.loot[k]||0),0);
     h+='<div class="bres-sec"><div class="bres-lab">'+icon('gem','sic')+'الغنيمة</div>'+
       '<div class="costs" style="margin-top:3px">'+
-      Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(res.loot[k])+'</span>').join('')+
-      '<span class="cost" style="border-color:rgba(216,169,79,.65);color:#ffd98a;font-weight:900">'+fmtS(tot)+'</span></div></div>';
+      Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmtFull(res.loot[k])+'</span>').join('')+
+      '<span class="cost" style="border-color:rgba(216,169,79,.65);color:#ffd98a;font-weight:900">'+fmtFull(tot)+'</span></div></div>';
   }
   h+=(res.revenge?'<div class="tiny" style="margin-top:4px;color:#8fe07a;font-weight:800">مكافأة انتقام: الغنيمة ×1.5</div>':'')+
     '<div class="tiny bres-enemy">العدو خسر '+ar(eLoss)+'٪ من قواته</div>'+

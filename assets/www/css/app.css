@@ -343,7 +343,7 @@ html[data-theme="day"] #veil{opacity:0}
   background:linear-gradient(180deg,var(--card-a),var(--card-b));border:1px solid var(--line-soft)}
 .nbthumb{width:56px;height:56px;flex:0 0 auto;border-radius:10px;overflow:hidden;display:grid;place-items:center;
   background:radial-gradient(circle at 50% 40%,rgba(216,169,79,.16),rgba(0,0,0,.35));border:1px solid var(--line-soft)}
-.nbinfo{flex:1 1 auto;min-width:0}
+.nbinfo{flex:0 1 auto;min-width:0}
 .nbbtns{display:flex;gap:6px;flex:0 0 auto}
 .nbbtns .btn{min-height:clamp(28px,7vh,34px);padding:0 11px;font-size:var(--fs-2)}
 
