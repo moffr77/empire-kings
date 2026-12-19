@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.23';
+const APP_VER='0.9.24';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 const AR_SEP='٬';            /* فاصل الآلاف العربي */
@@ -42,6 +42,8 @@ function arFixText(node){
   const par=node.parentElement;
   if(!par||par.classList.contains('num'))return;
   if(par.tagName==='SCRIPT'||par.tagName==='STYLE')return;
+  /* ممنوع نلف حاجة جوه SVG أو عنوان أو option: سبان HTML جوه SVG بيكسر الرسم */
+  if(par.closest&&par.closest('svg,title,option,select,textarea,script,style'))return;
   if(!/[\u0660-\u0669]/.test(t))return;
   AR_RUN.lastIndex=0;
   if(!AR_RUN.test(t))return;
