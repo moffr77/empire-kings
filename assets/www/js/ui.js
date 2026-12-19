@@ -174,6 +174,16 @@ function openMore(){setNav("more");
     '<div class="row" style="margin-top:4px"><span class="tiny">انتصارات</span><span class="sp"></span><b class="gold">'+ar(S.stats.wins)+'</b></div>'+
     '<div class="row" style="margin-top:4px"><span class="tiny">غنائم</span><span class="sp"></span><b>'+fmt(S.stats.loot)+'</b></div>'+
     '<div class="row" style="margin-top:4px"><span class="tiny">جنود مدرَّبين</span><span class="sp"></span><b>'+fmt(S.stats.trained)+'</b></div></div>';
+  /* الأداء وآخر معركة — بيانات حقيقية بدل الفراغ */
+  const bt=S.stats.battles||0, wn=S.stats.wins||0;
+  const rate=bt?Math.round(wn/bt*100):0;
+  const last=(S.reports||[])[0];
+  html+='<div class="card" style="margin-top:8px"><div class="row"><b style="font-size:11.5px">الأداء</b><span class="sp"></span>'+
+    '<span class="chip '+(rate>=60?'g':rate>=35?'':'r')+'">'+ar(rate)+'٪ انتصارات</span></div>'+
+    '<div class="tiny" style="margin-top:4px;line-height:1.55">'+
+      (last?('آخر معركة: '+(last.type==='attack'?'هجوم على '+(last.nb||'جار'):'غارة على قلعتك')+' — '+(last.win?'انتصار':'خسارة')+
+        (last.loot?' · غنيمة '+fmt(Object.keys(last.loot).reduce((a,k)=>a+(last.loot[k]||0),0)):''))
+      :('لسه مفيش معارك — أقوى جيش بيتبني بالتدريب المستمر، ابدأ بـ١٠ مشاة.'))+'</div></div>';
   renderView(html,openMore);
   QA('[data-m]').forEach(b=>b.onclick=()=>{
     const m=b.dataset.m;
@@ -237,7 +247,32 @@ function awardQuest(){/* المهام بتتحسب مباشرة من الإحص�
 
 function openReports(){setNav("");
   let html='<div class="vhead">'+backBtn()+'<h2>التقارير</h2></div>';
-  if(!S.reports.length)html+='<div class="card"><div class="muted">مفيش تقارير لسه. اهجم على جار أو استنى غارة.</div></div>';
+  if(!S.reports.length){
+    /* حالة فاضية بمحتوى حقيقي: بتقول التقرير بيوضح إيه + زرار يوديك للخريطة */
+    html+='<div class="card emptyrep"><div class="row" style="gap:6px">'+icon('scroll','sic')+
+      '<b style="font-size:12px">مفيش تقارير لسه</b><span class="sp"></span><span class="chip">٠ معركة</span></div>'+
+      '<div class="tiny" style="margin-top:5px;line-height:1.6">كل غارة بتتسجل هنا بتفاصيلها:</div>'+
+      '<div class="errows">'+
+        '<div class="errow">'+icon('chest','sic')+'<span>الغنيمة اللي خدتها — موارد وأسرى</span></div>'+
+        '<div class="errow">'+icon('helmet','sic')+'<span>خسائرك بالوحدة والرتبة</span></div>'+
+        '<div class="errow">'+icon('swords','sic')+'<span>قتلاك من جيش الجار</span></div>'+
+      '</div>'+
+      '<button class="btn block" id="repGo" style="margin-top:6px">'+icon('map','sic')+' روح الخريطة واهجم</button>';
+    /* أهداف جاهزة — محتوى حقيقي بيملأ الشاشة بدل الفراغ */
+    const targets=(S.nb||[]).slice().sort((a,b)=>a.might-b.might).slice(0,3);
+    if(targets.length){
+      html+='<div class="card targets"><div class="row" style="gap:5px">'+icon('swords','sic')+
+        '<b style="font-size:11.5px">أقرب ٣ أهداف</b><span class="sp"></span><span class="tiny">من الأضعف للأقوى</span></div>';
+      targets.forEach(n=>{
+        const pct=Math.round((n.might/Math.max(1,armyPower()))*100);
+        html+='<div class="tgrow"><b class="tgn">'+n.name+'</b>'+
+          '<span class="tiny">قوة '+fmtFull(n.might)+'</span>'+
+          '<span class="chip '+(pct>135?'r':pct>85?'':'g')+'">'+ar(pct)+'٪ منك</span>'+
+          '<button class="btn sm ghost" data-tg="'+n.id+'">اهجم</button></div>';
+      });
+      html+='</div>';
+    }
+  }
   html+='<div class="rgrid">';
   S.reports.forEach(r=>{
     const d=new Date(r.t0||r.t);
@@ -259,6 +294,10 @@ function openReports(){setNav("");
   });
   html+='</div>';
   renderView(html);
+  const sh0=Q('#view');
+  const rg=Q('#repGo');
+  if(rg)rg.onclick=()=>{if(typeof navTo==='function')navTo('nb');};
+  QA('[data-tg]',sh0).forEach(b=>b.onclick=()=>openBattlePrep(+b.dataset.tg));
 }
 function openHelp(){
   let html='<div class="vhead">'+backBtn()+'<h2>كيف تلعب</h2></div>';
@@ -275,6 +314,16 @@ function openHelp(){
   });
   html+='</div>';
   html+='<div class="card gold how-note" style="margin-top:6px"><div class="tiny">اللعبة أوفلاين بالكامل: مفيش سيرفر ولا شراء. الجواهر من المهام والمراحل.</div></div>';
+  const faq=[
+    ['أسرع طريقة أزود قوتي؟','رقّي الأكاديمية (رتب أعلى) قبل ما تزوّد العدد — الرتبة الواحدة بتضاعف قوة نفس الجندي.'],
+    ['إيه اللي بيوقفني؟','سعة الجيش بتزيد بترقية الثكنات، والقلعة بتفتح المراحل. لو الزرار مقفول شوف المبنى اللي محتاجه.'],
+    ['الغنيمة بتيجي إزاي؟','الفرسان أكبر حمولة غنائم. خد كشف على الجار الأول عشان تعرف حاميته قبل الغارة.']
+  ];
+  html+='<div class="card faq"><div class="row" style="gap:5px">'+icon('book','sic')+'<b style="font-size:11.5px">أسئلة شائعة</b></div>';
+  faq.forEach(f=>{
+    html+='<div class="frow"><b>'+f[0]+'</b><span class="tiny">'+f[1]+'</span></div>';
+  });
+  html+='</div>';
   renderView(html);
 }
 function openSettings(){
@@ -303,6 +352,16 @@ function openSettings(){
   html+='<div class="setrow danger"><div class="setmain"><b>'+icon('trash','sic')+'بدء لعبة جديدة</b></div>'+
     '<div class="setctl"><button class="btn sm red" id="reset">'+icon('trash','sic')+' مسح وبدء جديد</button></div></div>';
   html+='</div>';
+  /* كارت حقيقي ببيانات الجهاز — بيملأ الشاشة بمعلومة مفيدة بدل الفراغ */
+  let kb=0,keys=0;
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);keys++;kb+=(k.length+(localStorage.getItem(k)||'').length)*2;}}catch(e){}
+  kb=Math.max(1,Math.round(kb/1024));
+  html+='<div class="card about"><div class="row" style="gap:5px">'+icon('crown','sic')+'<b style="font-size:11.5px">عن اللعبة</b><span class="sp"></span><span class="chip">'+icon('check','sic')+'أوفلاين</span></div>'+
+    '<div class="abrow"><span>الإصدار</span><b class="gold">'+ar(APP_VER)+'</b></div>'+
+    '<div class="abrow"><span>حجم الحفظ على الجهاز</span><b class="gold">'+ar(kb)+' ك.ب</b></div>'+
+    '<div class="abrow"><span>عدد ملفات الحفظ</span><b class="gold">'+ar(keys)+'</b></div>'+
+    '<div class="abrow"><span>شراء داخل اللعبة</span><b class="gold">صفر</b></div>'+
+    '<div class="tiny" style="margin-top:4px;line-height:1.55">الجواهر بتتجمع من المهام والمراحل والزعماء — مفيش أي دفع ولا إنترنت.</div></div>';
   renderView(html);
   const tn=Q('#thNight'),td=Q('#thDay');
   if(tn)tn.onclick=()=>{EKTheme.set('night');sfx('tap');openSettings();};

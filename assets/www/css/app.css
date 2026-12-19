@@ -397,6 +397,7 @@ html[data-theme="day"] #veil{opacity:0}
 .armywrap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;align-items:stretch;flex:0 0 auto}
 .armycol #doTrain{position:static;z-index:3;margin-top:auto}
 @media (max-height:420px){.armycol{gap:4px;padding:6px 8px}.armycol .rng{height:16px}}
+@media (max-height:430px){.armywrap>.armycol{overflow-y:auto;min-height:0}}
 .armycol{background:linear-gradient(180deg,var(--card-a),var(--card-b));border:1px solid var(--line-soft);
   border-radius:var(--r-md);padding:8px 10px;min-width:0;display:flex;flex-direction:column;gap:5px;
   overflow-y:auto;min-height:0;scrollbar-width:none}
@@ -556,9 +557,9 @@ input.rng{width:100%;margin:2px 0;accent-color:var(--gold);height:22px}
   gap:8px;flex:1 1 auto;align-content:stretch;align-items:stretch;min-height:0}
 .armywrap>.armycol:nth-child(1){grid-area:unit}
 .armywrap>.armycol:nth-child(2){grid-area:qty}
-.armywrap>.armycol{overflow-y:auto;min-height:0;scrollbar-width:none}
+.armywrap>.armycol{overflow:visible;height:auto;min-height:auto;scrollbar-width:none}
 /* عمود الكمية يلزق في محتواه — الفراغ يروح تحت الكروت مش جوّاهم */
-.armywrap{align-items:start;align-content:start;grid-template-rows:auto auto}
+.armywrap{align-items:start;align-content:start;grid-template-rows:auto auto auto;grid-template-areas:"unit qty" "strip strip" "foot foot"}
 .armywrap>.armycol{align-self:start}
 /* أزرار الكمية تنكمش بدل ما تطلع بره العمود على ٣٦٠ */
 .armywrap>.armycol .row{min-width:0;gap:4px;flex-wrap:wrap}
@@ -1042,3 +1043,49 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
   .hcard .hav svg,.hcard .hav img{width:100%!important;height:100%!important}
   .hadd{width:20px;height:20px;font-size:12px;bottom:4px;left:4px}
 }
+
+/* ===== شاشة الجيش: أفضل تشكيل + سجل آخر تدريب (يملأوا الفراغ بمحتوى حقيقي) ===== */
+.armywrap>.armyfoot{grid-area:foot}
+.armyfoot{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;padding-bottom:4px;align-items:start}
+.armyfoot .card{margin-top:0;padding:6px 9px}
+.aprow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px}
+.apcap{display:none;align-self:center;font-size:10.5px;color:var(--dim);font-weight:700}
+.apreset{display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 4px;border-radius:10px;cursor:pointer;
+  background:linear-gradient(180deg,var(--card-a),var(--card-b));border:1px solid var(--line-soft);color:var(--txt)}
+.apreset.on{border-color:var(--line);box-shadow:inset 0 0 14px rgba(216,169,79,.16)}
+.apreset .apn{font-size:11px;font-weight:800}
+.apreset .app{font-size:11.5px;font-weight:900;color:var(--gold-l);display:flex;align-items:center;gap:3px}
+.apreset .app .sic{width:11px;height:11px}
+.apreset .apq{font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.alrows{margin-top:3px;display:flex;flex-direction:column;gap:2px}
+.alrow{display:flex;align-items:center;gap:6px;font-size:11px}
+.alrow .alt{font-weight:800}
+@media (max-height:430px){
+  .armyfoot{grid-template-columns:1fr;gap:6px;margin-top:4px}
+  .alog{display:none}
+  .apres{background:none;border:0;box-shadow:none;padding:0}
+  .apres>.row{display:none}
+  .aprow{margin-top:0;gap:4px;grid-template-columns:auto repeat(3,minmax(0,1fr))}
+  .apcap{display:block}
+  .apreset{flex-direction:row;justify-content:center;gap:3px;padding:4px 2px}
+  .apreset .apn{font-size:10.5px}
+  .apreset .app{font-size:11px}
+  .apreset .apq{display:none}
+}
+
+/* ===== حالات فاضية ومحتوى حقيقي (قاعدة: مفيش فراغ أكبر من ٨٠px) ===== */
+.errows{margin-top:5px;display:flex;flex-direction:column;gap:4px}
+.errow{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
+.errow .sic{width:14px;height:14px;flex:none}
+.faq{margin-top:6px}
+.frow{display:flex;flex-direction:column;gap:2px;padding:5px 0;border-bottom:1px solid var(--line-soft)}
+.frow:last-child{border-bottom:0;padding-bottom:0}
+.frow b{font-size:11.5px}
+.abrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line-soft);font-size:11px}
+.abrow:last-of-type{border-bottom:0}
+.about{margin-top:7px}
+
+.targets{margin-top:7px}
+.tgrow{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--line-soft)}
+.tgrow:last-child{border-bottom:0;padding-bottom:0}
+.tgrow .tgn{font-size:11.5px;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
