@@ -947,7 +947,7 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
   .bres-top{padding:4px 12px}
   .bres-top b{font-size:14px}
   .bres-top .sic{width:16px;height:16px}
-  .bres-card .sh-body{padding:4px 9px 0;overflow:visible}
+  .bres-card .sh-body{padding:4px 9px 9px;overflow:hidden;flex:0 0 auto}
   .bres-card .sgrid{gap:4px!important;margin-top:0!important}
   .bres-card .sbox{padding:2px 6px!important}
   .bres-card .sbox span{font-size:9.5px}
