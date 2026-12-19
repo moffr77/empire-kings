@@ -16,13 +16,13 @@
 
   async function run(){
     await wait(250);
-    // ١) المدينة
+    // 1) المدينة
     ok('المدينة اتبنت',QA('#turf .bld').length>=6,'عدد المباني: '+QA('#turf .bld').length);
     ok('شارات المستوى ظاهرة',QA('#turf .bchip').length>=6,'شارات: '+QA('#turf .bchip').length);
-    ok('شريط الموارد فيه ٥',QA('#resbar .res').length===5);
-    ok('الشريط السفلي ٦ أزرار',QA('#bottombar .nav').length===6);
+    ok('شريط الموارد فيه 5',QA('#resbar .res').length===5);
+    ok('الشريط السفلي 6 أزرار',QA('#bottombar .nav').length===6);
 
-    // ٢) كل مبنى يفتح لوحته
+    // 2) كل مبنى يفتح لوحته
     const keys=Object.keys(BLD).filter(k=>(S.bld[k]||0)>0);
     for(const k of keys){
       const g=QA('#turf .bchip').find(x=>x.dataset.key===k);
@@ -32,7 +32,7 @@
       closeAll();
     }
 
-    // ٣) كل أزرار الشريط السفلي
+    // 3) كل أزرار الشريط السفلي
     for(const n of NAV){
       tap(QA('#bottombar .nav').find(b=>b.dataset.nav===n.id));await wait(60);
       if(n.id==='city'){ok('زر '+n.ar+' يرجّع المدينة',!viewOpen());}
@@ -42,7 +42,7 @@
       closeAll();
     }
 
-    // ٤) نقر كل زر في كل شاشة (بدون استثناءات)
+    // 4) نقر كل زر في كل شاشة (بدون استثناءات)
     const screens=[['army',openArmy],['heroes',openHeroes],['research',openResearch],['nb',openNeighbors],['more',openMore]];
     for(const [id,fn] of screens){
       if(id==='research'&&!(S.bld.academy>0))S.bld.academy=3;
@@ -60,7 +60,7 @@
       closeAll();
     }
 
-    // ٥) حلقة البناء: القلعة ثم السور
+    // 5) حلقة البناء: القلعة ثم السور
     window.__T.give(60000);
     const castleBefore=S.bld.castle;
     openBuilding('castle');await wait(40);
@@ -81,7 +81,7 @@
     ok('السور اتطوّر',S.bld.wall>wallBefore,'السور: '+S.bld.wall);
     ok('المدينة اترسمت بعد الترقية',QA('#turf .bchip').length>=6);
 
-    // ٦) التدريب
+    // 6) التدريب
     S.bld.barracks=Math.max(1,S.bld.barracks);
     openArmy();await wait(50);
     const trainBtn=Q('#view #doTrain');
@@ -93,7 +93,7 @@
     const total=armyTotal();
     ok('الجنود اتدرّبوا',total>0,'الجيش: '+total);
 
-    // ٧) معركة على جار
+    // 7) معركة على جار
     const lootBefore=Object.keys(S.res).reduce((a,k)=>a+S.res[k],0);
     openNeighbors();await wait(60);
     const atkBtn=QA('#view [data-atk]')[0];
@@ -112,14 +112,14 @@
     await wait(80);
     ok('المعركة سجلت',S.stats.battles>0,'معارك: '+S.stats.battles);
 
-    // ٨) الأبطال
+    // 8) الأبطال
     openHeroes();await wait(60);
     const camp=Q('#view #toCamp');
     ok('زر الحملة موجود',!!camp);
     if(camp)tap(camp);
     await wait(80);
     const st0=QA('#view [data-stage]')[0];
-    ok('مرحلة ١ متاحة',!!st0);
+    ok('مرحلة 1 متاحة',!!st0);
     if(st0)tap(st0);
     await wait(60);
     const fight=Q('#view #fight');
@@ -134,7 +134,7 @@
     ok('تقدم الحملة',(S.stage||0)>=stageBefore,'المرحلة: '+S.stage);
     closeAll();
 
-    // ٩) البحث
+    // 9) البحث
     S.bld.academy=Math.max(3,S.bld.academy||0);
     openResearch();await wait(60);
     const rb=QA('#view [data-res]')[0];
@@ -144,7 +144,7 @@
     ok('بحث بدأ',!!S.rq);
     closeAll();
 
-    // ١٠) التقارير والمهام
+    // 10) التقارير والمهام
     openReports();await wait(50);
     ok('التقارير فيها سجل',Q('#view').innerHTML.indexOf('تقرير')>=0||S.reports.length>0);
     closeAll();
@@ -152,7 +152,7 @@
     ok('المهام ظاهرة',QA('#view [data-claim]').length===QUESTS.length);
     closeAll();
 
-    // ١١) الحفظ
+    // 11) الحفظ
     save();
     const raw=localStorage.getItem(SAVE_KEY);
     ok('الحفظ شغال',!!raw&&raw.length>200,'حجم: '+(raw?raw.length:0));

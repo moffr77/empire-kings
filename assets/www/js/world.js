@@ -515,7 +515,7 @@ function openSpot(id){
     S.stamina=Math.max(0,(S.stamina||0)-10);
     S.marchBoost=true;
     sendMarch(sp.id);closeSheet();
-    toast('الغنيمة اتضاعفت — ١٠ ستامينا','good');
+    toast('الغنيمة اتضاعفت — 10 ستامينا','good');
   };
 }
 function sendMarch(id){

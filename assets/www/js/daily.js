@@ -2,16 +2,16 @@
 'use strict';
 
 const DAILY_POOL=[
-  {id:'d_win',   ar:'اكسب ٣ معارك',            key:'wins',    need:3,  gems:35, medals:2, res:{food:800,wood:800,gold:400}},
+  {id:'d_win',   ar:'اكسب 3 معارك',            key:'wins',    need:3,  gems:35, medals:2, res:{food:800,wood:800,gold:400}},
   {id:'d_camp',  ar:'احتلال معسكر جديد',        key:'camps',   need:1,  gems:45, medals:3, res:{wood:900,stone:600}},
   {id:'d_build', ar:'خلّص تطويرين',             key:'built',   need:2,  gems:30, medals:2, res:{wood:700,stone:500}},
   {id:'d_stage', ar:'اكمل مرحلتين أبطال',       key:'stage',   need:2,  gems:40, medals:3, res:{gold:600}},
-  {id:'d_train', ar:'درّب ٢٠ جندي',             key:'trained', need:20, gems:25, medals:1, res:{food:600}},
+  {id:'d_train', ar:'درّب 20 جندي',             key:'trained', need:20, gems:25, medals:1, res:{food:600}},
   {id:'d_res',   ar:'ابدأ بحث في الأكاديمية',   key:'res',     need:1,  gems:30, medals:2, res:{gold:500}},
   {id:'d_raid',  ar:'صدّ غارة على قلعتك',        key:'held',    need:1,  gems:40, medals:2, res:{stone:700,gold:300}},
-  {id:'d_loot',  ar:'اجمع ٣٠٠٠ غنيمة',           key:'loot',    need:3000,gems:35, medals:2, res:{gold:500,ore:400}},
-  {id:'d_battles',ar:'اهجم على الجيران ٣ مرات',  key:'battles', need:3,  gems:30, medals:2, res:{food:700,wood:500}},
-  {id:'d_hero',  ar:'رقّي أبطالك ٣ مرات',        key:'heroUp',  need:3,  gems:35, medals:2, res:{gold:600}}
+  {id:'d_loot',  ar:'اجمع 3000 غنيمة',           key:'loot',    need:3000,gems:35, medals:2, res:{gold:500,ore:400}},
+  {id:'d_battles',ar:'اهجم على الجيران 3 مرات',  key:'battles', need:3,  gems:30, medals:2, res:{food:700,wood:500}},
+  {id:'d_hero',  ar:'رقّي أبطالك 3 مرات',        key:'heroUp',  need:3,  gems:35, medals:2, res:{gold:600}}
 ];
 
 function dailyKey(d){
