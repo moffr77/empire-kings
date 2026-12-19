@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.31';
+const APP_VER='0.9.32';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 const AR_SEP='٬';            /* فاصل الآلاف العربي */
@@ -207,7 +207,7 @@ const CASTLE_REQ={
   21:['manor',20],22:['wall',21],23:['vault',22],24:['workshop',23],25:['academy',24]
 };
 
-/* ===== توازن 0.9.27 =====
+/* ===== توازن اللعبة =====
    التكلفة كانت بتنمو 1.42 لكل مستوى: مستوى ٢٥ كان مستحيل في الشهر.
    دلوقتي النمو 1.27 (٤-٦ أيام للقلعة ٢٥) وبداية أغلى ×3 عشان أول ترقية تبقى قرار. */
 const COST_EARLY=3, COST_RATIO=1.29, TIME_RATIO=1.20, PROD_EXP=1.85;

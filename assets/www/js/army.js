@@ -46,6 +46,67 @@ function unitCost(type,tier){
 function trainTimePerUnit(type,tier){return 0.9*TIERM[tier-1];}
 function batchCap(){return Math.max(10,Math.round(40*Math.pow(1.15,Math.max(1,S.bld.barracks||1))));}
 
+/* ===== التشكيلات الجاهزة ===== */
+const ARMY_PRESETS=[
+  {id:'atk',ar:'هجومي',type:'rng',tier:1,desc:'رماة: بيستنزفوا الفرسان وبيضربوا من بعيد'},
+  {id:'def',ar:'دفاعي',type:'inf',tier:1,desc:'مشاة: أعلى دفاع وبيمتصوا الضرب'},
+  {id:'bal',ar:'متوازن',type:'cav',tier:1,desc:'فرسان: أسرع وحدة وأكبر حمولة غنائم'}
+];
+function armyPreset(k){
+  const base=ARMY_PRESETS.find(p=>p.id===k);
+  if(!base)return null;
+  const tier=Math.max(1,Math.min(typeof maxTier==='function'?maxTier():1,base.tier));
+  const c=unitCost(base.type,tier);
+  const free=Math.max(0,armyCap()-armyTotal());
+  const afford=Math.min(free,batchCap(),...Object.keys(c).map(x=>Math.floor(S.res[x]/c[x])));
+  const qty=Math.max(0,afford);
+  const mul=1+(S.bld&&S.bld.smith?0.03*S.bld.smith:0)+(S.doc==='war'?0.18:0);
+  const power=Math.round(qty*TROOP[base.type].atk*TIERM[tier-1]*mul);
+  return {type:base.type,tier,qty,power,ar:base.ar,desc:base.desc};
+}
+function armyPresetsHTML(sel,maxT,affordMax,free){
+  let h='<div class="card apres"><div class="row" style="gap:5px"><span class="sic" style="width:16px;height:16px;flex:none">'+icon('flag','sic')+'</span>'+
+    '<b style="font-size:11.5px">أفضل تشكيل</b><span class="sp"></span><span class="tiny">حسب جيشك ومواردك</span></div><div class="aprow"><span class="apcap">تشكيل</span>';
+  ARMY_PRESETS.forEach(p=>{
+    const r=armyPreset(p.id);
+    const on=r&&sel.type===r.type;
+    h+='<button class="apreset'+(on?' on':'')+'" data-ps="'+p.id+'">'+
+      '<span class="apn">'+p.ar+'</span>'+
+      '<span class="app">'+icon('sword','sic')+fmt(r?r.power:0)+'</span>'+
+      '<span class="apq">'+(r&&r.qty>0?fmt(r.qty)+' '+TROOP[p.type].ar:(free<=0?'السعة ممتلئة':'مش متاح'))+'</span></button>';
+  });
+  h+='</div></div>';
+  return h;
+}
+function armyLogHTML(){
+  const log=(S.trlog||[]).filter(x=>x&&x.t);
+  if(!log.length){
+    const t=armyAdvice();
+    return '<div class="card alog"><div class="row" style="gap:5px"><span class="sic" style="width:16px;height:16px;flex:none">'+icon('scroll','sic')+'</span>'+
+      '<b style="font-size:11.5px">نصيحة</b><span class="sp"></span></div>'+
+      '<div class="tiny" style="margin-top:3px;line-height:1.55">'+t+'</div></div>';
+  }
+  let h='<div class="card alog"><div class="row" style="gap:5px"><span class="sic" style="width:16px;height:16px;flex:none">'+icon('hourglass','sic')+'</span>'+
+    '<b style="font-size:11.5px">سجل آخر تدريب</b><span class="sp"></span></div><div class="alrows">';
+  log.slice(0,3).forEach(x=>{
+    h+='<div class="alrow"><span class="alt">'+fmt(x.n)+' '+TROOP[x.t].ar+'</span>'+
+      '<span class="tiny">رتبة '+ar(x.lv)+' · '+fmtT(x.dur)+'</span>'+
+      '<b class="'+(x.done?'gold':'dim')+'" style="font-size:11px">'+(x.done?'خلص':'شغال')+'</b></div>';
+  });
+  h+='</div></div>';
+  return h;
+}
+function armyAdvice(){
+  const n={inf:armyCount('inf'),rng:armyCount('rng'),cav:armyCount('cav'),sie:armyCount('sie')};
+  const tot=armyTotal();
+  if(!tot)return 'لسه مفيش جنود — ابدأ بـ١٠ مشاة، دول أرخص وأسرع تدريب.';
+  if(!n.rng&&n.cav>0)return 'جيشك فيه '+fmt(n.cav)+' فارس ومفيش رماة — الرماة هما اللي بيستنزفوا الفرسان.';
+  if(!n.rng)return 'مفيش رماة في جيشك — الرماة أقوى حاجة ضد الفرسان، وبيضربوا من بعيد.';
+  if(!n.cav)return 'مفيش فرسان — دول أسرع وحدة وأكبر حمولة غنائم في الغارة.';
+  if(!n.sie&&(S.bld.castle||1)>=8)return 'مفيش حصار — الحصار بيهد أسوار الجيران، من غيره الغارة بتطول.';
+  const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
+  return 'تشكيلتك متوازنة، وأكتر حاجة عندك '+TROOP[top].ar+' ('+fmt(n[top])+'). كمل كده وارفع الرتبة قبل ما تزوّد العدد.';
+}
 function openArmy(){setNav("army");
   const maxT=maxTier();
   const sel=openArmy.sel||{type:'inf',tier:1,qty:10};
@@ -115,6 +176,8 @@ function openArmy(){setNav("army");
     (full?'<button class="btn sm ghost mini" id="goBarracks">'+icon('hammer','sic')+' رقي</button>':'')+'</div>'+
     '<div class="bar capbar"><i style="width:'+pct+'%"></i></div></div>';
   html+='</div>';
+  /* ===== أفضل تشكيل + سجل آخر تدريب — بيملأوا الفراغ بمحتوى حقيقي ===== */
+  html+='<div class="armyfoot">'+armyPresetsHTML(sel,maxT,affordMax,free)+armyLogHTML()+'</div>';
   html+='</div>';
   renderView(html,openArmy);
   const sh=Q('#view');
@@ -127,6 +190,13 @@ function openArmy(){setNav("army");
     if(v==='max')sel.qty=affordMax;
     else sel.qty=clamp(sel.qty+parseInt(v,10),1,affordMax);
     openArmy();
+  });
+  QA('[data-ps]',sh).forEach(b=>b.onclick=()=>{
+    const k=b.dataset.ps,p=armyPreset(k);
+    if(!p)return;
+    if(p.qty<1){toast('مفيش سعة أو موارد للتشكيل ده','bad');return;}
+    sel.type=p.type;sel.tier=Math.min(maxT,p.tier);sel.qty=p.qty;openArmy();
+    toast('التشكيل جاهز: '+fmt(p.qty)+' '+TROOP[p.type].ar+' — اضغط درب','good');
   });
   const gb=Q('#goBarracks');
   if(gb)gb.onclick=()=>{if(typeof openBuilding==='function')openBuilding('barracks');};
@@ -147,6 +217,9 @@ function trainTroops(type,tier,qty){
   const manorB=1+0.05*(S.bld.manor||0);
   const dur=Math.max(2,Math.round(trainTimePerUnit(type,tier)*qty/manorB*(S.doc==='war'?0.8:1)));
   S.tq={type:type,tier:tier,n:qty,start:now(),dur:dur};
+  /* سجل آخر التدريبات — بيتعرض في شاشة الجيش */
+  S.trlog=(S.trlog||[]).filter(Boolean).slice(0,4);
+  S.trlog.unshift({t:type,lv:tier,n:qty,at:now(),dur:dur,done:false});
   if(typeof sfx==='function')sfx('train');
   vib(10);
   save();renderAll();toast('بدأ تدريب '+ar(qty)+' '+TROOP[type].ar);
