@@ -19,39 +19,74 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.21';
+const APP_VER='0.9.22';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
-const AR_D='٠١٢٣٤٥٦٧٨٩';   /* محفوظ للتوافق — الواجهة بقت بأرقام لاتينية */
-function ar(v){return String(v);}
-/* كسر رقمي معزول اتجاهيًا: يمنع قلب «3 / 24» في السياق العربي */
-function frac(a,b){return '<span dir="ltr" style="display:inline-block">'+a+' / '+b+'</span>';}
-/* قاعدة الأرقام الموحدة في اللعبة كلها:
-   أقل من 10,000 = رقم كامل بفاصل «984 / 1,300» · أكبر = «103 ألف» · مليون وطالع = «2 مليون» */
+const AR_D='٠١٢٣٤٥٦٧٨٩';
+const AR_SEP='٬';            /* فاصل الآلاف العربي */
+/* كل رقم اللاعب بيشوفه بيتحوّل هنا — مفيش رقم لاتيني على أي شاشة */
+function toAr(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]);}
+function ar(v){return toAr(v);}
+/* ===== شبكة أمان الأرقام =====
+   أي نص بيوصل للاعب لازم يبقى عربي-هندي، حتى لو حد كتب رقم لاتيني في سترينج.
+   بتمشي على كل text node بعد أي رسم وبتستبدل [0-9] و«%»، وبتتخطى [data-lat] والـinputs. */
+const AR_OBS_SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,SVG:1};
+function arFixText(node){
+  const t=node.nodeValue;
+  if(!t)return;
+  if(t.indexOf('%')<0&&!/[0-9]/.test(t))return;
+  node.nodeValue=t.replace(/[0-9]/g,d=>AR_D[+d]).replace(/%/g,'٪');
+}
+function arFixNode(root){
+  if(!root)return;
+  if(root.nodeType===3){arFixText(root);return;}
+  if(root.nodeType!==1)return;
+  if(AR_OBS_SKIP[root.tagName])return;
+  if(root.dataset&&'lat' in root.dataset)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+  let n;
+  while((n=w.nextNode()))arFixText(n);
+}
+function arDigitsWatch(){
+  arFixNode(document.body);
+  const mo=new MutationObserver(muts=>{
+    for(const m of muts){
+      if(m.type==='characterData'){arFixText(m.target);continue;}
+      for(const n of m.addedNodes){
+        if(n.nodeType===1&&n.dataset&&'lat' in n.dataset)continue;
+        arFixNode(n);
+      }
+    }
+  });
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+/* كسر رقمي بالكلام: «٤٠ من ٢٣» — مفيش سلاش يتلخبط في الاتجاه */
+function frac(a,b){return a+' من '+b;}
+/* قاعدة الأرقام الموحدة في اللعبة كلها (أرقام عربية-هندية):
+   أقل من 10,000 = رقم كامل بفاصل «٩٨٤ · ١٬٣٠٠» · أكبر = «١٠٣ ألف» · مليون وطالع = «٢ مليون» */
+function grp3(a){return String(a).replace(/\B(?=(\d{3})+(?!\d))/g,AR_SEP);}
+function shortUnit(a){
+  if(a<995000){const k=a/1000;const s=k<10?(Math.round(k*10)/10).toFixed(1).replace(/\.0$/,''):String(Math.round(k));return s+' ألف';}
+  if(a<995e6){const m=a/1e6;return (m<10?(Math.round(m*10)/10).toFixed(1).replace(/\.0$/,''):String(Math.round(m)))+' مليون';}
+  const b=a/1e9;return (b<10?(Math.round(b*10)/10).toFixed(1).replace(/\.0$/,''):String(Math.round(b)))+' مليار';
+}
 function fmt(n){
   n=Math.round(Number(n)||0);
   const a=Math.abs(n), sg=n<0?'-':'';
-  if(a<10000)return sg+String(a).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-  if(a<995000)return sg+Math.round(a/1000)+'K';
-  if(a<995e6)return sg+(Math.round(a/1e5)/10).toFixed(1).replace(/\.0$/,'')+'M';
-  return sg+(Math.round(a/1e8)/10).toFixed(1).replace(/\.0$/,'')+'B';
+  if(a<10000)return sg+toAr(grp3(a));
+  return sg+toAr(shortUnit(a));
 }
-
-/* اختصار للشريط العلوي: الصفر العربي «0» بيتشبه بالنقطة، فسلسلة أصفار بتتشاف «...».
-   فبنكتب الوحدات بالكلام: «7 آلاف» بدل «7000»، والرقم الدقيق في لوحة المورد نفسها. */
 /* رقم كامل بالفواصل — للبوكسات اللي القرار بيتبني عليها (مفيش اختصار) */
 function fmtFull(n){
   n=Math.round(Number(n)||0);
-  return (n<0?'-':'')+String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return (n<0?'-':'')+toAr(grp3(Math.abs(n)));
 }
 function fmtBar(n){
   /* الاختصار — للشريط العلوي والخانات الضيقة */
   n=Math.round(Number(n)||0);
   const a=Math.abs(n), sg=n<0?'-':'';
-  if(a<1000)return sg+String(a);
-  if(a<995000){const k=a/1000;return sg+(k<10?(Math.round(k*10)/10).toFixed(1).replace(/\.0$/,''):String(Math.round(k)))+'K';}
-  const m=a/1e6;return sg+(m<10?(Math.round(m*10)/10).toFixed(1).replace(/\.0$/,''):String(Math.round(m)))+'M';
+  if(a<1000)return sg+toAr(a);
+  return sg+toAr(shortUnit(a));
 }
-
 
 /* fmtS: أرقام القوة/النتائج (مش تكاليف) — بتتكتب بالكلام لما تكبر عشان تتقري */
 function fmtS(n){return fmt(n);}

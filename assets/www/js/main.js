@@ -18,6 +18,7 @@ function boot(){
   if(!S.quests)S.quests={};
   if(typeof rollDaily==='function')rollDaily();
   renderNav();
+  if(typeof arDigitsWatch==='function')arDigitsWatch();  /* شبكة أمان: مفيش رقم لاتيني في الواجهة */
   renderAll();
   offlineGains();
   Q('#boot').classList.add('hidden');
