@@ -181,7 +181,7 @@ function openCampaign(){setNav("");
       '<div class="cstat"><div class="tiny">خلصت</div><b class="gold">'+frac(ar(done),ar(STAGE_TOTAL))+'</b></div>'+
     '</div>'+
     '<div class="muted" style="margin-top:9px;line-height:1.7">كل مرحلة تفتح اللي بعدها. الفوز بيمنح ميداليات وجواهر ترفع بيها أبطالك.</div>'+
-    '<div class="row" style="margin-top:auto;padding-top:9px;gap:9px;border-top:1px solid rgba(255,255,255,.07)">'+
+    '<div class="row" style="margin-top:9px;padding-top:9px;gap:9px;border-top:1px solid rgba(255,255,255,.07)">'+
       '<span class="tiny">'+(nextLock?'المرحلة الجاية محتاجة <b class="gold">قلعة '+ar(nst.castle)+'</b>'
         :'المرحلة الجاية: '+ar(nextI+1)+(nst.boss?' (زعيم)':'')+' · قوة العدو <b class="gold">'+fmtS(nst.power)+'</b>')+'</span>'+
       '<button class="btn sm green" id="nextStage" '+(nextLock?'disabled':'')+'>'+(nextLock?'مقفولة':'ابدأ المعركة')+'</button></div></div>';
@@ -217,10 +217,21 @@ function openStage(i){
     '<span class="sic" style="width:18px;height:18px;flex:none">'+ICONS.hero+'</span>'+
     '<span style="flex:1;min-width:0;font-weight:800;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+HERO_DEFS[foeId].name+'</span>'+
     '<span class="tiny" style="font-size:11px;flex:none;color:'+dc+'">صعوبة: <b style="color:'+dc+'">'+dl+'</b></span></div>'+
-    '<div class="tiny" style="margin-top:3px;line-height:1.55;color:'+dc+'">محتاج '+ar(3)+' نجوم بقوة '+fmtFull(t3)+' عشان تعدّي — '+tip+'</div>'+
-    (st.boss?'<div class="tiny" style="margin-top:4px;line-height:1.5;color:#8a5a10;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+
-      'مكافأة الزعيم: '+st.boss.trophy+' · '+fmt(st.medals)+' ميدالية · '+fmt(st.gems)+' جوهرة</div>':'')+'</div>';
-  html+='<div class="stkfoot"><button class="btn block" id="fight">ابدأ المعركة</button></div>';
+    '<div class="tiny" style="margin-top:3px;line-height:1.55;color:var(--txt)">محتاج '+ar(3)+' نجوم بقوة '+
+      '<b class="gold" style="font-size:12px">'+fmtFull(t3)+'</b> عشان تعدّي — '+tip+'</div>'+
+    '</div>';
+  /* كارت المكافأة: حاجة حقيقية تملأ الوسط بدل الفراغ */
+  html+='<div class="card stcard" style="margin-top:6px;padding:6px 9px">'+
+    '<div class="row" style="gap:6px"><span class="sic" style="width:16px;height:16px;flex:none">'+icon(st.boss?'trophy':'gem','sic')+'</span>'+
+    '<b style="font-size:11.5px">'+(st.boss?'مكافأة الزعيم':'مكافأة المرحلة')+'</b><span class="sp"></span></div>'+
+    '<div class="costs" style="margin-top:5px">'+
+      '<span class="cost">'+icon('star','ric')+fmtFull(st.medals)+' ميدالية</span>'+
+      (st.gems?'<span class="cost">'+icon('gem','ric')+fmtFull(st.gems)+' جوهرة</span>':'')+
+      (st.boss?'<span class="cost" style="border-color:rgba(216,169,79,.65);color:#8a5a10;font-weight:900">'+st.boss.trophy+'</span>':'')+
+    '</div>'+
+    (st.boss?'<div class="tiny" style="margin-top:5px;line-height:1.5">'+st.boss.title+' — أقوى '+ar(40)+'٪ من مرحلة '+ar(st.n-1)+'، ومكافأته ×'+ar(3)+' ميداليات.</div>':'')+
+    '</div>';
+  html+='<div class="stkfoot"><button class="btn block" id="fight">ابدأ المعركة</button></div></div></div>';
   renderView(html);
   Q('#fight').onclick=()=>heroBattle(i);
 }
