@@ -6,18 +6,29 @@ const QCHAIN=[
    goTxt:'افتح الجيش', go:()=>{navTo('army');}, reward:{food:250,wood:150}, rew:'٢٥٠ أكل · ١٥٠ خشب'},
   {id:'q_wood',  counter:'wood',    need:500, title:'اجمع ٥٠٠ خشب',
    goTxt:'روح للمدينة', go:()=>{navTo('city');}, reward:{wood:300,stone:200}, rew:'٣٠٠ خشب · ٢٠٠ حجر'},
-  {id:'q_mine',  counter:'mine',    need:1,   title:'طوّر منجم الحديد للمستوى ٢',
+  {id:'q_mine',abs:true,  counter:'mine',    need:2,   title:'طوّر منجم الحديد للمستوى ٢',
    goTxt:'افتح المنجم', go:()=>{navTo('city');try{openBuilding('mine');}catch(e){}}, reward:{ore:200,gold:150}, rew:'٢٠٠ خام · ١٥٠ ذهب'},
   {id:'q_raid',  counter:'battles', need:1,   title:'اهجم على معسكر مجاور',
    goTxt:'افتح الخريطة', go:()=>{navTo('nb');}, reward:{food:400,wood:400}, rew:'٤٠٠ أكل · ٤٠٠ خشب'},
-  {id:'q_castle',counter:'castle',  need:1,   title:'ارفع قلعتك للمستوى ٢',
-   goTxt:'افتح القلعة', go:()=>{navTo('city');try{openBuilding('castle');}catch(e){}}, reward:{gems:60}, rew:'٦٠ جوهرة'}
+  {id:'q_castle',abs:true,counter:'castle',  need:2,   title:'ارفع قلعتك للمستوى ٢',
+   goTxt:'افتح القلعة', go:()=>{navTo('city');try{openBuilding('castle');}catch(e){}}, reward:{gems:60}, rew:'٦٠ جوهرة'},
+  {id:'q_barracks',abs:true,counter:'barracks',need:3, title:'طوّر الثكنات للمستوى ٣',
+   goTxt:'افتح الثكنات', go:()=>{navTo('city');try{openBuilding('barracks');}catch(e){}}, reward:{wood:500,stone:300}, rew:'٥٠٠ خشب · ٣٠٠ حجر'},
+  {id:'q_rng',  counter:'trained',  need:15,  title:'درّب ١٥ جندي كمان',
+   goTxt:'افتح الجيش', go:()=>{navTo('army');}, reward:{food:600,gold:300}, rew:'٦٠٠ أكل · ٣٠٠ ذهب'},
+  {id:'q_wall',abs:true, counter:'wall',     need:2,   title:'طوّر السور للمستوى ٢',
+   goTxt:'افتح السور', go:()=>{navTo('city');try{openBuilding('wall');}catch(e){}}, reward:{stone:600,gold:250}, rew:'٦٠٠ حجر · ٢٥٠ ذهب'},
+  {id:'q_gold',abs:true, counter:'gold',     need:1,   title:'ابنِ منجم الذهب',
+   goTxt:'روح للمدينة', go:()=>{navTo('city');try{openBuilding('gold');}catch(e){}}, reward:{wood:700,stone:500}, rew:'٧٠٠ خشب · ٥٠٠ حجر'},
+  {id:'q_hero',abs:true, counter:'stage',    need:1,   title:'اكسب أول مرحلة أبطال',
+   goTxt:'افتح الأبطال', go:()=>{navTo('heroes');}, reward:{gems:80}, rew:'٨٠ جوهرة'}
 ];
 
 function qCounters(){
   const g=(S.stats&&S.stats.gained)||{};
   return {trained:(S.stats&&S.stats.trained)||0, wood:g.wood||0,
-    battles:(S.stats&&S.stats.battles)||0, mine:S.bld.mine||0, castle:S.bld.castle||0};
+    battles:(S.stats&&S.stats.battles)||0, mine:S.bld.mine||0, castle:S.bld.castle||0,
+    barracks:S.bld.barracks||0, wall:S.bld.wall||0, gold:S.bld.gold||0, stage:S.stage||0};
 }
 function qInit(){
   if(!S.q||typeof S.q.i!=='number')S.q={i:0,base:{}};
@@ -33,7 +44,10 @@ function qCur(){
   qInit();
   const q=QCHAIN[S.q.i];
   if(!q)return null;
-  const raw=Math.max(0,(qCounters()[q.counter]||0)-(S.q.base[q.id]||0));
+  /* مهام المستويات بتقارن الرقم المطلق (لو المبنى موجود قبل المهمة تخلص فورًا)،
+     ومهام العدّ (تجنيد/معارك/جمع) بتقارن الزيادة من لحظة ما المهمة ظهرت */
+  const cv=qCounters()[q.counter]||0;
+  const raw=q.abs?Math.max(0,cv):Math.max(0,cv-(S.q.base[q.id]||0));
   return {q:q,raw:raw,cur:Math.min(raw,q.need)};
 }
 function qRewardText(r){

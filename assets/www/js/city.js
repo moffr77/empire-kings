@@ -319,7 +319,7 @@ function openBuilding(key){setNav("city");
     stats.push(['الإنتاج الآن',fmt(prodRate(key,lv))+' '+RES[d.prod].ar+(d.stone?' + حجر':'')+' / ساعة']);
     if(lv<d.max)stats.push(['بعد الترقية',fmt(prodRate(key,lv+1))+' '+RES[d.prod].ar+(d.stone?' + حجر':'')+' / ساعة']);
   }
-  if(key==='wall'){stats.push(['صحة السور',fmt(wallHp())]);stats.push(['عدد الفخاخ',ar(trapCount())]);}
+  if(key==='wall'){stats.push(['صحة السور',fmtS(wallHp())]);stats.push(['عدد الفخاخ',ar(trapCount())]);}
   if(key==='castle'){stats.push(['حد الجيش',fmt(armyCap())]);stats.push(['مبانٍ مفتوحة',ar(Object.keys(BLD).filter(k=>bldLv(k)>0).length)+' من '+ar(Object.keys(BLD).length)]);}
   if(key==='academy'){stats.push(['أقصى تير جنود',ar(maxTier())]);}
 

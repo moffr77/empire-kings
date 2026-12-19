@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.4';
+const APP_VER='0.9.5';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
@@ -54,6 +54,12 @@ function fmtBar(n){
   const m=a/1e6;
   if(Math.abs(m-Math.round(m))<0.05)return sg+ar(Math.round(m))+' مليون';
   return sg+ar(String(Math.round(m*10)/10))+' مليون';
+}
+/* fmtS: أرقام القوة/النتائج (مش تكاليف) — بتتكتب بالكلام لما تكبر عشان تتقري */
+function fmtS(n){return fmtBar(n);}
+/* اهتزاز خفيف عند الضغط على زرار كبيرة — بيشتغل على الموبايل وبيسكت على المتصفح */
+function vib(ms){
+  try{if(!sfxOn())return;if(navigator&&navigator.vibrate)navigator.vibrate(ms||8);}catch(e){}
 }
 function fmtT(s){
   s=Math.max(0,Math.round(Number(s)||0));
@@ -302,6 +308,8 @@ function startBuild(key){
   pay(c);
   const dur=Math.max(3,Math.round(btime(key,lv+1)*buildSpeed()));
   S.bq.push({key:key,to:lv+1,start:now(),dur:dur});
+  if(typeof sfx==='function')sfx('build');
+  vib(16);
   S.stats.built++;
   save();renderAll();
   toast('بدأ تطوير '+BLD[key].ar+' ← '+ar(lv+1));
