@@ -205,15 +205,15 @@ function heroBattle(i,reinf){
   const st=stageInfo(i);
   if(reinf===undefined){
     const box=document.getElementById('sheetwrap');
-    const h='<div class="sheet" style="width:min(430px,94%);border-radius:16px;border:1.6px solid var(--line)">'+
+    const h='<div class="sheet sheet-mid" style="width:min(430px,94%);border-radius:16px;border:1.6px solid var(--line)">'+
       '<div class="sh-head"><div><div class="sh-title">تعزيزات وصلت</div><div class="sh-sub">قبل ما تدخل '+st.name+'</div></div>'+
       '<button class="sh-x" data-x="1">✕</button></div><div class="sh-body">'+
       '<div class="tiny" style="line-height:1.7">فصيل من الحامية عرض ينزل معاك. بيقوّي فريقك +35%، بس بياخد نصيبه من الغنيمة (×0.6).</div>'+
       '<div class="row" style="margin-top:6px"><span class="tiny">قوة فريقك</span><span class="sp"></span><b>'+fmtFull(teamPower())+'</b></div>'+
       '<div class="row" style="margin-top:3px"><span class="tiny">قوة المرحلة</span><span class="sp"></span><b class="gold">'+fmtFull(st.power)+'</b></div>'+
       '</div><div class="sh-foot" style="display:flex;gap:6px">'+
-      '<button class="btn ghost" id="hAlone" style="flex:1">كمّل لوحدك<small style="display:block;font-size:10px;opacity:.75">غنيمة كاملة</small></button>'+
-      '<button class="btn green" id="hReinf" style="flex:1">خد التعزيزات<small style="display:block;font-size:10px;opacity:.9">+35% قوة · غنيمة ×0.6</small></button>'+
+      '<button class="btn green" id="hAlone" style="flex:1">كمّل لوحدك<small style="display:block;font-size:10px;opacity:.9">غنيمة كاملة</small></button>'+
+      '<button class="btn ghost" id="hReinf" style="flex:1">خد التعزيزات<small style="display:block;font-size:10px;opacity:.75">+35% قوة · غنيمة ×0.6</small></button>'+
       '</div></div>';
     showSheet(h);
     const a=document.getElementById('hAlone'), r=document.getElementById('hReinf');

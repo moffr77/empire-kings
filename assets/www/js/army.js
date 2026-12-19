@@ -161,11 +161,12 @@ function openNeighbors(){
     const tone=pct>135?'r':pct>85?'':'g';
     const isRv=(n.id===rvId);
     html+='<div class="nbcard" style="'+(isRv?'border-color:#b3261e99;box-shadow:0 0 0 1px #b3261e55 inset':'')+'"><div class="nbthumb">'+bldThumb('castle',Math.min(25,Math.max(1,n.lv)),10,(n.id%5)+1)+'</div>'+
-      '<div class="nbinfo"><div class="row" style="gap:5px"><b style="font-size:11.5px">'+n.name+'</b>'+
+      '<div class="nbhead"><div class="row" style="gap:5px"><b style="font-size:11.5px">'+n.name+'</b>'+
       (isRv?'<span class="chip r" style="font-size:11px">انتقام</span>':'')+
       (n.arch?'<span class="chip" style="font-size:11px">'+n.arch+'</span>':'')+
-      '<span class="chip '+tone+'" style="font-size:11px">قلعة '+ar(n.lv)+'</span></div>'+
-      '<div class="tiny" style="margin-top:2px">قوة '+fmtFull(n.might)+' · سور '+fmtFull(n.wallHp)+' · فخاخ '+ar(n.traps)+(n.scouted?' · <span class="gold">غنيمة '+fmtFull(n.loot.food+n.loot.wood+n.loot.stone+n.loot.ore+n.loot.gold)+'</span>':'')+'</div></div>'+
+      '<span class="chip '+tone+'" style="font-size:11px">قلعة '+ar(n.lv)+'</span></div></div>'+
+      '<div class="nbstats">قوة <b>'+fmtFull(n.might)+'</b> · سور <b>'+fmtFull(n.wallHp)+'</b> · فخاخ <b>'+ar(n.traps)+'</b>'+
+      (n.scouted?'<br><span class="gold">غنيمة '+fmtFull(n.loot.food+n.loot.wood+n.loot.stone+n.loot.ore+n.loot.gold)+'</span>':'')+'</div>'+
       '<div class="nbbtns"><button class="btn sm ghost" data-scout="'+n.id+'">كشف</button><button class="btn sm" data-atk="'+n.id+'">هجوم</button></div></div>';
   });
   renderView(html);
