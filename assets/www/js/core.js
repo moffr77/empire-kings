@@ -19,24 +19,29 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.10';
+const APP_VER='0.9.13';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
 /* كسر رقمي معزول اتجاهيًا: يمنع قلب «3 / 24» في السياق العربي */
 function frac(a,b){return '<span dir="ltr" style="display:inline-block">'+a+' / '+b+'</span>';}
+/* قاعدة الأرقام الموحدة في اللعبة كلها:
+   أقل من ١٠٬٠٠٠ = رقم كامل بفاصل «٩٨٤ / ١٬٣٠٠» · أكبر = «١٠٣ ألف» · مليون وطالع = «٢ مليون» */
 function fmt(n){
-  n=Math.floor(Number(n)||0);
+  n=Math.round(Number(n)||0);
   const a=Math.abs(n);
   const sg=n<0?'−':'';
-  if(a===0)return '٠';
-  if(a<1e6)return sg+ar(String(a).replace(/\B(?=(\d{3})+(?!\d))/g,'٬'));
-  if(a<1e9)return sg+ar(Math.round(a/1e6))+' مليون';
-  return sg+ar((Math.round(a/1e7)/100).toFixed(Math.round(a/1e7)%100?2:0).replace(/\.?0+$/,''))+' مليار';
+  /* الألف الكاملة بتتكتب بالكلام: «٢٬٠٠٠» بتتقري «٢...» لأن الصفر العربي نقطة في الحجم الصغير */
+  if(a>=1000&&a%1000===0)return fmtBar(a);
+  if(a<10000)return sg+ar(String(a).replace(/\B(?=(\d{3})+(?!\d))/g,'٬'));
+  if(a<995000)return sg+ar(Math.round(a/1000))+' ألف';
+  if(a<995e6)return sg+ar(Math.round(a/1e6))+' مليون';
+  return sg+ar(Math.round(a/1e9))+' مليار';
 }
 /* اختصار للشريط العلوي: الصفر العربي «٠» بيتشبه بالنقطة، فسلسلة أصفار بتتشاف «...».
    فبنكتب الوحدات بالكلام: «٧ آلاف» بدل «٧٠٠٠»، والرقم الدقيق في لوحة المورد نفسها. */
 function fmtBar(n){
+  /* الاختصار بالكلام — للشريط العلوي والخانات الضيقة بس */
   n=Math.round(Number(n)||0);
   const a=Math.abs(n);
   const sg=n<0?'−':'';
@@ -55,8 +60,9 @@ function fmtBar(n){
   if(Math.abs(m-Math.round(m))<0.05)return sg+ar(Math.round(m))+' مليون';
   return sg+ar(String(Math.round(m*10)/10))+' مليون';
 }
+
 /* fmtS: أرقام القوة/النتائج (مش تكاليف) — بتتكتب بالكلام لما تكبر عشان تتقري */
-function fmtS(n){return fmtBar(n);}
+function fmtS(n){return fmt(n);}
 /* اهتزاز خفيف عند الضغط على زرار كبيرة — بيشتغل على الموبايل وبيسكت على المتصفح */
 function vib(ms){
   try{if(!sfxOn())return;if(navigator&&navigator.vibrate)navigator.vibrate(ms||8);}catch(e){}
@@ -173,12 +179,20 @@ let S=null;
 
 function freshNeighbors(){
   const names=['لورد الظلام','أمير الرمال','سيدة الحديد','فارس النار','شيخ الجبال','ملك البحر','سيف الشمال','ظل الواحة','حاكم القلاع','تاج الفجر'];
+  /* تنويع مقصود: واحد ضعيف تقدر عليه من أول يوم، وواحد أقوى منك بكتير كتهديد بعيد،
+     وكل جار له طبع بيبان في أرقامه (دفاعي = سور وفخاخ أعلى، غني = غنيمة أكبر) */
+  const LVS   =[2,3,5,7,9,10,12,13,15,16];
+  const SPREAD=[0.45,0.70,0.85,1.05,1.20,1.45,1.15,1.75,1.30,1.55];
+  const ARCH  =['هجومي','متوازن','دفاعي','غني','هجومي','دفاعي','متوازن','هجومي','غني','دفاعي'];
   const out=[];
   for(let i=0;i<10;i++){
-    const lv=Math.min(25,2+i*2+Math.floor(Math.random()*2));
-    out.push({id:i,name:names[i],lv:lv,might:Math.round(1200*Math.pow(1.35,lv)*(0.85+Math.random()*0.3)),
-      loot:{food:Math.round(900*lv*1.6),wood:Math.round(800*lv*1.6),stone:Math.round(700*lv*1.6),ore:Math.round(500*lv*1.6),gold:Math.round(300*lv*1.6)},
-      wallHp:Math.round(600*lv*1.4),traps:lv*6,scouted:false,beaten:0});
+    const lv=LVS[i], arch=ARCH[i];
+    const wallMul=arch==='دفاعي'?1.9:arch==='هجومي'?0.8:1;
+    const lootMul=arch==='غني'?1.7:1;
+    out.push({id:i,name:names[i],arch:arch,lv:lv,might:Math.round(1200*Math.pow(1.35,lv)*SPREAD[i]),
+      loot:{food:Math.round(900*lv*1.6*lootMul),wood:Math.round(800*lv*1.6*lootMul),stone:Math.round(700*lv*1.6*lootMul),
+            ore:Math.round(500*lv*1.6*lootMul),gold:Math.round(300*lv*1.6*lootMul)},
+      wallHp:Math.round(600*lv*1.4*wallMul),traps:Math.round(lv*6*(arch==='دفاعي'?1.6:1)),scouted:false,beaten:0});
   }
   return out;
 }
@@ -282,6 +296,14 @@ function upkeepPerHour(){
   for(const t in S.army)for(let i=0;i<5;i++)n+=S.army[t][i];
   return Math.round(n*0.35);
 }
+/* نسبة الغنيمة اللي بتوصل فعليًا — مصدر واحد بيستخدمه كشف الموقع ونتيجة المعركة */
+const LOOT_SHARE=0.35;
+function lootGain(loot,boost){
+  const out={};
+  for(const k in (loot||{}))out[k]=Math.round((loot[k]||0)*LOOT_SHARE*(boost?2:1));
+  return out;
+}
+function lootTotalOf(loot){let t=0;for(const k in (loot||{}))t+=loot[k]||0;return t;}
 function canPay(r){
   for(const k in r){if((S.res[k]||0)<r[k])return false;}
   return true;

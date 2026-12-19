@@ -148,11 +148,23 @@ function trainTroops(type,tier,qty){
 function openNeighbors(){
   let html='<div class="vhead">'+backBtn()+'<h2>الجيران</h2><span class="sp"></span><span class="chip">'+ar(S.stats.wins)+' انتصار</span></div>';
   html+='<div class="muted" style="margin-bottom:6px">اغزُ قلعة جار، خد غنيمته، وارجع طوّر بيها. النوع والتشكيل بيفرقوا أكتر من العدد.</div>';
+  const rvId=(S.revenge&&S.revenge.id!=null&&S.nb[S.revenge.id])?S.revenge.id:null;
+  const rvNb=(rvId!=null)?S.nb[rvId]:null;
+  if(rvNb){
+    html+='<div class="card" style="margin-bottom:7px;border-color:#b3261e88;background:linear-gradient(180deg,rgba(140,30,20,.20),rgba(140,30,20,.04))">'+
+      '<div class="row" style="gap:6px">'+icon('swords','sic')+'<b style="font-size:11.5px">عندك انتقام</b><span class="sp"></span><span class="tiny">'+rvNb.name+'</span></div>'+
+      '<div class="tiny" style="margin-top:3px;line-height:1.6;white-space:normal;overflow:visible">'+rvNb.name+' هجم عليك — قوته '+fmtBar(rvNb.might)+' وقوتك '+fmtBar(armyPower())+'</div>'+
+      '<button class="btn sm red" style="margin-top:6px" id="rvGo">اهجم عليه وخد حقك</button></div>';
+  }
   S.nb.forEach(n=>{
-    const pct=Math.round(n.might/Math.max(1,might())*100);
+    const pct=Math.round(n.might/Math.max(1,armyPower())*100);
     const tone=pct>135?'r':pct>85?'':'g';
-    html+='<div class="nbcard"><div class="nbthumb">'+bldThumb('castle',Math.min(25,Math.max(1,n.lv)),10,(n.id%5)+1)+'</div>'+
-      '<div class="nbinfo"><div class="row" style="gap:5px"><b style="font-size:11.5px">'+n.name+'</b><span class="chip '+tone+'" style="font-size:١١px">قلعة '+ar(n.lv)+'</span></div>'+
+    const isRv=(n.id===rvId);
+    html+='<div class="nbcard" style="'+(isRv?'border-color:#b3261e99;box-shadow:0 0 0 1px #b3261e55 inset':'')+'"><div class="nbthumb">'+bldThumb('castle',Math.min(25,Math.max(1,n.lv)),10,(n.id%5)+1)+'</div>'+
+      '<div class="nbinfo"><div class="row" style="gap:5px"><b style="font-size:11.5px">'+n.name+'</b>'+
+      (isRv?'<span class="chip r" style="font-size:11px">انتقام</span>':'')+
+      (n.arch?'<span class="chip" style="font-size:11px">'+n.arch+'</span>':'')+
+      '<span class="chip '+tone+'" style="font-size:11px">قلعة '+ar(n.lv)+'</span></div>'+
       '<div class="tiny" style="margin-top:2px">قوة '+fmtS(n.might)+' · سور '+fmtS(n.wallHp)+' · فخاخ '+ar(n.traps)+(n.scouted?' · <span class="gold">غنيمة '+fmtS(n.loot.food+n.loot.wood+n.loot.stone+n.loot.ore+n.loot.gold)+'</span>':'')+'</div></div>'+
       '<div class="nbbtns"><button class="btn sm ghost" data-scout="'+n.id+'">كشف</button><button class="btn sm" data-atk="'+n.id+'">هجوم</button></div></div>';
   });
@@ -160,6 +172,8 @@ function openNeighbors(){
   const sh=Q('#view');
   QA('[data-scout]',sh).forEach(b=>b.onclick=()=>{scout(+b.dataset.scout);openNeighbors();});
   QA('[data-atk]',sh).forEach(b=>b.onclick=()=>openBattlePrep(+b.dataset.atk));
+  const rg=Q('#rvGo');
+  if(rg)rg.onclick=()=>openBattlePrep(rvId);
 }
 function scout(id){
   const n=S.nb[id];
@@ -802,10 +816,11 @@ function resolveBattle(st,win){
   let loot=null;
   if(win){
     S.stats.wins++;
+    if(S.revenge&&nb&&S.revenge.id===nb.id)S.revenge=null;
     loot={};
     const boost=S.marchBoost?2:1;
     S.marchBoost=false;
-    for(const k in nb.loot)loot[k]=Math.round(nb.loot[k]*0.35*boost);
+    loot=lootGain(nb.loot,boost);
     gainRes(loot);
     S.stats.loot+=Object.keys(loot).reduce((a,k)=>a+loot[k],0);
     nb.beaten=(nb.beaten||0)+1;
@@ -925,7 +940,9 @@ function raidSchedule(){
   const f=0.60+Math.random()*0.30;
   const power=Math.max(700,Math.round(defBase*f));
   const lv=clamp(Math.max(1,Math.round(Math.log(Math.max(1,power)/1200)/Math.log(1.32))),1,25);
-  return {lv:lv,power:power};
+  const nbs=S.nb||[];
+  const nbId=nbs.length?Math.floor(Math.random()*nbs.length):null;
+  return {lv:lv,power:power,nbId:nbId};
 }
 function maybeRaid(dt){
   if(!S.raidAt)return;
@@ -953,7 +970,10 @@ function aiRaid(raid){
   if(res.raidWins)for(const k in res.steal)S.res[k]=Math.max(0,S.res[k]-res.steal[k]);
   S.raids=(S.raids||0)+1;
   if(!res.raidWins){S.stats=S.stats||{};S.stats.raidsHeld=(S.stats.raidsHeld||0)+1;}
-  addReport({type:'raid',win:!res.raidWins,lv:raid.lv,lost:{all:res.lostTotal},steal:res.steal,t:now()});
+  /* الجار اللي غزا: بيبقى هدف انتقام واضح في شاشة الجيران */
+  const attacker=(raid.nbId!=null&&S.nb&&S.nb[raid.nbId])?S.nb[raid.nbId]:null;
+  if(attacker)S.revenge={id:raid.nbId,at:now()};
+  addReport({type:'raid',win:!res.raidWins,lv:raid.lv,lost:{all:res.lostTotal},steal:res.steal,t:now(),by:attacker?attacker.name:''});
   save();renderAll();
   showRaidResult(raid,res);
 }
@@ -969,6 +989,8 @@ function showRaidResult(raid,res){
     h+='<div class="row" style="margin-top:7px"><span class="tiny">اتسرق</span><span class="sp"></span><span class="tiny">'+fmt(stolen)+'</span></div>';
     h+='<div class="costs" style="margin-top:3px">'+Object.keys(res.steal).map(k=>'<span class="cost no">'+icon(k,'ric')+fmt(res.steal[k])+'</span>').join('')+'</div>';
   }
+  const byNb=(raid&&raid.nbId!=null&&S.nb&&S.nb[raid.nbId])?S.nb[raid.nbId]:null;
+  if(byNb)h+='<div class="tiny" style="margin-top:6px;line-height:1.6;color:#f2c14e">اللي غزا: '+byNb.name+' — عندك انتقام في شاشة الجيران.</div>';
   h+='<div class="tiny" style="margin-top:7px;line-height:1.6;color:'+(res.raidWins?'#ff9d8c':'#9fe08a')+'">'+
     (res.raidWins?'الغارة عدّت — جيشك كان أضعف من اللي جالك. درّب أكتر أو رقّي السور والفخاخ.':'جيشك وسورك صدّوها. الغارة الجاية بتيجي بعد شوية — راقب العدّاد في المدينة.')+'</div>';
   h+='</div><div class="sh-foot"><button class="btn block" data-x="1">تمام</button></div>';

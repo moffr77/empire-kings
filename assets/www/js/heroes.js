@@ -26,9 +26,9 @@ const HERO_DEFS=[
 const GRADES=['عادي','غير شائع','نادر','ملحمي','أسطوري'];
 const GRADE_COL=['#b9a98c','#7fd36a','#7ad1ff','#c98bff','#f2c14e'];
 const GRADE_TXT=['#6f6350','#2f7a3a','#1f5f8a','#6a3a9a','#8a5a10'];
-const CHAP_NAMES=['وادي الفجر','قلعة الرمال','ممر الجليد'];
+const CHAP_NAMES=['وادي الفجر','قلعة الرمال','ممر الجليد','سهل النار','قمة العواصف'];
 const STAGES_PER=8;
-const STAGE_TOTAL=24;
+const STAGE_TOTAL=CHAP_NAMES.length*STAGES_PER;   /* ٤٠ مرحلة على ٥ فصول */
 
 function initHeroes(){
   if(S.heroes&&S.heroes.length)return;
@@ -107,27 +107,30 @@ function openHero(id){
     '</div></div>';
   html+='</div><div class="sh-foot"><button class="btn ghost" data-x="1" style="flex:1">إغلاق</button></div>';
   showSheet(html);
-  Q('#upRank').onclick=()=>{if(h.medals<rankCost)return;h.medals-=rankCost;h.rank++;save();renderAll();openHero(id);toast('رتبة أعلى!','good');};
-  Q('#upGrade').onclick=()=>{if(h.medals<gradeCost)return;h.medals-=gradeCost;h.grade++;save();renderAll();openHero(id);toast('درجة أعلى!','good');};
+  const heroUpTick=()=>{S.stats=S.stats||{};S.stats.heroUp=(S.stats.heroUp||0)+1;};
+  Q('#upRank').onclick=()=>{if(h.medals<rankCost)return;h.medals-=rankCost;h.rank++;heroUpTick();save();renderAll();openHero(id);toast('رتبة أعلى!','good');};
+  Q('#upGrade').onclick=()=>{if(h.medals<gradeCost)return;h.medals-=gradeCost;h.grade++;heroUpTick();save();renderAll();openHero(id);toast('درجة أعلى!','good');};
   Q('#trainHero').onclick=()=>{
     if(S.res.gold<500){toast('ذهب غير كافي','bad');return;}
-    S.res.gold-=500;h.lv++;save();renderAll();openHero(id);
+    S.res.gold-=500;h.lv++;heroUpTick();save();renderAll();openHero(id);
   };
 }
 
 function stageInfo(i){
-  const power=Math.round(420*Math.pow(1.32,i));
-  const hero=Math.floor(i/STAGES_PER);
-  return {i:i,power:power,hero:Math.min(4,hero),medals:2+Math.floor(i/4),gems:i%3===2?5:0,
+  /* منحنى أهدى من الأول (1.15 بدل 1.32): آخر مرحلة تبقى قوة معقولة واللاعب يقدر يخلص الحملة،
+     وكل مرحلتين بيفتحوا بطل جديد — ٢٠ بطل على ٤٠ مرحلة */
+  const power=Math.round(420*Math.pow(1.15,i));
+  const hero=Math.floor(i/2);
+  return {i:i,power:power,hero:Math.min(HERO_DEFS.length-1,hero),medals:2+Math.floor(i/4),gems:i%3===2?5:0,
     chap:Math.floor(i/STAGES_PER),name:'مرحلة '+ar((i%STAGES_PER)+1)};
 }
 function openCampaign(){setNav("");
   initHeroes();
   const done=S.stage||0;
   let html='<div class="vhead">'+backBtn()+'<h2>حملة الأبطال</h2><span class="sp"></span><span class="chip">'+frac(ar(done),ar(STAGE_TOTAL))+'</span></div>';
-  html+='<div class="rgrid3">';
-  for(let c=0;c<3;c++){
-    html+='<div class="card"><div class="row"><b style="font-size:11.5px">'+CHAP_NAMES[c]+'</b><span class="sp"></span><span class="tiny">'+frac(ar(Math.max(0,Math.min(STAGES_PER,done-c*STAGES_PER))),ar(STAGES_PER))+'</span></div>';
+  html+='<div style="display:flex;flex-direction:column;gap:7px">';
+  for(let c=0;c<CHAP_NAMES.length;c++){
+    html+='<div class="card"><div class="row"><b style="font-size:11.5px">الفصل '+ar(c+1)+' — '+CHAP_NAMES[c]+'</b><span class="sp"></span><span class="tiny">'+frac(ar(Math.max(0,Math.min(STAGES_PER,done-c*STAGES_PER))),ar(STAGES_PER))+'</span></div>';
     html+='<div class="stages" style="margin-top:6px">';
     for(let j=0;j<STAGES_PER;j++){
       const i=c*STAGES_PER+j;
