@@ -737,7 +737,7 @@ function showBattleResult(res){
       Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(res.loot[k])+'</span>').join('')+'</div>';
   }
   h+='<div class="row" style="margin-top:5px"><span class="tiny">خسائرك</span><span class="sp"></span><span class="tiny">'+fmt(lostN)+' جندي · العدو خسر '+ar(eLoss)+'٪</span></div>'+
-    '<div class="costs" style="margin-top:3px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div>'+
+    '<div class="costs" style="margin-top:3px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div>'+
     '<div class="tiny" style="margin-top:6px;line-height:1.6">'+(res.win
       ?'قوة الجيش كانت أعلى من الحامية بـ'+ar(Math.round((a0/Math.max(1,p0)-1)*100))+'٪ — كمل على الأهداف اللي حواليها.'
       :'قوة الجيش كانت '+ar(Math.round(a0/Math.max(1,p0)*100))+'٪ من الحامية — ناقصة '+ar(Math.max(0,Math.round((1-a0/Math.max(1,p0))*100)))+'٪. درّب جيش أكبر أو اختار هدف أضعف.')+'</div>';
@@ -844,7 +844,7 @@ function showRaidResult(raid,res){
   h+='<div class="row" style="gap:8px"><div class="card" style="flex:1;margin:0"><div class="tiny">قوة الغارة</div><div class="row"><b class="gold" style="font-size:15px">'+fmt(res.atkPower)+'</b><span class="sp"></span><span class="tiny">مستوى '+ar(raid.lv)+'</span></div></div>'+
     '<div class="card" style="flex:1;margin:0"><div class="tiny">دفاعك</div><div class="row"><b style="font-size:١٥px;color:'+(res.raidWins?'#ff9d8c':'#9fe08a')+'">'+fmt(res.defPower)+'</b><span class="sp"></span><span class="tiny">سور '+fmt(res.wallHp)+' · فخاخ '+ar(res.traps)+'</span></div></div></div>';
   h+='<div class="row" style="margin-top:7px"><span class="tiny">خسائرك</span><span class="sp"></span><span class="tiny">'+fmt(res.lostTotal)+' جندي</span></div>';
-  h+='<div class="costs" style="margin-top:3px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' −'+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div>';
+  h+='<div class="costs" style="margin-top:3px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div>';
   if(stolen>0){
     h+='<div class="row" style="margin-top:7px"><span class="tiny">اتسرق</span><span class="sp"></span><span class="tiny">'+fmt(stolen)+'</span></div>';
     h+='<div class="costs" style="margin-top:3px">'+Object.keys(res.steal).map(k=>'<span class="cost no">'+icon(k,'ric')+fmt(res.steal[k])+'</span>').join('')+'</div>';
