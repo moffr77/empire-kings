@@ -67,6 +67,7 @@ function questTick(){
   const c=qCur();
   if(c&&c.raw>=c.q.need)qAdvance();
 }
+let qOpen=false;
 function questCard(h){
   qInit();
   if(S.q.i>=QCHAIN.length)return false;   // خلصت السلسلة → الهينت القديم يرجع
@@ -74,19 +75,24 @@ function questCard(h){
   if(!c)return false;
   const q=c.q;
   const pct=Math.max(4,Math.round(c.cur/q.need*100));
-  h.className='wide q';
-  // ستايل داخلي: يغلب أي قاعدة قديمة على #hint
-  h.setAttribute('style','padding:0;overflow:visible;display:block;height:auto;min-height:0;width:min(94%,470px);animation:none;white-space:normal;pointer-events:none');
-  h.innerHTML='<div class="qcard">'+
-    '<div class="qtop"><span class="qidx">مهمة '+ar(S.q.i+1)+' من '+ar(QCHAIN.length)+'</span>'+
-      '<b class="qtitle">'+q.title+'</b>'+
-      '<span class="qrew">'+icon('gem','sic')+q.rew+'</span></div>'+
-    '<div class="qbot"><div class="qbar"><i style="width:'+pct+'%"></i></div>'+
-      '<span class="qnum">'+fmt(c.cur)+' / '+fmt(q.need)+'</span>'+
-      '<button class="btn sm gold qgo" id="qGo">'+q.goTxt+icon('arrow','sic')+'</button></div>'+
+  h.className='qline';
+  h.setAttribute('style','position:fixed;top:calc(var(--topH) + 3px);bottom:auto;left:50%;transform:translateX(-50%);'+
+    'width:min(96%,520px);height:auto;min-height:0;padding:0;overflow:visible;display:block;'+
+    'animation:none;white-space:normal;pointer-events:auto;z-index:40');
+  h.innerHTML='<div class="qline-in'+(qOpen?' open':'')+'">'+
+    '<div class="ql-top"><span class="ql-idx">مهمة '+ar(S.q.i+1)+' من '+ar(QCHAIN.length)+'</span>'+
+      '<b class="ql-title">'+q.title+'</b>'+
+      '<span class="ql-num">'+fmt(c.cur)+'/'+fmt(q.need)+'</span>'+
+      '<button class="btn sm gold ql-go" id="qGo">روح'+icon('arrow','sic')+'</button></div>'+
+    '<div class="ql-det"><div class="ql-bar"><i style="width:'+pct+'%"></i></div>'+
+      '<span class="ql-rew">'+icon('gem','sic')+q.rew+'</span></div>'+
   '</div>';
   const g=Q('#qGo');
   if(g)g.onclick=(e)=>{e.stopPropagation();try{q.go();}catch(err){}};
+  h.onclick=(e)=>{
+    if(e.target.closest&&e.target.closest('#qGo'))return;
+    qOpen=!qOpen;renderHint();
+  };
   h.classList.remove('hidden');
   return true;
 }
