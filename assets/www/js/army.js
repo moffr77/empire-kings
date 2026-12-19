@@ -816,6 +816,7 @@ function resolveBattle(st,win){
   S.stats.battles++;
   let loot=null;
   let revBonus=false;
+  let shave=0;
   if(win){
     S.stats.wins++;
     loot={};
@@ -831,6 +832,8 @@ function resolveBattle(st,win){
     }
     gainRes(loot);
     S.stats.loot+=Object.keys(loot).reduce((a,k)=>a+loot[k],0);
+    /* الغنيمة اللي بتفرق فعلاً: أسرى وعمّال من القرية المكسورة بيقصّروا طابور البناء. */
+    shave=shaveQueue(nb);
     nb.beaten=(nb.beaten||0)+1;
     nb.might=Math.round(nb.might*0.88);
     if(nb.spotId!==undefined&&typeof spotById==='function'){
@@ -845,7 +848,7 @@ function resolveBattle(st,win){
   if(typeof sfx==='function')sfx(win?'win':'lose');
   vib(win?[12,40,18]:[18,60,18]);
   save();
-  return {win:win,loot:loot,lost:lost,nb:nb,a0:st.a0,p0:st.p0,revenge:revBonus,dFrac:(st.dHpMax?st.dHp/st.dHpMax:0)};
+  return {win:win,loot:loot,lost:lost,nb:nb,a0:st.a0,p0:st.p0,revenge:revBonus,shave:shave,dFrac:(st.dHpMax?st.dHp/st.dHpMax:0)};
 }
 
 function showBattleResult(res){
@@ -866,6 +869,9 @@ function showBattleResult(res){
   h+='<div class="sgrid" style="margin-top:0;gap:5px">'+
     '<div class="sbox" style="padding:2px 7px"><span>قوة الجيش</span><b class="gold" style="font-size:13px">'+fmtFull(a0)+'</b></div>'+
     '<div class="sbox" style="padding:2px 7px"><span>قوة الحامية</span><b class="gold" style="font-size:13px">'+fmtFull(p0)+'</b></div></div>';
+  if(res.shave>0){
+    h+='<div class="tiny" style="margin-top:5px;color:#ffd98a;font-weight:800">'+icon('hammer','sic')+' أسرى من القرية قصّروا طابور البناء '+fmtT(res.shave)+'</div>';
+  }
   if(res.loot){
     const tot=Object.keys(res.loot).reduce((a,k)=>a+(res.loot[k]||0),0);
     h+='<div class="bres-sec"><div class="bres-lab">'+icon('gem','sic')+'الغنيمة</div>'+
@@ -948,6 +954,24 @@ function simRaid(raid){
   }
   return {raidWins:raidWins,lost:lost,lostTotal:total,steal:steal,stealTotal:stealTotal,
     atkPower:atkPower,defPower:defPower,wallHp:wallHp(),traps:trapCount()};
+}
+/* أسرى الحرب: كل غارة ناجحة بتاخد من الوقت في طابور البناء بدل ما ترمي موارد زيادة.
+   المقدار من قوة الجار — الأقوى بيدّي عمّال أكتر — وبحد أقصى نص الوقت الباقي. */
+function shaveQueue(nb){
+  if(!S.bq||!S.bq.length)return 0;
+  const might=Math.max(1,(nb&&nb.might)||1);
+  const want=clamp(Math.round(Math.pow(might,0.62)/3),60,1800);
+  let done=0;
+  for(const j of S.bq){
+    const rem=Math.max(0,(j.start+j.dur*1000-now())/1000);
+    if(rem<=1)continue;
+    const cut=Math.min(want,Math.round(rem*0.5));
+    if(cut<=0)continue;
+    j.dur=Math.max(1,j.dur-cut);
+    done=Math.max(done,cut);
+  }
+  if(done>0){save();renderAll();}
+  return done;
 }
 function raidSchedule(){
   // الغارة بتتظبط على دفاعك الحالي: أقرب لقرار من ضريبة، ومش مستحيلة

@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.24';
+const APP_VER='0.9.25';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 const AR_SEP='٬';            /* فاصل الآلاف العربي */
@@ -89,7 +89,7 @@ function arDigitsWatch(){
   mo.observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 /* كسر رقمي بالكلام: «٤٠ من ٢٣» — مفيش سلاش يتلخبط في الاتجاه */
-function frac(a,b){return a+' من '+b;}
+function frac(a,b){return a+' / '+b;}
 /* قاعدة الأرقام الموحدة في اللعبة كلها (أرقام عربية-هندية):
    أقل من 10,000 = رقم كامل بفاصل «٩٨٤ · ١٬٣٠٠» · أكبر = «١٠٣ ألف» · مليون وطالع = «٢ مليون» */
 function grp3(a){return String(a).replace(/\B(?=(\d{3})+(?!\d))/g,AR_SEP);}
