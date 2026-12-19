@@ -33,7 +33,22 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
           if(v.pct!==want)bad.push('pct '+v.pct+' != '+want);
           if(v.txt.indexOf(ar(want))<0)bad.push('text missing '+want);
         }
-        out.push({a0,p0,win,dir:v.dir,pct:v.pct,txt:v.txt,bad});
+        /* النصيحة لازم تطابق الحالة — مش بس الرقم */
+        const adv=adviceLine(win,a0,p0);
+        if(win){
+          if(adv.indexOf('التشكيل والأرض كسبوا')<0)bad.push('win advice: '+adv);
+        }else if(eq){
+          if(/درّب جيش أكبر/.test(adv))bad.push('tie loss says train bigger');
+          if(/أقل بـ/.test(adv))bad.push('tie loss says less by');
+          if(adv.indexOf('متساويتين')<0)bad.push('tie advice: '+adv);
+        }else if(up){
+          if(/درّب جيش أكبر/.test(adv))bad.push('stronger army told to train bigger');
+          if(adv.indexOf('تشكيلك')<0)bad.push('stronger army advice: '+adv);
+        }else{
+          if(adv.indexOf('درّب جيش أكبر')<0)bad.push('weaker army advice: '+adv);
+          if(/كسبوا المعركة/.test(adv))bad.push('loss advice says formation won');
+        }
+        out.push({a0,p0,win,dir:v.dir,pct:v.pct,txt:v.txt,adv,bad});
       }
     }
     /* الشاشة نفسها: نفس الرقمين اللي في البوكسات هي اللي في الجملة */
@@ -50,18 +65,19 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     for(const [a0,p0,win] of [[25200,36100,true],[25200,36100,false],[5200,3100,true],[1000,1000,false]]){
       const t=mk(a0,p0,win);
       const v=verdictLine(a0,p0);
+      const adv=adviceLine(win,a0,p0);
       screens.push({a0,p0,win,hasBoth:t.indexOf(fmtFull(a0))>=0&&t.indexOf(fmtFull(p0))>=0,
-        hasLine:t.indexOf(v.txt)>=0, txt:t.slice(0,180)});
+        hasLine:t.indexOf(v.txt)>=0,hasAdvice:t.indexOf(adv)>=0,adv, txt:t.slice(0,180)});
     }
     return {out,screens};
   });
 
   const badCases=res.out.filter(c=>c.bad.length);
-  const badScreens=res.screens.filter(s=>!s.hasBoth||!s.hasLine);
+  const badScreens=res.screens.filter(s=>!s.hasBoth||!s.hasLine||!s.hasAdvice);
   const ok=badCases.length===0&&badScreens.length===0;
   console.log(JSON.stringify({ok,cases:res.out.length,badCases:badCases.slice(0,5),
-    screens:res.screens.map(s=>({a0:s.a0,p0:s.p0,win:s.win,hasBoth:s.hasBoth,hasLine:s.hasLine})),
-    sample:res.out.slice(0,4).map(c=>c.txt),errs},null,1));
+    screens:res.screens.map(s=>({a0:s.a0,p0:s.p0,win:s.win,hasBoth:s.hasBoth,hasLine:s.hasLine,hasAdvice:s.hasAdvice,adv:s.adv})),
+    sample:res.out.slice(0,4).map(c=>c.txt+' | '+c.adv),errs},null,1));
   await b.close();
   process.exit(ok?0:1);
 })();

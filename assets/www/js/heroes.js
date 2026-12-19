@@ -316,6 +316,73 @@ function openResearch(){setNav("research");
   html+='</div>';
   renderView(html,openResearch);
   QA('[data-res]').forEach(b=>b.onclick=()=>startResearch(b.dataset.res));
+  const db=Q('#docbtn'); if(db)db.onclick=()=>openDoctrine();
+}
+/* ===== التخصص: قرار واحد في أول ١٠ دقايق، وبيغيّر كل حاجة بعده ===== */
+const DOCS={
+  eco:{ar:'تخصص الاقتصاد',ic:'food',col:'#7fc95a',
+    lines:['إنتاج كل الموارد +٢٥٪','وقت البناء −١٥٪'],
+    say:'مدينتك هتكبر أسرع، لكن جيشك هيفضل على قده.'},
+  war:{ar:'تخصص الحرب',ic:'sword',col:'#d8693f',
+    lines:['قوة الجيش +١٨٪','وقت التدريب −٢٠٪'],
+    say:'جيشك هيبقى أقوى من نفس المستوى، لكن مبناك هيتأخر.'}
+};
+function docInfo(k){return DOCS[k]||null;}
+function openDoctrine(){
+  setNav("research");
+  const cur=S.doc;
+  let html='<div class="vhead">'+backBtn()+'<h2>تخصصك</h2><span class="sp"></span>'+
+    '<span class="chip">'+(cur?docInfo(cur).ar:'لسه ما اخترتش')+'</span></div>';
+  html+='<div class="card" style="margin-bottom:8px"><div style="font-size:11.5px;line-height:1.7">'+
+    'اختيار واحد بس، وبيغيّر طريقة لعبك كلها. لو اخترت الاقتصاد مش هتاخد قوة جيش، ولو اخترت الحرب مش هتاخد سرعة بناء.'+
+    '</div></div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+  for(const k in DOCS){
+    const d=DOCS[k], on=cur===k;
+    html+='<div class="card'+(on?' gold':'')+'" style="border-color:'+(on?d.col:'transparent')+'">'+
+      '<div class="row" style="gap:6px"><span class="sic" style="color:'+d.col+'">'+(ICONS[d.ic]||'')+'</span><b style="font-size:12px">'+d.ar+'</b></div>'+
+      '<div style="margin-top:5px">'+d.lines.map(t=>'<div class="tiny" style="font-size:11.5px;line-height:1.7;color:#2f6b28">✔ '+t+'</div>').join('')+'</div>'+
+      '<div class="tiny" style="margin-top:4px;line-height:1.6">'+d.say+'</div>'+
+      (on?'<div class="tiny" style="margin-top:6px;font-weight:800;color:'+d.col+'">تخصصك الحالي</div>':
+        (cur?'':'<button class="btn sm block" style="margin-top:6px" data-doc="'+k+'">اختار '+d.ar+'</button>'))+
+      '</div>';
+  }
+  html+='</div>';
+  if(cur){
+    const canSwap=(S.bld.castle||1)>=10;
+    html+='<div class="card" style="margin-top:8px"><div class="tiny" style="line-height:1.7">'+
+      (canSwap?'تقدر تغيّر تخصصك مرة واحدة بـ'+fmtFull(1500)+' ذهب — بس الاختيار الأول مجاني ومش هيتكرر.'
+              :'التغيير بيفتح على القلعة مستوى ١٠ بـ'+fmtFull(1500)+' ذهب.')+'</div>'+
+      (canSwap?'<button class="btn ghost sm block" style="margin-top:6px" data-docswap="1">غيّر التخصص — '+fmtFull(1500)+' ذهب</button>':'')+
+      '</div>';
+  }
+  renderView(html,openDoctrine);
+  QA('[data-doc]').forEach(b=>b.onclick=()=>pickDoctrine(b.dataset.doc));
+  const sw=Q('[data-docswap]'); if(sw)sw.onclick=()=>swapDoctrine();
+}
+function pickDoctrine(k){
+  if(!DOCS[k]||S.doc)return;
+  S.doc=k;S.docSeen=true;
+  save();renderAll();openDoctrine();
+  toast('تخصصك: '+DOCS[k].ar,'good');
+}
+function swapDoctrine(){
+  if(!S.doc)return;
+  if((S.bld.castle||1)<10){toast('التغيير من القلعة ١٠','bad');return;}
+  if((S.res.gold||0)<1500){toast('ذهب غير كافي','bad');return;}
+  S.res.gold-=1500;
+  S.doc=S.doc==='eco'?'war':'eco';
+  save();renderAll();openDoctrine();
+  toast('تخصصك بقى '+DOCS[S.doc].ar,'good');
+}
+/* عرض تلقائي مرة واحدة أول ما الأكاديمية تخلص — القرار لازم يحصل بدري */
+function maybeDoctrine(){
+  if(S.doc||S.docSeen)return;
+  if((S.bld.academy||0)<1)return;
+  if(!Q('#view').classList.contains('hidden'))return;
+  if(typeof qDone==='function'&&!qDone())return;
+  S.docSeen=true;save();
+  openDoctrine();
 }
 function researchCost(k,lv){
   const r=RESEARCH[k];

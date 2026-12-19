@@ -32,6 +32,8 @@ function armyPower(){
   // الحدّاد: +3٪ هجوم لكل مستوى — بيبان في قوة الجيش في شاشة الجيش وفي المعركة
   const sm=S.bld.smith||0;
   if(sm)p*=1+0.03*sm;
+  /* تخصص الحرب: +18٪ قوة جيش — التخصص التاني (اقتصاد) بيقوّي الإنتاج بدلها */
+  if(S.doc==='war')p*=1.18;
   return Math.round(p);
 }
 function unitCost(type,tier){
@@ -136,7 +138,7 @@ function trainTroops(type,tier,qty){
   if(armyTotal()+qty>armyCap()){toast('حد الجيش '+fmt(armyCap()),'bad');return false;}
   pay(tot);
   const manorB=1+0.05*(S.bld.manor||0);
-  const dur=Math.max(2,Math.round(trainTimePerUnit(type,tier)*qty/manorB));
+  const dur=Math.max(2,Math.round(trainTimePerUnit(type,tier)*qty/manorB*(S.doc==='war'?0.8:1)));
   S.tq={type:type,tier:tier,n:qty,start:now(),dur:dur};
   if(typeof sfx==='function')sfx('train');
   vib(10);
@@ -861,6 +863,13 @@ function verdictLine(a0,p0){
   if(r>1){const p=Math.round((r-1)*100);return {dir:'up',pct:p,txt:'قوة الجيش أعلى من الحامية بـ'+ar(p)+'٪'};}
   const p=Math.round((1-r)*100);return {dir:'down',pct:p,txt:'قوة الجيش أقل من الحامية بـ'+ar(p)+'٪'};
 }
+/* النصيحة لازم تطابق الحالة: جيش أعلى وخسر ≠ «درّب جيش أكبر» */
+function adviceLine(win,a0,p0){
+  if(win)return 'التشكيل والأرض كسبوا المعركة.';
+  if(Math.abs(a0/p0-1)<0.01)return 'القوتين متساويتين والتشكيل هو اللي حسم — غيّر تشكيلك أو طوّر أبطالك.';
+  if(a0>p0)return 'التشكيل أو الأرض خسّروا المعركة مع إن جيشك أقوى، غيّر تشكيلك أو طوّر أبطالك.';
+  return 'درّب جيش أكبر أو اختار هدف أضعف.';
+}
 function showBattleResult(res){
   const box=Q('#bres');
   if(!box)return;
@@ -894,8 +903,8 @@ function showBattleResult(res){
     '<div class="tiny bres-enemy">العدو خسر '+ar(eLoss)+'٪ من قواته</div>'+
     '<div class="bres-sec" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><div class="bres-lab" style="margin:0">'+icon('helmet','sic')+'خسائرك</div>'+
     '<div class="costs" style="margin:0;flex:1 1 auto;justify-content:flex-start">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny" style="color:#8fe07a">بدون خسائر</span>')+'</div></div>'+
-    (window.innerHeight>430?('<div class="tiny" style="margin-top:6px;line-height:1.6">'+vl.txt+
-      (res.win?' — التشكيل والأرض كسبوا المعركة.':' — درّب جيش أكبر أو اختار هدف أضعف.')+'</div>'):'');
+    '<div class="tiny vline" style="margin-top:6px;line-height:1.6">'+vl.txt+
+      ' — '+adviceLine(res.win,a0,p0)+'</div>';
   h+='</div><div class="sh-foot" style="padding-top:4px"><button class="btn block" id="bback">عودة للمدينة</button></div></div>';
   box.innerHTML=h;
   Q('#bback').onclick=()=>{closeView();renderAll();};

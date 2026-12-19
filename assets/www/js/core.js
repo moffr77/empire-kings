@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.26';
+const APP_VER='0.9.27';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 const AR_SEP='٬';            /* فاصل الآلاف العربي */
@@ -168,7 +168,7 @@ const BLD={
   mine:{ar:'منجم الحديد',desc:'ينتج الخام والحجر',max:25,gx:3.2,gy:9.4,w:2.0,d:2.0,h:0.9,prod:'ore',rate:1000,stone:true,
     base:{wood:350,stone:350,gold:120},bt:30,unlock:0},
   gold:{ar:'منجم الذهب',desc:'ينتج الذهب',max:25,gx:0.5,gy:8.6,w:2.0,d:2.0,h:0.9,prod:'gold',rate:620,
-    base:{wood:450,stone:400,gold:150},bt:40,unlock:3},
+    base:{wood:450,stone:400,gold:150},bt:40,unlock:1},
   barracks:{ar:'الثكنات',desc:'تدرّب المشاة',max:25,gx:3.2,gy:4.6,w:1.4,d:1.4,h:1.0,
     base:{wood:700,stone:500,gold:250},bt:50,unlock:0},
   stable:{ar:'إسطبل الفرسان',desc:'يسرّع تدريب الفرسان ويقوّيهم',max:25,gx:5.0,gy:7.3,w:1.8,d:1.6,h:1.0,
@@ -207,8 +207,12 @@ const CASTLE_REQ={
   21:['manor',20],22:['wall',21],23:['vault',22],24:['workshop',23],25:['academy',24]
 };
 
+/* ===== توازن 0.9.27 =====
+   التكلفة كانت بتنمو 1.42 لكل مستوى: مستوى ٢٥ كان مستحيل في الشهر.
+   دلوقتي النمو 1.27 (٤-٦ أيام للقلعة ٢٥) وبداية أغلى ×3 عشان أول ترقية تبقى قرار. */
+const COST_EARLY=3, COST_RATIO=1.29, TIME_RATIO=1.20, PROD_EXP=1.85;
 function cost(b,lvl){
-  const d=BLD[b], f=Math.pow(1.42,lvl-1), out={};
+  const d=BLD[b], f=COST_EARLY*Math.pow(COST_RATIO,lvl-1), out={};
   for(const k in d.base) out[k]=Math.round(d.base[k]*f/10)*10;
   /* من مستوى ١٣ وطالع: الخام والحجر بيبقوا العنق الحقيقي —
      إنتاجهم أبطأ من الطعام والخشب، والغارة هي اللي بتغطي الفرق. */
@@ -222,13 +226,13 @@ function cost(b,lvl){
 }
 function btime(b,lvl){
   const d=BLD[b];
-  return Math.round(d.bt*Math.pow(1.34,lvl-1));
+  return Math.round(d.bt*Math.pow(TIME_RATIO,lvl-1));
 }
 function prodRate(b,lvl){
   const d=BLD[b];
   if(!d.prod)return 0;
   const castleLv=S.bld.castle||1;
-  return Math.round(d.rate*Math.pow(Math.max(1,lvl),1.55)*(1+0.02*(castleLv-1)));
+  return Math.round(d.rate*Math.pow(Math.max(1,lvl),PROD_EXP)*(1+0.02*(castleLv-1)));
 }
 function capOf(lvl){return Math.round(7000*Math.pow(Math.max(1,lvl),1.85));}
 function storageCap(){
@@ -266,8 +270,8 @@ function freshNeighbors(){
 function freshState(){
   return {
     v:1,ts:now(),created:now(),
-    res:{food:1200,wood:900,stone:600,ore:300,gold:600},
-    gems:150,stamina:40,vip:1,vipPts:0,daily:null,marchBoost:false,
+    res:{food:2000,wood:2400,stone:1200,ore:200,gold:800},
+    gems:150,stamina:40,vip:1,vipPts:0,daily:null,marchBoost:false,doc:null,docSeen:false,
     bld:{castle:1,wall:1,farm:1,lumber:1,mine:1,gold:0,barracks:1,academy:1,manor:0,vault:0,infirmary:0,watchtower:0,workshop:0,stable:0,range:0,embassy:0,market:0,smith:0,beacon:0},
     bq:[],rq:null,tq:null,
     army:{inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]},
@@ -298,6 +302,8 @@ function load(){
     if(!S.stars)S.stars={};
     if(typeof S.stamina!=='number'||!isFinite(S.stamina))S.stamina=40;
     if(typeof S.marchBoost!=='boolean')S.marchBoost=false;
+    if(S.doc!=='eco'&&S.doc!=='war')S.doc=null;
+    if(typeof S.docSeen!=='boolean')S.docSeen=false;
     if(!S.medals)S.medals={};
     /* migration: أي حفظ قديم (0.8 وأقدم) بيتكمل بالحقول الجديدة بدل ما اللعبة تقع */
     const fresh=freshState();
@@ -329,8 +335,8 @@ function resetSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
 /* ===== اقتصاد ===== */
 function bldLv(k){return S.bld[k]||0;}
 function totalCap(){return storageCap();}
-function prodBonus(){return 1+0.05*(S.res_nodes.eco_prod||0)+0.01*(S.vip-1);}
-function buildSpeed(){return 1/(1+0.05*(S.res_nodes.eco_build||0));}
+function prodBonus(){return (1+0.05*(S.res_nodes.eco_prod||0)+0.01*(S.vip-1))*(S.doc==='eco'?1.25:1);}
+function buildSpeed(){return (1/(1+0.05*(S.res_nodes.eco_build||0)))*(S.doc==='eco'?0.85:1);}
 
 function incomePerHour(){
   const out={food:0,wood:0,stone:0,ore:0,gold:0};

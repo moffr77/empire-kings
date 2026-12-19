@@ -958,6 +958,8 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
   .bres-card .costs{gap:3px;margin-top:2px!important}
   .bres-card .cost{font-size:10px;padding:0 5px;min-height:19px}
   .bres-enemy{display:none}
+  /* سطر الحكم لازم يبان على ٤١٢ و٤٥٠ كمان — مضغوط بس مش مخفي */
+  .bres-card .vline{font-size:10.5px!important;line-height:1.5!important;margin-top:3px!important}
   .bres-card .sh-foot{padding-top:3px!important}
   .bres-card .sh-foot .btn{min-height:30px!important;font-size:12px!important}
 }
