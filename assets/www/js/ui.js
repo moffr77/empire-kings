@@ -65,6 +65,7 @@ function updateScrollHint(){
 }
 function closeView(){
   const v=Q('#view');
+  document.body.classList.remove('battling');
   v.classList.add('hidden');
   Q('#stage').classList.remove('view-on');
   const h=Q('#scrollhint');if(h)h.classList.add('hidden');

@@ -545,22 +545,36 @@ input.rng{width:100%;margin:2px 0;accent-color:var(--gold);height:22px}
 .nowrap{white-space:nowrap}
 
 /* ===== HUD المعركة ===== */
-.bhud{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:13px;
-  background:linear-gradient(180deg,rgba(14,16,21,.9),rgba(8,9,12,.74));
-  border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.45)}
-.bteam{flex:1 1 0;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 8px}
-.btl{display:flex;align-items:center;gap:5px;font-size:var(--fs-1);color:var(--dim);
+/* شريط المعركة بقى خفيف في الأطراف: وسط الشاشة للقتال */
+.bhud{display:flex;align-items:flex-start;gap:8px;padding:0;border:0;background:none;box-shadow:none}
+.bteam{flex:0 1 190px;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 6px;
+  padding:4px 8px;border-radius:10px;background:linear-gradient(180deg,rgba(14,16,21,.78),rgba(8,9,12,.58));
+  border:1px solid rgba(216,169,79,.22);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.btl{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--dim);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bteam b{font-size:var(--fs-2);line-height:1.1}
-.bteam .bar{grid-column:1/-1;height:6px;margin-top:2px}
+.btl .sic{width:11px;height:11px}
+.bteam b{font-size:12.5px;line-height:1.05}
+.bteam .bar{grid-column:1/-1;height:4px;margin-top:2px;border-radius:3px}
 .bteam.a .bar i{background:linear-gradient(90deg,#8fe07a,#4fa83a)}
 .bteam.d .bar i{background:linear-gradient(90deg,#ff8d76,#c0392b)}
-.bvs{flex:0 0 auto;font-size:var(--fs-1);color:var(--gold);letter-spacing:.08em;
-  padding:3px 8px;border-radius:8px;background:rgba(216,169,79,.1);border:1px solid var(--line-soft)}
-.bmeta{display:flex;gap:5px;align-items:center;flex:0 1 auto;flex-wrap:nowrap;overflow:hidden}
-.bmeta .chip{white-space:nowrap}
+.bvs{flex:0 0 auto;font-size:9.5px;color:var(--gold);letter-spacing:.08em;align-self:center;
+  padding:2px 6px;border-radius:7px;background:rgba(216,169,79,.1);border:1px solid var(--line-soft)}
+.bmeta{display:flex;gap:4px;align-items:center;flex:0 1 auto;flex-wrap:nowrap;overflow:hidden;align-self:center}
+.bmeta .chip{white-space:nowrap;font-size:9.5px;padding:1px 6px}
 .bacts{display:flex;gap:6px;flex:0 0 auto}
-.bacts .btn{min-height:28px;padding:0 10px;font-size:var(--fs-1)}
+.bacts .btn{min-height:24px;padding:0 9px;font-size:10px}
+#bbot .bacts .btn{min-height:26px!important;height:26px!important;padding:0 12px!important;
+  font-size:11px!important;border-radius:9px!important;box-shadow:0 3px 10px rgba(0,0,0,.28)!important}
+#bbot .bacts .btn .sic{width:12px;height:12px}
+/* أزرار الساحة على أرض غامقة: خلفية صلبة عشان تتقري على أي خلفية */
+#bbot .bacts .btn.ghost{background:rgba(16,12,8,.84)!important;border:1px solid rgba(216,169,79,.42)!important;
+  color:#f6e3b6!important;backdrop-filter:none!important}
+#bbot .btip{max-width:88%!important;font-size:10px!important;padding:3px 9px!important;bottom:34px!important}
+/* شرائح الأرض والمهارة فوق المعركة: خلفية غامقة عشان تتقري على أي أرض */
+.bmeta .chip{background:rgba(10,9,7,.62)!important;border:1px solid rgba(216,169,79,.3)!important;
+  color:#f2e6c8!important;text-shadow:0 1px 2px rgba(0,0,0,.6);border-radius:8px}
+.bmeta .chip .sic{width:11px;height:11px}
+.bvs{background:rgba(10,9,7,.62)!important;border-color:rgba(216,169,79,.3)!important;color:#f2d79a!important}
 
 /* ===== الإعدادات: صفوف مضغوطة ===== */
 .setcard{background:linear-gradient(180deg,var(--card-a),var(--card-b));border:1px solid var(--line-soft);
@@ -607,8 +621,10 @@ html[data-theme="night"] #turf{filter:brightness(.92) saturate(1.07) contrast(1.
 html[data-theme="day"] #turf{filter:brightness(1.14) saturate(1.1) contrast(1.03)}
 /* ===== وضع النهار: شريط الغارة وHUD المعركة على ورق فاتح ===== */
 html[data-theme="day"] #raidbar{background:linear-gradient(180deg,rgba(253,250,243,.97),rgba(238,229,213,.97))}
-html[data-theme="day"] .bhud{background:linear-gradient(180deg,rgba(253,250,243,.94),rgba(240,232,216,.88));
-  box-shadow:0 10px 26px rgba(90,70,35,.18)}
+html[data-theme="day"] .bhud{background:none;box-shadow:none}
+html[data-theme="day"] .bteam{background:linear-gradient(180deg,rgba(253,250,243,.92),rgba(238,229,213,.86));
+  border-color:rgba(138,101,38,.35);box-shadow:0 5px 14px rgba(90,70,35,.18)}
+html[data-theme="day"] .btl{color:#6a5527}
 html[data-theme="day"] .bvs{background:rgba(138,101,38,.10)}
 /* Opt-in study: material and light only; default layout and dimensions are unchanged. */
 html[data-look][data-theme="night"]{--ink:#08090b;--gold:#d8a94f;--gold-l:#f1d49a;--gold-d:#8e6b2a;--fillet:#a27b37;--rim:#f1d49a;--ambient:#0a1126;--window:#101216;--raised:#171a20}
@@ -690,8 +706,14 @@ html[data-look][data-theme="day"] #turf{filter:brightness(1.04) saturate(1.02) c
   margin-right:auto!important;margin-left:auto!important}
 
 /* الأزرار تنزل تحت الساحة: فوق يفضل للعناوين والـHP بس */
-#bat .bhud{grid-template-areas:"d vs a" "meta meta meta";gap:2px 12px;padding:4px 12px 3px}
-#bat .bmeta{grid-area:meta;justify-self:center}
+/* في المعركة: مفيش شرائط موارد ولا نافيجيشن — كل الشاشة ساحة */
+body.battling{--topH:0px;--botH:0px}
+body.battling #topbar,body.battling #bottombar{display:none!important}
+/* صف واحد: الشريطين في الزاوية وشرائح الأرض/المهارة صغيرة في النص العلوي — وسط الشاشة للقتال */
+#bat .bhud{grid-template-areas:"d meta a";grid-template-columns:auto minmax(0,1fr) auto;gap:0 8px;padding:2px 8px}
+#bat .bvs{display:none}
+#bat .bmeta{grid-area:meta;justify-self:center;align-self:center;max-width:100%}
+#bat .bmeta .chip{font-size:9.5px;padding:0 5px;height:17px;line-height:1}
 #bat .bacts{position:absolute;left:8px;right:8px;bottom:6px;display:flex;justify-content:center;gap:10px;z-index:6}
 #bbot{justify-content:center}
 #bat .bacts{position:static;display:flex;justify-content:center;gap:10px}
@@ -835,7 +857,7 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
   border-radius:10px;background:rgba(20,16,8,.72);border:1px solid var(--line);color:#ffe0a6;
   font-size:var(--fs-2);font-weight:700;text-align:center;backdrop-filter:blur(3px)}
 #bat .btip{position:absolute;left:50%;transform:translateX(-50%);bottom:54px;z-index:7;max-width:94%;white-space:nowrap}
-#bbot{position:relative}
+#bbot{position:relative;bottom:-2px}
 .btip .sic{width:14px;height:14px;flex:0 0 auto}
 
 /* ===== صفحة كيف تلعب ===== */
@@ -898,3 +920,37 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
 /* الصفر العربي «٠» نقطة — نوسّع المسافة بين الأرقام عشان ما يتقروش كنقط حذف */
 #resbar .res b{font-weight:800}
 @media (min-width:1100px){ .res{font-size:16px!important} }
+/* ===== لوحة نتيجة المعركة ===== */
+.bres-card{overflow:hidden;background:linear-gradient(180deg,var(--card-a,#fff8e9),var(--card-b,#ece0c6))}
+.bres-top{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(216,169,79,.20),rgba(216,169,79,.04))}
+.bres-top .sic{width:22px;height:22px}
+.bres-top b{font-size:17px}
+.bres-top.win b{color:#2f6b28}
+.bres-top.lose b{color:#a83a2a}
+.bres-nb{margin-inline-start:auto;font-size:11px;color:var(--dim)}
+.bres-sec{margin-top:6px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.42);
+  border:1px solid var(--line-soft)}
+.bres-lab{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--dim)}
+.bres-lab .sic{width:12px;height:12px}
+.bres-lab b{font-size:13px}
+.bres-enemy{text-align:center;margin-top:4px;color:var(--dim)}
+/* شاشة قصيرة: لوحة النتيجة تبقى مضغوطة عشان كل حاجة تبان */
+@media (orientation:landscape) and (max-height:420px){
+  .bres-top{padding:4px 12px}
+  .bres-top b{font-size:14px}
+  .bres-top .sic{width:16px;height:16px}
+  .bres-card .sh-body{padding:4px 9px 0;overflow:visible}
+  .bres-card .sgrid{gap:4px!important;margin-top:0!important}
+  .bres-card .sbox{padding:2px 6px!important}
+  .bres-card .sbox span{font-size:9.5px}
+  .bres-card .sbox b{font-size:12px!important}
+  .bres-sec{margin-top:3px;padding:3px 6px}
+  .bres-lab{font-size:10px}
+  .bres-lab b{font-size:12px}
+  .bres-card .costs{gap:3px;margin-top:2px!important}
+  .bres-card .cost{font-size:10px;padding:0 5px;min-height:19px}
+  .bres-enemy{display:none}
+  .bres-card .sh-foot{padding-top:3px!important}
+  .bres-card .sh-foot .btn{min-height:30px!important;font-size:12px!important}
+}
