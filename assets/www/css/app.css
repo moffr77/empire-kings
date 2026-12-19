@@ -965,3 +965,8 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
 #maphint{background:rgba(12,9,5,.88)!important;color:#f6e3b6!important;
   border:1px solid rgba(216,169,79,.45)!important;box-shadow:0 3px 12px rgba(0,0,0,.45)!important;
   font-weight:700!important}
+
+/* بوكس القرار في نتيجة الغارة: الرقم كامل + سطر صغير تحته */
+.rbox{display:flex;flex-direction:column;gap:1px;padding:4px 9px!important}
+.rbox b{font-size:15px;line-height:1.1}
+.rbox i{font-style:normal;font-size:10.5px;color:var(--dim);line-height:1.25}

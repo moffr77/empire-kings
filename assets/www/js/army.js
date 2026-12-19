@@ -989,13 +989,14 @@ function showRaidResult(raid,res){
   const ok=!!res.raidWins;
   const nbName=(raid&&raid.nbId!=null&&S.nb&&S.nb[raid.nbId])?S.nb[raid.nbId].name:'';
   let h='<div class="sh-head"><div><div class="sh-title">'+(ok?'الغارة عدّت':'الغارة اتردت')+'</div>'+
-    '<div class="sh-sub">'+(nbName?('من '+nbName+' · '):'')+'مستوى '+ar(raid.lv)+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
-  /* الأرقام في مكان واحد بس: قوة الغارة ودفاعك */
+    '<div class="sh-sub">'+(nbName?('من '+nbName):'')+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
+  /* بوكسين: كل رقم كامل بالفواصل (مفيش اختصار في رقم القرار) + سطر تحت كل بوكس */
   h+='<div class="sgrid" style="margin-top:0;gap:6px">'+
-      '<div class="sbox" style="padding:3px 8px"><span>قوة الغارة</span><b style="font-size:14px;color:'+(ok?'#ff9d8c':'#9fe08a')+'">'+fmt(res.atkPower)+'</b></div>'+
-      '<div class="sbox" style="padding:3px 8px"><span>دفاعك</span><b style="font-size:14px;color:'+(ok?'#ff9d8c':'#9fe08a')+'">'+fmt(res.defPower)+'</b></div>'+
+      '<div class="sbox rbox"><span>قوة الغارة</span><b style="color:'+(ok?'#ff9d8c':'#9fe08a')+'">'+fmtFull(res.atkPower)+'</b>'+
+        '<i>مستوى '+ar(raid.lv)+'</i></div>'+
+      '<div class="sbox rbox"><span>دفاعك</span><b style="color:'+(ok?'#ff9d8c':'#9fe08a')+'">'+fmtFull(res.defPower)+'</b>'+
+        '<i>سور '+fmtFull(res.wallHp)+' · فخاخ '+ar(res.traps)+'</i></div>'+
     '</div>';
-  h+='<div class="rrowx"><span>سور</span><b>'+fmt(res.wallHp)+'</b><span class="sep">·</span><span>فخاخ</span><b>'+ar(res.traps)+'</b></div>';
   const lostTypes=TROOPK.filter(t=>res.lost[t]>0);
   if(lostN>0&&lostTypes.length===1){
     h+='<div class="rrowx"><span>خسائرك</span><span class="cost no">'+TROOP[lostTypes[0]].ar+' '+fmt(res.lost[lostTypes[0]])+'</span></div>';

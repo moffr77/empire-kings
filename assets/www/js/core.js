@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.15';
+const APP_VER='0.9.16';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';   /* محفوظ للتوافق — الواجهة بقت بأرقام لاتينية */
 function ar(v){return String(v);}
@@ -38,6 +38,11 @@ function fmt(n){
 
 /* اختصار للشريط العلوي: الصفر العربي «0» بيتشبه بالنقطة، فسلسلة أصفار بتتشاف «...».
    فبنكتب الوحدات بالكلام: «7 آلاف» بدل «7000»، والرقم الدقيق في لوحة المورد نفسها. */
+/* رقم كامل بالفواصل — للبوكسات اللي القرار بيتبني عليها (مفيش اختصار) */
+function fmtFull(n){
+  n=Math.round(Number(n)||0);
+  return (n<0?'-':'')+String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+}
 function fmtBar(n){
   /* الاختصار — للشريط العلوي والخانات الضيقة */
   n=Math.round(Number(n)||0);
