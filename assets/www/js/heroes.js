@@ -197,7 +197,7 @@ function openStage(i){
   const tp=teamPower();
   const stars=S.stars&&S.stars[i]?S.stars[i]:0;
   const title=st.boss?(CHAP_NAMES[st.chap]+' — '+st.boss.name):(CHAP_NAMES[st.chap]+' — '+st.name);
-  let html='<div class="vhead">'+backBtn()+'<h2>'+title+'</h2><span class="sp"></span>'+
+  let html='<div class="stwrap"><div class="vhead">'+backBtn()+'<h2>'+title+'</h2><span class="sp"></span>'+
     (st.boss?'<span class="chip" style="color:'+(st.boss.col||'#f2c14e')+';font-weight:800">'+icon(st.boss.ic,'sic')+' زعيم</span>':'')+'</div>';
   html+='<div class="card gold" style="padding:5px 8px"><div class="sgrid" style="margin-top:0;gap:5px">'+
     '<div class="sbox" style="padding:3px 8px"><span>قوة الفريق ('+ar((S.team||[]).length)+')</span><b style="font-size:13px;color:'+(tp>=st.power?'#8fe07a':'#ff9d8c')+'">'+fmtS(tp)+'</b></div>'+
@@ -209,21 +209,18 @@ function openStage(i){
   const dc=diff<0.7?'#8fe07a':diff<1.05?'#f0d08a':diff<1.5?'#ffb066':'#ff8a78';
   const foeId=((S.team||[]).indexOf(st.hero)>=0)?(HERO_DEFS.map((_,x)=>x).find(x=>(S.team||[]).indexOf(x)<0)||st.hero):st.hero;
   const t3=Math.ceil(st.power*1.35), t2=Math.ceil(st.power*1.05);
-  const tip=tp<st.power*0.85?'قوة الفريق أقل من العدو — درّب أبطالك أو ارفع رتبهم الأول.'
-    :tp<st.power*1.05?'معركة متقاربة — ممكن تكسب وممكن تخسر.'
-    :'عندك أفضلية واضحة — المعركة في متناولك.';
-  html+='<div class="card" style="margin-top:6px;padding:5px 8px">'+
+  const tip=tp<st.power*0.85?'قوة فريقك أقل من العدو. درّب أبطالك أو ارفع نجومهم.'
+    :tp<st.power*1.05?'المعركة متقاربة. ممكن تكسب وممكن تخسر.'
+    :'عندك أفضلية واضحة.';
+  html+='<div class="card stcard" style="margin-top:6px;padding:5px 8px">'+
     '<div class="row" style="align-items:center;gap:5px">'+
     '<span class="sic" style="width:18px;height:18px;flex:none">'+ICONS.hero+'</span>'+
     '<span style="flex:1;min-width:0;font-weight:800;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+HERO_DEFS[foeId].name+'</span>'+
-    '<span class="tiny" style="font-size:11px;flex:none">'+fmt(st.medals)+' ميدالية</span>'+
-    '<span class="tiny" style="font-size:11px;flex:none">'+fmt(st.gems||0)+' جوهرة</span>'+
-    '<span class="tiny" style="font-size:11px;font-weight:800;flex:none;color:'+dc+'">'+dl+'</span></div>'+
-    '<div class="row" style="margin-top:3px;gap:6px;min-width:0"><span class="tiny" style="flex:none">3 نجوم عند '+fmt(t3)+'</span>'+
-      '<span class="tiny" style="flex:1 1 auto;min-width:0;text-align:start;color:'+dc+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+tip+'</span></div>'+
+    '<span class="tiny" style="font-size:11px;flex:none;color:'+dc+'">صعوبة: <b style="color:'+dc+'">'+dl+'</b></span></div>'+
+    '<div class="tiny" style="margin-top:3px;line-height:1.55;color:'+dc+'">محتاج '+ar(3)+' نجوم بقوة '+fmtFull(t3)+' عشان تعدّي — '+tip+'</div>'+
     (st.boss?'<div class="tiny" style="margin-top:4px;line-height:1.5;color:#8a5a10;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+
       'مكافأة الزعيم: '+st.boss.trophy+' · '+fmt(st.medals)+' ميدالية · '+fmt(st.gems)+' جوهرة</div>':'')+'</div>';
-  html+='<div class="stkfoot"><button class="btn green block" id="fight">ابدأ المعركة</button></div>';
+  html+='<div class="stkfoot"><button class="btn block" id="fight">ابدأ المعركة</button></div>';
   renderView(html);
   Q('#fight').onclick=()=>heroBattle(i);
 }
