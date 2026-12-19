@@ -107,7 +107,10 @@ function openWorld(){setNav("nb");
     '<span class="chip">أراضيك: قلعتك + '+ar((S.world||[]).filter(x=>x.taken).length)+' من '+ar((S.world||[]).length)+'</span>'+
     (function(){const n=(S.world||[]).filter(x=>x.taken).length;if(!n)return '';
       const inc=incomePerHour();let tot=0;for(const k in inc)tot+=inc[k];
-      return '<span class="chip gold" style="margin-inline-start:4px">دخل '+fmt(tot)+'/س</span>';})()+'</div>';
+      return '<span class="chip gold" style="margin-inline-start:4px">دخل '+fmt(tot)+'/س</span>';})()+
+    (function(){const rv=(S.revenge&&S.revenge.id!=null&&S.nb&&S.nb[S.revenge.id])?S.nb[S.revenge.id]:null;
+      if(!rv)return '';
+      return '<button class="btn sm red" id="rvMap" style="margin-inline-start:4px">'+icon('swords','sic')+'انتقام: '+rv.name+'</button>';})()+'</div>';
   html+='<div id="mapwrap" style="position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#0d130a;flex:1 1 auto;min-height:180px">'+
     '<div id="mapinner" style="position:absolute;left:0;top:0;transform-origin:0 0">'+worldSvg()+'</div>'+
     '<div id="maphint" style="position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:4" class="chip">اسحب الخريطة · اضغط موقع</div>'+
@@ -301,6 +304,8 @@ function openWorld(){setNav("nb");
   setTimeout(()=>{try{syncLabels();}catch(e){}},1100);
   Q('#zin').onclick=()=>zoomAt(1.25);
   Q('#zout').onclick=()=>zoomAt(1/1.25);
+  const rvBtn=Q('#rvMap');
+  if(rvBtn)rvBtn.onclick=()=>{if(S.revenge&&S.revenge.id!=null)openBattlePrep(S.revenge.id);};
   let drag=false,lx=0,ly=0;
   const hint=Q('#maphint');
   const killHint=()=>{if(hint){hint.style.transition='opacity .4s';hint.style.opacity='0';setTimeout(()=>hint.remove(),450);}};
@@ -491,8 +496,11 @@ function openSpot(id){
   html+='<div class="tiny" style="margin-top:6px;line-height:1.6;color:'+(willWin?'#9fe08a':'#ff9d8c')+'">'+rrTxt+'</div>';
   html+='<div class="sep"></div>';
   html+='<div class="row"><span class="tiny">وقت الوصول</span><span class="sp"></span><b class="gold">'+fmtT(sec)+'</b></div>';
-  html+='<div class="row" style="margin-top:4px"><span class="tiny">الغنيمة المتوقعة</span><span class="sp"></span><b class="gold">'+fmt(lootTotal)+'</b></div>';
-  html+='<div class="costs" style="margin-top:6px">'+Object.keys(loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(loot[k])+'</span>').join('')+'</div>';
+  /* الرقم اللي بيتعرض هنا هو نفسه اللي بيتقبض في نتيجة المعركة (نفس lootGain) */
+  const gain=lootGain(sp.loot,!!S.marchBoost);
+  const gainTotal=lootTotalOf(gain);
+  html+='<div class="row" style="margin-top:4px"><span class="tiny">الغنيمة اللي هتاخدها</span><span class="sp"></span><b class="gold">'+fmt(gainTotal)+'</b></div>';
+  html+='<div class="costs" style="margin-top:6px">'+Object.keys(gain).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(gain[k])+'</span>').join('')+'</div>';
   if(sp.taken)html+='<div class="muted" style="margin-top:8px">الموقع ده تحت سيطرتك — بيدفع لك جزية كل ساعة.</div>';
   html+='</div><div class="sh-foot">';
   html+='<button class="btn ghost" data-x="1" style="flex:0 0 auto">إغلاق</button>';
@@ -517,7 +525,7 @@ function sendMarch(id){
   if((S.marches||[]).some(m=>m.spot===id)){toast('جيش في الطريق للموقع ده','bad');return;}
   S.marches=S.marches||[];
   const sec=marchSeconds(sp);
-  S.marches.push({spot:sp.id,name:sp.name,arrive:now()+sec*1000,power:might()});
+  S.marches.push({spot:sp.id,name:sp.name,arrive:now()+sec*1000,power:armyPower()});
   save();renderAll();
   toast('الجيش اتحرك — يوصل في '+fmtT(sec),'good');
   openWorld();
@@ -541,7 +549,7 @@ function tickMarches(){
       startBattle(nb,FORMS[0].id);
       toast('جيشك وصل '+sp.name+' — المعركة بدأت','good');
     }catch(e){
-      const win=might()>sp.power;
+      const win=armyPower()>sp.power;
       if(win){sp.taken=true;let got=0;Object.keys(sp.loot).forEach(k=>{S.res[k]=(S.res[k]||0)+sp.loot[k];got+=sp.loot[k];});sp.loot={food:0,wood:0,stone:0,ore:0,gold:0};
         addReport({t:now(),kind:'win',title:'انتصار في '+sp.name,body:'غنيمة '+fmt(got),loot:got});}
       else addReport({t:now(),kind:'lose',title:'هزيمة في '+sp.name,body:'الحامية كانت أقوى',loot:0});

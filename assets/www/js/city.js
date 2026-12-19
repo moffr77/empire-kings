@@ -291,10 +291,18 @@ function renderTurf(){
   }
 }
 
+/* الإنتاج اللي بيتعرض في شاشة المبنى لازم يبقى نفسه اللي في الشريط العلوي:
+   نفس معادلة prodRate + نفس مضاعفات البحث والـVIP والسوق */
+function prodRateEff(key,lv){
+  const d=BLD[key];
+  let r=prodRate(key,lv)*prodBonus();
+  if(d&&d.prod==='gold')r*=1+0.06*(S.bld.market||0);
+  return Math.round(r);
+}
 function prodLine(key,lv){
   const d=BLD[key];
   if(!d.prod)return '';
-  const cur=prodRate(key,lv), nx=lv<d.max?prodRate(key,lv+1):cur;
+  const cur=prodRateEff(key,lv), nx=lv<d.max?prodRateEff(key,lv+1):cur;
   return '<div class="row" style="margin-top:4px">'+icon(d.prod,'sic')+
     '<span class="tiny">ينتج <b class="gold">'+fmt(cur)+'</b> '+RES[d.prod].ar+(d.stone?' + حجر':'')+'/ساعة'+
     (lv<d.max?' ← <b class="gold">'+fmt(nx)+'</b>':'')+'</span></div>';
@@ -316,11 +324,20 @@ function openBuilding(key){setNav("city");
   html+='<div class="sh-body">';
   const stats=[];
   if(d.prod){
-    stats.push(['الإنتاج الآن',fmt(prodRate(key,lv))+' '+RES[d.prod].ar+(d.stone?' + حجر':'')+' / ساعة']);
-    if(lv<d.max)stats.push(['بعد الترقية',fmt(prodRate(key,lv+1))+' '+RES[d.prod].ar+(d.stone?' + حجر':'')+' / ساعة']);
+    stats.push(['الإنتاج الآن',fmt(prodRateEff(key,lv))+' '+RES[d.prod].ar+(d.stone?' + حجر':'')+' / ساعة']);
+    if(lv<d.max)stats.push(['بعد الترقية',fmt(prodRateEff(key,lv+1))+' '+RES[d.prod].ar+(d.stone?' + حجر':'')+' / ساعة']);
   }
   if(key==='wall'){stats.push(['صحة السور',fmtS(wallHp())]);stats.push(['عدد الفخاخ',ar(trapCount())]);}
-  if(key==='castle'){stats.push(['حد الجيش',fmt(armyCap())]);stats.push(['مبانٍ مفتوحة',ar(Object.keys(BLD).filter(k=>bldLv(k)>0).length)+' من '+ar(Object.keys(BLD).length)]);}
+  if(key==='castle'){
+    stats.push(['حد الجيش',fmt(armyCap())]);
+    stats.push(['مبانٍ مفتوحة',ar(Object.keys(BLD).filter(k=>bldLv(k)>0).length)+' من '+ar(Object.keys(BLD).length)]);
+    /* كل مستوى قلعة لازم يبقى فيه حاجة جديدة أو تحسّن ملموس */
+    const nx2=lv+1;
+    if(nx2<=25){
+      const opens=Object.keys(BLD).filter(k=>BLD[k].unlock===nx2).map(k=>BLD[k].ar);
+      stats.push(['المستوى '+ar(nx2)+' بيفتح',opens.length?opens.join(' · '):'+٢٪ إنتاج وحد جيش أكبر']);
+    }
+  }
   if(key==='academy'){stats.push(['أقصى تير جنود',ar(maxTier())]);}
   /* المباني الجديدة: بنكتب النسبة الحالية والنتيجة اللي بتظهر في شاشة تانية */
   if(key==='market'){
