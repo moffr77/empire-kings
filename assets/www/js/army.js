@@ -189,6 +189,7 @@ function openBattlePrep(id){
   if(hero)html+='<div class="card" style="margin-top:7px"><div class="row">'+icon('hero','sic')+'<b>'+((typeof HERO_DEFS!=='undefined'&&HERO_DEFS[hero.id]&&HERO_DEFS[hero.id].name)||'بطل')+'</b><span class="sp"></span><span class="tiny">يقود الجيش +'+ar(5+hero.rank*3)+'% هجوم</span></div></div>';
   html+='<button class="btn red block" style="margin-top:10px" id="go">ابدأ المعركة</button>';
   renderView(html);
+  Q('#view').classList.add('prep');
   QA('[data-f]').forEach(b=>b.onclick=()=>{openBattlePrep.form=b.dataset.f;openBattlePrep(id);});
   Q('#go').onclick=()=>startBattle(n,form);
 }

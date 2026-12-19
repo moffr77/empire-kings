@@ -28,12 +28,18 @@ function heroPortrait(id,size){
   const s=size||72, g='hp'+(++_hpid);
   const acc=p.acc, cloth=p.cloth, hair=p.hair;
   const skin1=shade(p.skin,.16), skin2=shade(p.skin,-.28);
+  /* 0.7.0: خلفية البورتريه فاتحة وملوّنة بدل الأسود */
+  const bright=true;
+  const night=document.documentElement.getAttribute('data-theme')!=='day';
+  const bgA=night?shade(acc,.34):shade(acc,.62);
+  const bgB=night?shade(cloth,.30):shade(acc,.22);
+  const bgC=night?shade(cloth,.02):shade(cloth,.42);
   let b='';
   b+='<defs>'+
-    '<radialGradient id="'+g+'b" cx=".42" cy=".24" r=".95"><stop offset="0" stop-color="'+shade(acc,-.12)+'"/><stop offset=".5" stop-color="'+shade(cloth,-.2)+'"/><stop offset="1" stop-color="#07090e"/></radialGradient>'+
+    '<radialGradient id="'+g+'b" cx=".42" cy=".24" r=".95"><stop offset="0" stop-color="'+bgA+'"/><stop offset=".5" stop-color="'+bgB+'"/><stop offset="1" stop-color="'+bgC+'"/></radialGradient>'+
     '<linearGradient id="'+g+'s" x1=".18" y1="0" x2=".86" y2="1"><stop offset="0" stop-color="'+skin1+'"/><stop offset=".5" stop-color="'+p.skin+'"/><stop offset="1" stop-color="'+skin2+'"/></linearGradient>'+
     '<linearGradient id="'+g+'m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+shade(cloth,.2)+'"/><stop offset="1" stop-color="'+shade(cloth,-.5)+'"/></linearGradient>'+
-    '<linearGradient id="'+g+'v" x1="0" y1=".5" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>'+
+    '<linearGradient id="'+g+'v" x1="0" y1=".5" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="'+(night?'0.26':'0.14')+'"/></linearGradient>'+
     '<clipPath id="'+g+'c"><circle cx="50" cy="50" r="49"/></clipPath></defs>';
   b+='<g clip-path="url(#'+g+'c)">';
   b+='<rect width="100" height="100" fill="url(#'+g+'b)"/>';
@@ -131,7 +137,7 @@ function heroPortrait(id,size){
   b+='<rect width="100" height="100" fill="url(#'+g+'v)"/>';
   b+='</g>';
   b+='<circle cx="50" cy="50" r="47.6" fill="none" stroke="'+acc+'" stroke-width="1.9" opacity=".85"/>';
-  b+='<circle cx="50" cy="50" r="49" fill="none" stroke="#00000066" stroke-width="2"/>';
+  b+='<circle cx="50" cy="50" r="49" fill="none" stroke="rgba(90,64,20,.22)" stroke-width="2"/>';
   return '<svg viewBox="0 0 100 100" width="'+s+'" height="'+s+'" style="display:block;border-radius:50%">'+b+'</svg>';
 }
 function heroAvatar(id,size,border){

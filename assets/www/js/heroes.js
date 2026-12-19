@@ -275,7 +275,7 @@ function openResearch(){setNav("research");
       const lv2=S.res_nodes[k]||0;
       const c=researchCost(k,lv2);
       const maxed=lv2>=r.max;
-      html+='<div class="row rrow" style="gap:7px"><span class="ricb">'+(ICONS[RESEARCH_IC[k]||'book']||'')+'</span>'+
+      html+='<div class="row rrow" style="gap:7px"><span class="ricb ricb-'+b+'">'+(ICONS[RESEARCH_IC[k]||'book']||'')+'</span>'+
         '<div style="flex:1 1 auto;min-width:0"><div style="font-size:11px">'+r.ar+' <b class="gold">'+ar(lv2)+'/'+ar(r.max)+'</b></div><div class="tiny" style="font-size:11px;line-height:1.35">'+r.desc+'</div></div>'+
         '<button class="btn sm '+(maxed?'off':'')+'" data-res="'+k+'" '+(maxed||S.rq?'disabled':'')+'>'+(maxed?'تم':fmt(c.gold))+'</button></div>';
     }

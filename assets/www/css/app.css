@@ -716,3 +716,64 @@ html[data-theme="day"] #mapwrap{background:#efe7d8}
 /* ===== اقسام شاشة المهام ===== */
 .sec-h{display:flex;align-items:center;gap:6px;margin:9px 2px 5px;font-size:11.5px;font-weight:800;color:var(--gold)}
 .sec-h .tiny{font-size:11px;font-weight:600;color:var(--dim)}
+
+/* ===== 0.7.0: أيقونات الأبحاث الملوّنة + ليل أزرق مسائي فاتح بدل الأسود ===== */
+html[data-theme="day"] .ricb{background:linear-gradient(180deg,#fffdf7,#f3ead8);border-color:#e3cfa4;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(120,90,30,.10)}
+html[data-theme="day"] .ricb-eco{background:linear-gradient(180deg,#f2fbe8,#d9efc2);border-color:#a9d48d;color:#3f6b26}
+html[data-theme="day"] .ricb-mil{background:linear-gradient(180deg,#eef6ff,#d3e6fb);border-color:#9dc4ea;color:#1f4f86}
+html[data-theme="day"] .ricb-def{background:linear-gradient(180deg,#fff7e8,#ffe6bd);border-color:#e8c477;color:#8a5a12}
+html[data-theme="night"] .ricb-eco{background:linear-gradient(180deg,#f0fbe9,#d5eec4);border-color:#8fc47a;color:#2f5a1c}
+html[data-theme="night"] .ricb-mil{background:linear-gradient(180deg,#eef7ff,#d2e6fb);border-color:#8cb8e2;color:#17406f}
+html[data-theme="night"] .ricb-def{background:linear-gradient(180deg,#fff8ea,#ffe7c0);border-color:#dfbc72;color:#7a4d0e}
+
+/* ليل أزرق مسائي: أسطح فاتحة بحبر كحلي — مفيش أسود ومفيش أبيض على أزرق */
+html[data-look][data-theme="night"]{
+  --ink:#cfe4f2;--ink2:#dcecf8;--ink3:#d5e8f6;
+  --panel-a:#eef7fd;--panel-b:#d9eaf6;
+  --card-a:rgba(255,255,255,.94);--card-b:rgba(233,245,253,.80);
+  --bar-a:rgba(233,245,253,.97);--bar-b:rgba(205,229,244,.99);
+  --view-a:#e3f1fa;--view-b:#cfe4f2;
+  --sheet-a:#f5fbff;--sheet-b:#dcecf8;
+  --gold:#8a5f18;--gold-l:#5f4415;--gold-d:#b08a45;
+  --txt:#0f2c42;--dim:#33607f;--faint:#517d9b;
+  --line:rgba(46,102,142,.38);--line-soft:rgba(30,80,120,.16);--line-ink:rgba(255,255,255,.55);
+  --good:#1a7a4a;--bad:#a8342a;--warn:#8a5f18;--info:#1f5f96;
+  --good-bg:rgba(26,122,74,.10);--bad-bg:rgba(168,52,42,.09);
+  --ambient:#4e8fbb;--window:#dcecf8;--raised:#f2faff;--fillet:#7fb0cf;--rim:#2c6488;
+  --frame-low:#8db7d2;--frame-gleam:rgba(255,255,255,.75);--frame-shadow:rgba(30,80,120,.18);
+  --shadow:0 10px 26px rgba(30,80,120,.18);
+}
+html[data-look][data-theme="night"] :is(#topbar,#bottombar,.bhud){
+  background:linear-gradient(180deg,#f3fbff,#dcecf8 25%,#cbe2f1);border-color:var(--fillet);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #b6d2e6,0 4px 14px rgba(30,80,120,.18)}
+html[data-look][data-theme="night"] :is(.resbar,.stat){
+  background:linear-gradient(#f6fcff,#e2f0f9 40%,#cfe4f2);border-color:var(--fillet);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #b6d2e6}
+html[data-look][data-theme="night"] #turf{filter:none;background:linear-gradient(180deg,#7fb8dd,#4e8fbb)}
+html[data-look][data-theme="night"] #turf image[href$="cityground.webp"]{filter:saturate(.94) brightness(.96)}
+html[data-look][data-theme="night"] #citywrap:after{box-shadow:inset 0 0 125px 8px rgba(30,90,140,.26),inset 0 0 0 1px rgba(255,255,255,.35)}
+html[data-look][data-theme="night"] #veil{background:
+  radial-gradient(58% 46% at 50% 56%,rgba(255,214,150,.16),rgba(255,214,150,0) 72%),
+  linear-gradient(180deg,rgba(120,180,225,.20),rgba(150,205,240,.08) 45%,rgba(255,200,140,.14))}
+html[data-look][data-theme="night"] #mapinner{filter:saturate(1.02) brightness(1.03)}
+html[data-look][data-theme="night"] #mapinner image[href$="terrain.webp"]{filter:saturate(.92) brightness(.99)}
+html[data-look][data-theme="night"] #mapinner rect.plq{fill:rgba(255,252,246,.95)}
+html[data-look][data-theme="night"] #mapinner text.plt{fill:#12324a}
+html[data-look][data-theme="night"] #mapinner .cdisc{fill:#eaf5fc}
+html[data-theme="night"] #raidbar{background:linear-gradient(180deg,#eaf5fc,#cfe4f2);border-bottom-color:rgba(46,102,142,.35);color:#0f2c42}
+html[data-theme="night"] #raidbar.risk{color:#a8342a;border-bottom-color:rgba(168,52,42,.45)}
+html[data-theme="night"] #raidbar b{color:#7a4d0e}
+
+/* شاشة التجهيز على الشاشات القصيرة (800×360): الزر الأساسي يلتصق فوق الشريط السفلي وميغطيش التشكيلات */
+@media (orientation:landscape) and (max-height:380px){
+  #view.prep{padding-bottom:56px!important}
+  #view.prep #go{position:fixed!important;bottom:54px!important;left:50%!important;right:auto!important;
+    transform:translateX(-50%)!important;margin:0!important;width:144px!important;height:44px!important;min-height:44px!important;z-index:9!important}
+  #view.prep .card{margin-top:2px!important;padding:3px 9px!important}
+  #view.prep .card.gold{padding:2px 9px!important}
+  #view.prep .card.gold .row{margin-top:2px!important}
+  #view.prep .card.gold .tiny{margin-top:2px!important}
+  #view.prep .vhead{padding:0 4px!important;margin-bottom:1px!important}
+  #view.prep .vhead h2{font-size:14px!important}
+  #view.prep .grid3 .tab{min-height:28px!important;padding:2px 2px!important;font-size:11.5px!important}
+}

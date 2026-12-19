@@ -35,6 +35,7 @@ function renderView(html, refresh=null){
   setTimeout(()=>{try{renderHint();}catch(e){}},0);
   const v=Q('#view');
   v.classList.remove('hidden');
+  v.classList.remove('prep');
   Q('#stage').classList.add('view-on');
   v.scrollTop=0;
   v.innerHTML=html;
