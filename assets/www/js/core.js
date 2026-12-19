@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.6';
+const APP_VER='0.9.7';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
@@ -128,11 +128,11 @@ const BLD={
   watchtower:{ar:'برج المراقبة',desc:'ينذر بالهجوم ويقلل قوة العدو',max:25,gx:10.4,gy:2.2,w:1.3,d:1.3,h:2.0,
     base:{wood:500,stone:900,gold:250},bt:60,unlock:8},
   /* ===== ٣ مباني جديدة — كل واحد تأثيره رقمي وبيبان في شاشة تانية ===== */
-  market:{ar:'السوق',desc:'التجار يزودوا دخل الذهب ٦٪ لكل مستوى',max:25,gx:7.4,gy:1.7,w:1.6,d:1.4,h:1.0,
+  market:{ar:'السوق',desc:'التجار يزودوا دخل الذهب ٦٪ لكل مستوى',max:25,gx:9.8,gy:4.0,w:1.6,d:1.4,h:1.0,
     base:{wood:800,stone:500,gold:300},bt:55,unlock:2},
-  smith:{ar:'الحدّاد',desc:'يزوّد هجوم الجيش ٣٪ لكل مستوى',max:25,gx:9.8,gy:4.0,w:1.5,d:1.4,h:1.0,
+  smith:{ar:'الحدّاد',desc:'يزوّد هجوم الجيش ٣٪ لكل مستوى',max:25,gx:11.4,gy:2.0,w:1.5,d:1.4,h:1.0,
     base:{wood:700,stone:800,gold:350},bt:60,unlock:3},
-  beacon:{ar:'برج النار',desc:'يقوّي دفاع المدينة ٥٪ لكل مستوى',max:25,gx:11.4,gy:1.4,w:1.3,d:1.3,h:1.4,
+  beacon:{ar:'برج النار',desc:'يقوّي دفاع المدينة ٥٪ لكل مستوى',max:25,gx:7.4,gy:1.7,w:1.3,d:1.3,h:1.4,
     base:{wood:600,stone:900,gold:250},bt:65,unlock:4}
 };
 const BLDK=Object.keys(BLD);

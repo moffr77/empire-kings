@@ -332,7 +332,8 @@ function openBuilding(key){setNav("city");
   if(key==='smith'){
     const sm=Math.max(0,S.bld.smith||0);
     stats.push(['هجوم الجيش','+'+ar(3*sm)+'٪']);
-    stats.push(['قوة الجيش الآن',fmtS(typeof armyPower==='function'?armyPower():0)]);
+    const _ap=(typeof armyPower==='function')?armyPower():0;
+    stats.push(['قوة الجيش الآن',_ap>0?fmtS(_ap):'—']);
     if(lv<d.max)stats.push(['بعد الترقية','+'+ar(3*(sm+1))+'٪ هجوم']);
   }
   if(key==='beacon'){
