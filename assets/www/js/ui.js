@@ -296,7 +296,7 @@ function openSettings(){
         icon(S.sound.on?'mute':'sound','sic')+(S.sound.on?' اقفل':' شغل')+'</button>'+
       '<input id="sndVol" type="range" min="0" max="100" value="'+vol+'" dir="ltr" '+
         'style="accent-color:var(--gold);opacity:'+(S.sound.on?'1':'.45')+'">'+
-      '<b class="gold num">'+ar(vol)+'٪</b></div></div>';
+      '<b class="gold">'+ar(vol)+'٪</b></div></div>';
   html+='<div class="setrow"><div class="setmain"><b>'+icon('scroll','sic')+'الحفظ تلقائي</b></div>'+
     '<div class="setctl"><span class="chip g">'+icon('check','sic')+'بعد كل خطوة</span></div></div>';
   html+='<div class="setrow danger"><div class="setmain"><b>'+icon('trash','sic')+'بدء لعبة جديدة</b></div>'+
