@@ -579,7 +579,7 @@ input.rng{width:100%;margin:2px 0;accent-color:var(--gold);height:22px}
 .foot{margin-top:8px;text-align:center;color:var(--faint);line-height:1.5}
 
 /* ===== الخريطة: إضاءة وحدود ===== */
-html[data-theme="night"] #mapinner{filter:brightness(1.5) saturate(1.12) contrast(1.02)}
+html[data-theme="night"] #mapinner{filter:brightness(1.5) saturate(1.12) contrast(1.02);will-change:transform;backface-visibility:hidden}
 html[data-theme="day"] #mapinner{filter:saturate(1.05)}
 #mapwrap:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:12px;
   box-shadow:inset 0 0 70px 12px rgba(0,0,0,.5),inset 0 0 0 1px rgba(216,169,79,.14)}

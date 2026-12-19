@@ -258,11 +258,25 @@ function openWorld(){setNav("nb");
       }
     });
   };
+  /* سحب الخريطة: تحويل واحد لكل إطار. حساب اللافتات كان بيتنفذ مع كل حدث سحب
+     (أكتر من مرة في الإطار) وبيعمل layout كل مرة — بقى مرة واحدة في الإطار */
+  let lblPending=false;
+  const queueLabels=()=>{
+    if(lblPending)return;
+    lblPending=true;
+    requestAnimationFrame(()=>{lblPending=false;try{syncLabels();}catch(e){}});
+  };
+  /* تغيير stdDeviation للفلتر مع كل سحب كان بيعيد رسم الـSVG كله كل إطار.
+     بنغيّره بس لما التكبير يتغيّر فعليًا (زوم)، مش مع السحب */
+  let lastSc=-1;
   const apply=()=>{
     inner.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';
-    const soft=inner.querySelector('#soft feGaussianBlur');
-    if(soft)soft.setAttribute('stdDeviation',Math.max(9,Math.min(90,Math.round(124*sc))).toString());
-    syncLabels();
+    if(Math.abs(sc-lastSc)>0.012){
+      lastSc=sc;
+      const soft=inner.querySelector('#soft feGaussianBlur');
+      if(soft)soft.setAttribute('stdDeviation',Math.max(9,Math.min(90,Math.round(124*sc))).toString());
+    }
+    queueLabels();
   };
   const fitSc=()=>Math.max(wrap.clientWidth/MAPW,wrap.clientHeight/MAPH);
   const clamp=()=>{
@@ -295,7 +309,7 @@ function openWorld(){setNav("nb");
   window.addEventListener('pointermove',function mv(e){
     if(!drag)return;tx+=e.clientX-lx;ty+=e.clientY-ly;lx=e.clientX;ly=e.clientY;clamp();apply();
   });
-  window.addEventListener('pointerup',()=>{drag=false;});
+  window.addEventListener('pointerup',()=>{drag=false;try{syncLabels();}catch(e){}});
   QA('[data-spot]',inner).forEach(g=>{
     g.onclick=(e)=>{e.stopPropagation();openSpot(+g.dataset.spot);};
   });
@@ -516,7 +530,12 @@ function tickMarches(){
   S.marches=S.marches.filter(m=>m.arrive>t);
   due.forEach(m=>{
     const sp=spotById(m.spot);
-    if(!sp)return;
+    if(!sp){
+      /* الهدف مش موجود (خريطة اتغيّرت أو حفظ قديم): بنسجّل تقرير بدل ما الجيش يختفي في صمت */
+      addReport({t:now(),kind:'lose',title:'رجوع من '+m.name,body:'الهدف اتغيّر قبل الوصول — الجيش رجع بدون خسائر',loot:0});
+      toast('جيشك رجع من '+m.name+' — الهدف اتغيّر','bad');
+      return;
+    }
     const nb={name:sp.name,lv:sp.lv,might:sp.power,wallHp:0,loot:sp.loot,spotId:sp.id,traps:0,terrain:sp.type};
     try{
       startBattle(nb,FORMS[0].id);
