@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.2';
+const APP_VER='0.9.4';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
@@ -33,6 +33,27 @@ function fmt(n){
   if(a<1e6)return sg+ar(String(a).replace(/\B(?=(\d{3})+(?!\d))/g,'٬'));
   if(a<1e9)return sg+ar(Math.round(a/1e6))+' مليون';
   return sg+ar((Math.round(a/1e7)/100).toFixed(Math.round(a/1e7)%100?2:0).replace(/\.?0+$/,''))+' مليار';
+}
+/* اختصار للشريط العلوي: الصفر العربي «٠» بيتشبه بالنقطة، فسلسلة أصفار بتتشاف «...».
+   فبنكتب الوحدات بالكلام: «٧ آلاف» بدل «٧٠٠٠»، والرقم الدقيق في لوحة المورد نفسها. */
+function fmtBar(n){
+  n=Math.round(Number(n)||0);
+  const a=Math.abs(n);
+  const sg=n<0?'−':'';
+  if(a<1000)return sg+ar(a);
+  if(a<995000){
+    const k=a/1000, r=Math.round(k);
+    if(Math.abs(k-r)<0.05){
+      let w=' ألف';
+      if(r>=3&&r<=10)w=' آلاف';
+      return sg+ar(r)+w;
+    }
+    if(a>=100000)return sg+ar(Math.round(k))+' ألف';
+    return sg+ar(String(Math.round(k*10)/10))+' ألف';
+  }
+  const m=a/1e6;
+  if(Math.abs(m-Math.round(m))<0.05)return sg+ar(Math.round(m))+' مليون';
+  return sg+ar(String(Math.round(m*10)/10))+' مليون';
 }
 function fmtT(s){
   s=Math.max(0,Math.round(Number(s)||0));
@@ -163,7 +184,7 @@ function freshState(){
     reports:[],quests:{},raids:0,
     shieldUntil:0,raidAt:now()+1000*60*45,raidNext:null,
     seen:{},sound:{on:true,vol:0.6},
-    stats:{battles:0,wins:0,loot:0,trained:0,built:0},
+    stats:{battles:0,wins:0,loot:0,trained:0,built:0,gained:{food:0,wood:0,stone:0,ore:0,gold:0}},
     tut:0
   };
 }
@@ -228,6 +249,12 @@ function canPay(r){
 function pay(r){for(const k in r){S.res[k]-=r[k];}}
 function gainRes(r){
   for(const k in r){S.res[k]=Math.min(totalCap()*2,(S.res[k]||0)+r[k]);}
+  trackGain(r);
+}
+function trackGain(r){
+  if(!S||!S.stats)return;
+  if(!S.stats.gained)S.stats.gained={food:0,wood:0,stone:0,ore:0,gold:0};
+  for(const k in r){if(S.stats.gained[k]!=null)S.stats.gained[k]+=Math.max(0,r[k]||0);}
 }
 
 function tickEconomy(dt){
@@ -237,7 +264,9 @@ function tickEconomy(dt){
     let rate=inc[k];
     if(k==='food')rate-=up;
     if(rate<=0&&k==='food'){continue;}
+    const _b=S.res[k];
     S.res[k]=clamp(S.res[k]+(rate/3600)*dt,0,cap);
+    if(S.res[k]>_b)trackGain({[k]:S.res[k]-_b});
   }
   S.stamina=Math.min(60,S.stamina+dt/180);
   if(typeof maybeRaid==='function')maybeRaid(dt);

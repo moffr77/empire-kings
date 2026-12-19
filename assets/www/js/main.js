@@ -61,6 +61,7 @@ function loop(ts){
   if(ts-__lastTop>700){
     __lastTop=ts;
     renderTop();
+    if(typeof questTick==='function')questTick();
     renderQueues();
     if(typeof renderRaidBar==='function')renderRaidBar();
     if(viewOpen)refreshLiveViews();

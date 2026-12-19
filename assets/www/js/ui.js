@@ -78,14 +78,16 @@ function hydrateIcons(root){
 }
 function renderTop(){
   Q('#lordLv').textContent='المستوى '+ar(S.bld.castle||1);
-  Q('#mightVal').textContent=fmt(might());
-  Q('#gemVal').textContent=fmt(S.gems);
+  Q('#mightVal').textContent=fmtBar(might());
+  Q('#gemVal').textContent=fmtBar(S.gems);
   Q('#stamVal').textContent=ar(Math.floor(S.stamina));
   const inc=incomePerHour(),cap=totalCap();
   let h='';
   RESK.forEach(k=>{
     const v=S.res[k];
-    h+='<div class="res'+(v<inc[k]*0.2?' low':'')+'" data-res="'+k+'">'+icon(k,'ric')+'<b>'+fmt(v)+'</b></div>';
+    // الشريط العلوي: اختصار بالكلام («٧ آلاف») لأن سلسلة أصفار «٠٠٠» بتتشاف «...»
+    const num=fmtBar(v);
+    h+='<div class="res'+(v<inc[k]*0.2?' low':'')+'" data-res="'+k+'">'+icon(k,'ric')+'<b>'+num+'</b></div>';
   });
   Q('#resbar').innerHTML=h;
   QA('.res').forEach(r=>r.onclick=()=>openResource(r.dataset.res));
@@ -96,8 +98,11 @@ function renderTop(){
 function fitResbar(){
   const cells=QA('#resbar .res');
   if(!cells.length)return;
-  let fs=parseFloat(getComputedStyle(cells[0]).fontSize)||13;
+  const bar0=Q('#resbar');
+  // أول حاجة: نشيل أي تصغير قديم، وبعدين نقيس من الحجم الطبيعي
   cells.forEach(c=>{const b=c.querySelector('b');if(b)b.style.fontSize='';});
+  if(bar0&&bar0.clientWidth<40)return;   // الشريط مخفي أو لسه ما اتظبطش → ما نقيسش
+  let fs=parseFloat(getComputedStyle(cells[0]).fontSize)||13;
   for(let i=0;i<12;i++){
     let overflow=false;
     cells.forEach(c=>{
@@ -105,7 +110,7 @@ function fitResbar(){
       if(!b)return;
       if(c.scrollWidth>c.clientWidth+1||b.scrollWidth>b.clientWidth+1)overflow=true;
     });
-    if(!overflow||fs<=8.5)break;
+    if(!overflow||fs<=9.5)break;
     fs-=0.5;
     cells.forEach(c=>{const b=c.querySelector('b');if(b)b.style.fontSize=fs+'px';});
   }
@@ -252,16 +257,18 @@ function openReports(){setNav("");
 function openHelp(){
   let html='<div class="vhead">'+backBtn()+'<h2>كيف تلعب</h2></div>';
   const steps=[
-    ['ابنِ','اضغط على أي مبنى في المدينة وطوّره. القلعة بتطلب السور ومبنى تاني كل مستوى.'],
-    ['درّب','من «الجيش» درّب مشاة ورماة وفرسان وحصار. كل نوع بيقاوم نوع.'],
-    ['اهجم','من «الجيران» اختار قلعة قريبة من قوتك واهجم. خد الغنيمة وارجع طوّر.'],
-    ['طوّر','الغنيمة + الإنتاج = ترقيات أسرع. الأكاديمية بتفتح جنود أعلى.'],
-    ['أبطال','حملة الأبطال بتديك ميداليات ترفع بيها رتب ودرجات أبطالك.']
+    ['ابنِ','اضغط أي مبنى في المدينة وطوّره.','castle'],
+    ['درّب','من «الجيش» درّب مشاة ورماة وفرسان.','swords'],
+    ['اهجم','من «الخريطة» اختار معسكر قريب واهجم.','map'],
+    ['طوّر','الغنيمة + الإنتاج = ترقيات أسرع.','crown']
   ];
-  steps.forEach((s,i)=>{
-    html+='<div class="card" style="margin-bottom:6px"><div class="row"><span class="chip">'+ar(i+1)+'</span><b>'+s[0]+'</b></div><div class="muted" style="margin-top:4px">'+s[1]+'</div></div>';
+  html+='<div class="howgrid">';
+  steps.forEach((s2,i)=>{
+    html+='<div class="howstep"><div class="howimg">'+icon(s2[2],'howic')+'<span class="how-n">'+ar(i+1)+'</span></div>'+
+      '<div class="howtxt"><b>'+s2[0]+'</b><span class="muted">'+s2[1]+'</span></div></div>';
   });
-  html+='<div class="card gold"><div class="tiny">اللعبة أوفلاين بالكامل: مفيش سيرفر ولا شراء. الجواهر بتكسبها من المهام والمراحل.</div></div>';
+  html+='</div>';
+  html+='<div class="card gold how-note" style="margin-top:6px"><div class="tiny">اللعبة أوفلاين بالكامل: مفيش سيرفر ولا شراء. الجواهر من المهام والمراحل.</div></div>';
   renderView(html);
 }
 function openSettings(){
@@ -330,7 +337,8 @@ function renderRaidBar(){
   const st=Q('#stage');
   const sync=()=>{if(st)st.classList.toggle('hasraid',!el.classList.contains('hidden'));};
   const viewOpen=!Q('#view').classList.contains('hidden');
-  if(viewOpen||typeof raidPreview!=='function'){el.classList.add('hidden');sync();return;}
+  const inTut=(typeof qDone==='function'&&!qDone());
+  if(viewOpen||inTut||typeof raidPreview!=='function'){el.classList.add('hidden');sync();return;}
   let pv=null;
   try{pv=raidPreview();}catch(e){pv=null;}
   if(!pv){el.classList.add('hidden');sync();return;}
@@ -384,6 +392,8 @@ function renderHint(){
   const h=Q('#hint');
   if(!h)return;
   if(S.hintOff||hintSnooze||!Q('#view').classList.contains('hidden')){h.classList.add('hidden');return;}
+  if(typeof questCard==='function'&&questCard(h))return;
+  if(h.getAttribute('style'))h.removeAttribute('style');
   let msg='';
   if(armyTotal()<5){
     const tg=hintTarget();

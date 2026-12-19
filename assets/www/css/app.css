@@ -142,7 +142,7 @@ html[data-theme="day"] #veil{opacity:0}
   #resbar{flex:1 0 100%;order:9;height:26px}
   .res{padding:0 2px;gap:2px;font-size:clamp(9px,2.6vw,13px)}
   .res .ric{width:11px;height:11px}
-  .res b{letter-spacing:-.3px}
+  .res b{letter-spacing:.3px}
 }
 @media (max-width:440px){
   /* على أضيق عرض: الأيقونة تطلع والنص ياخد مكانها — الرقم يبان كامل */
@@ -814,3 +814,87 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
 #turf .plotsign{opacity:0;transition:opacity .18s ease}
 #turf .plot:hover .plotsign,#turf .plot.sel .plotsign{opacity:1}
 #turf .plot.sel .plotplus{opacity:.35}
+
+/* ===== كارت سلسلة المهام ===== */
+#hint.q{padding:0!important;border-radius:16px!important;max-width:min(94%,470px)!important;overflow:visible!important}
+#hint.q .qcard{display:flex!important;flex-direction:column;gap:6px;padding:9px 12px;text-align:start;margin:0!important}
+#hint.q .qtop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#hint.q .qidx{font-size:var(--fs-1);color:var(--dim);background:rgba(216,169,79,.16);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+#hint.q .qtitle{font-size:var(--fs-3);color:var(--txt);font-weight:800}
+#hint.q .qrew{font-size:var(--fs-1);color:var(--gold);margin-inline-start:auto;display:inline-flex;align-items:center;gap:3px}
+#hint.q .qrew .sic{width:12px;height:12px}
+#hint.q .qbot{display:flex;align-items:center;gap:8px}
+#hint.q .qbar{flex:1;height:7px;border-radius:999px;background:rgba(90,70,35,.18);overflow:hidden}
+#hint.q .qbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),#f0d08a);transition:width .3s ease}
+#hint.q .qnum{font-size:var(--fs-1);color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+#hint.q .qgo{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;pointer-events:auto}
+#hint.q .qgo .sic{width:13px;height:13px}
+
+/* ===== سطر أول معركة ===== */
+.btip{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 10px;
+  border-radius:10px;background:rgba(20,16,8,.72);border:1px solid var(--line);color:#ffe0a6;
+  font-size:var(--fs-2);font-weight:700;text-align:center;backdrop-filter:blur(3px)}
+#bat .btip{position:absolute;left:50%;transform:translateX(-50%);bottom:54px;z-index:7;max-width:94%;white-space:nowrap}
+#bbot{position:relative}
+.btip .sic{width:14px;height:14px;flex:0 0 auto}
+
+/* ===== صفحة كيف تلعب ===== */
+.howstep{display:flex;align-items:center;gap:9px;margin-bottom:3px;padding:5px 9px;border-radius:12px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line-soft);flex:0 0 auto;min-height:0}
+#view .howstep{flex:0 0 auto}
+.howimg{position:relative;flex:0 0 auto;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+  background:radial-gradient(circle at 40% 30%,rgba(255,255,255,.5),rgba(240,223,184,.5));border:1px solid var(--line)}
+.howimg .howic{width:26px;height:26px}
+.how-n{position:absolute;inset-inline-end:-5px;inset-block-start:-5px;width:17px;height:17px;border-radius:50%;
+  background:var(--gold);color:#2a1e0c;font-size:10px;font-weight:800;display:grid;place-items:center}
+.howtxt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.howtxt b{font-size:var(--fs-3);color:var(--txt)}
+.howtxt .muted{font-size:var(--fs-2);line-height:1.55}
+
+.howgrid{display:flex;flex-direction:column}
+/* الشاشات الواسعة: نفس الشبكة ٢×٢ عشان الصفحة ما تبقاش سطر طويل وفاضي */
+@media (min-width:900px){
+  .howgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+  .howstep{margin-bottom:0;padding:14px;gap:13px}
+  .howimg{width:56px;height:56px;border-radius:14px}
+  .howimg .howic{width:33px;height:33px}
+  .how-n{width:20px;height:20px;font-size:12px}
+  .howtxt b{font-size:16px}
+  .howtxt .muted{font-size:13px}
+}
+/* صفحة كيف تلعب على الشاشات القصيرة: الأربع خطوات في شبكة ٢×٢ كلها تبان */
+@media (orientation:landscape) and (max-height:400px){
+  #view .vhead{margin-bottom:4px}
+  #view .vhead h2{font-size:14px}
+  .howgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:center;flex:1 1 auto;padding:2px 0}
+  .howstep{margin-bottom:0;padding:12px 12px;min-height:0;gap:11px;align-self:center}
+  .howimg{width:52px;height:52px;border-radius:14px}
+  .howimg .howic{width:31px;height:31px}
+  .how-n{width:19px;height:19px;font-size:11.5px}
+  .howtxt b{font-size:15px}
+  .howtxt .muted{font-size:12.5px;line-height:1.55}
+}
+
+/* ===== شريط المهمة الرفيع ===== */
+#hint.qline{max-width:none!important;border-radius:12px;box-shadow:0 6px 18px rgba(60,45,20,.16)}
+.qline-in{display:flex;flex-direction:column;gap:0;border-radius:12px;overflow:hidden;
+  background:linear-gradient(var(--card-a,#fff8e9),var(--card-b,#ede2c9));border:1px solid var(--line)}
+.ql-top{display:flex;align-items:center;gap:7px;padding:5px 8px;min-height:26px}
+.ql-idx{font-size:var(--fs-1);color:var(--dim);background:rgba(216,169,79,.18);border:1px solid var(--line);border-radius:999px;padding:0 6px;white-space:nowrap}
+.ql-title{font-size:var(--fs-2);color:var(--txt);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.ql-num{font-size:var(--fs-1);color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ql-go{padding:0 8px!important;min-height:24px!important;font-size:var(--fs-1)!important;display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}
+.ql-go .sic{width:12px;height:12px}
+.ql-det{display:none;align-items:center;gap:8px;padding:0 9px 7px}
+.qline-in.open .ql-det{display:flex}
+.ql-bar{flex:1;height:6px;border-radius:999px;background:rgba(90,70,35,.18);overflow:hidden}
+.ql-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),#f0d08a)}
+.ql-rew{font-size:var(--fs-1);color:var(--gold);display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.ql-rew .sic{width:12px;height:12px}
+@media (orientation:landscape) and (max-height:400px){ .how-note{display:none} }
+
+/* أرقام الموارد أكبر على الشاشات الواسعة — الصفر العربي «٠» نقطة، فبيحتاج حجم أكبر عشان يبان */
+@media (min-width:700px){ .res{font-size:15px!important} .res .ric{width:14px;height:14px} }
+/* الصفر العربي «٠» نقطة — نوسّع المسافة بين الأرقام عشان ما يتقروش كنقط حذف */
+#resbar .res b{font-weight:800}
+@media (min-width:1100px){ .res{font-size:16px!important} }
