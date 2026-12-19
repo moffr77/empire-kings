@@ -446,8 +446,9 @@ function worldSvg(){
     '</g>'+
     '<rect class="plq" x="-58" y="70" width="116" height="34" rx="10" fill="rgba(8,6,2,.9)" stroke="#d8a94f" stroke-width="1.6"/>'+
     '<text class="plt" y="94" text-anchor="middle" font-size="24" font-weight="800" fill="#ffeecd" font-family="Tahoma,sans-serif">مدينتك</text></g>';
-  s+='<rect width="'+W+'" height="'+H+'" fill="url(#vign)"/>';
-  s+='<rect x="8" y="8" width="'+(W-16)+'" height="'+(H-16)+'" fill="none" stroke="#e8c87733" stroke-width="4" rx="18"/>';
+  // طبقات التظليل بتترسم بعد العلامات — لازم تعدي الضغط مش تاخده
+  s+='<rect width="'+W+'" height="'+H+'" fill="url(#vign)" pointer-events="none"/>';
+  s+='<rect x="8" y="8" width="'+(W-16)+'" height="'+(H-16)+'" fill="none" stroke="#e8c87733" stroke-width="4" rx="18" pointer-events="none"/>';
   s+='</svg>';
   return s;
 }

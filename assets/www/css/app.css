@@ -299,7 +299,7 @@ html[data-theme="day"] #veil{opacity:0}
 #rotate{display:none}
 @media (orientation:portrait){
   #rotate{display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-    background:radial-gradient(circle at 50% 40%,#15120b,#07080b);color:var(--gold-l);font-size:var(--fs-4);font-weight:800;text-align:center;padding:24px}
+    background:radial-gradient(circle at 50% 40%,#fffdf6,#efe7d8 70%);color:var(--gold-l);font-size:var(--fs-4);font-weight:800;text-align:center;padding:24px}
   #rotate .rot-ic{font-size:44px;color:var(--gold)}
 }
 
@@ -361,6 +361,10 @@ html[data-theme="day"] #veil{opacity:0}
 .uinfo{background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:9px;padding:4px 8px;display:flex;flex-direction:column;gap:3px}
 @media (max-width:700px){.armywrap{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.armywrap{grid-template-columns:1fr}}
+
+/* علامات الخريطة: أي طبقة تظليل تترسم بعدها ما تاخدش الضغط */
+#mapinner svg{pointer-events:none}
+#mapinner svg [data-spot],#mapinner svg [data-spot] *{pointer-events:auto;cursor:pointer}
 
 /* ===== المعركة ===== */
 .btbar{background:linear-gradient(180deg,rgba(18,21,27,.94),rgba(10,12,16,.94));border:1px solid var(--line-soft);
