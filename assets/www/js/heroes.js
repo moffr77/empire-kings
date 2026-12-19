@@ -216,6 +216,7 @@ function heroBattle(i,reinf){
       '<button class="btn ghost" id="hReinf" style="flex:1">خد التعزيزات<small style="display:block;font-size:10px;opacity:.75">+35% قوة · غنيمة ×0.6</small></button>'+
       '</div></div>';
     showSheet(h);
+    box.classList.add('mid');   /* توسيط رأسي حقيقي: فراغ فوق = فراغ تحت */
     const a=document.getElementById('hAlone'), r=document.getElementById('hReinf');
     if(a)a.onclick=()=>{closeSheet();heroBattle(i,false);};
     if(r)r.onclick=()=>{closeSheet();heroBattle(i,true);};

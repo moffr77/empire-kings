@@ -12,7 +12,7 @@ function toast(msg,kind){
 }
 function showSheet(html){
   const w=Q('#sheetwrap');
-  w.classList.remove('hidden');
+  w.classList.remove('hidden','mid');
   /* المودال بيغطي شريط المهمة — بنخبّيه لحد ما يتقفل */
   const _h=Q('#hint'); if(_h)_h.classList.add('hidden');
   Q('#sheet').innerHTML=html;
@@ -25,6 +25,7 @@ function showSheet(html){
 }
 function closeSheet(){
   Q('#sheetwrap').classList.add('hidden');
+  Q('#sheetwrap').classList.remove('mid');
   Q('#sheet').innerHTML='';
   if(typeof renderHint==='function')renderHint();
 }
