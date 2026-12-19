@@ -14,7 +14,9 @@ const BLD_PNG={
   vault:       {f:'house1b',           ar:489/345,  k:0.66},
   infirmary:   {f:'house1c',           ar:513/345,  k:0.66},
   academy:     {f:'house1',            ar:499/343,  k:0.68},
-  embassy:     {f:'house1b',           ar:489/345,  k:0.66}
+  embassy:     {f:'house1b',           ar:489/345,  k:0.66},
+  mine:        {f:'mine',              ar:448/512,  k:0.94},
+  gold:        {f:'gold',              ar:448/512,  k:0.94}
 };
 const ART_MODE=(function(){
   const m=(location.search.match(/[?&]art=([a-z]+)/)||[])[1];
