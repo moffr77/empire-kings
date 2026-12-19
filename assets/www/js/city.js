@@ -12,13 +12,26 @@ const SCENERY=[
 
 function propsSvg(){
   let s='';
-  // بئر
-  const wx=4.8,wy=8.1;
-  s+=box(wx,wy,0.5,0.5,0.32,'#9aa4af',{hi:1});
-  const wp=P(wx+0.25,wy+0.25,0.55).split(',').map(Number);
-  s+='<ellipse cx="'+wp[0]+'" cy="'+wp[1]+'" rx="9" ry="4" fill="#3a424b"/>';
-  s+='<rect x="'+(wp[0]-1.4)+'" y="'+(wp[1]-14)+'" width="2.8" height="14" fill="#8a6a3a"/>';
-  s+='<rect x="'+(wp[0]-9)+'" y="'+(wp[1]-15)+'" width="18" height="2.6" rx="1" fill="#8a6a3a"/>';
+  // بئر حجري دافي (كان مكعب رمادي)
+  const wx=4.8,wy=8.1,W=0.56,D=0.56,H=0.3;
+  s+=box(wx,wy,W,D,H,'#9c8b6e',{top:'#b6a487',left:'#7a6b52',hi:1});
+  // مداميك حجر على الوشين
+  for(let i=0;i<4;i++){
+    const t=i/4;
+    s+=poly([P(wx+W*t+0.04,wy+D,H),P(wx+W*t+0.16,wy+D,H),P(wx+W*t+0.16,wy+D,H-0.1),P(wx+W*t+0.04,wy+D,H-0.1)],'rgba(46,34,18,.22)');
+    s+=poly([P(wx+W,wy+D*t+0.04,H),P(wx+W,wy+D*t+0.16,H),P(wx+W,wy+D*t+0.16,H-0.1),P(wx+W,wy+D*t+0.04,H-0.1)],'rgba(30,20,8,.26)');
+  }
+  s+=poly([P(wx,wy+D,0.09),P(wx+W,wy+D,0.09),P(wx+W,wy+D,0.0),P(wx,wy+D,0.0)],'rgba(74,96,44,.35)');
+  // فتحة الماء
+  const wp=P(wx+W/2,wy+D/2,H+0.01).split(',').map(Number);
+  s+='<ellipse cx="'+wp[0]+'" cy="'+wp[1]+'" rx="11" ry="5.4" fill="#2b3b40"/>';
+  s+='<ellipse cx="'+wp[0]+'" cy="'+wp[1]+'" rx="11" ry="5.4" fill="none" stroke="#8f7a55" stroke-width="1.6"/>';
+  s+='<ellipse cx="'+(wp[0]-2.6)+'" cy="'+(wp[1]-1)+'" rx="4.4" ry="1.9" fill="#7fa8b0" opacity=".5"/>';
+  // قائمتين خشب + عارضة + حبل وسطل
+  s+='<path d="M'+(wp[0]-12)+' '+(wp[1]-2)+' v-20 M'+(wp[0]+12)+' '+(wp[1]-2)+' v-20" stroke="#6b4a26" stroke-width="2.6" stroke-linecap="round"/>';
+  s+='<path d="M'+(wp[0]-14)+' '+(wp[1]-21)+' h28" stroke="#7d5730" stroke-width="2.4" stroke-linecap="round"/>';
+  s+='<path d="M'+wp[0]+' '+(wp[1]-20)+' v9" stroke="#c9b58a" stroke-width="1.2"/>';
+  s+='<path d="M'+(wp[0]-4)+' '+(wp[1]-11)+' h8 l-1.4 6 h-5.2 z" fill="#8a6a3a" stroke="#5d4423" stroke-width=".8"/>';
   // مشاعل عند البوابة
   [[7.6,11.2],[9.6,11.2]].forEach(t=>{
     const p=P(t[0],t[1],0).split(',').map(Number);
@@ -140,6 +153,36 @@ function wallParts(){
   });
   return {back:back,front:front};
 }
+function plotArt(d){
+  const q=[P(d.gx,d.gy,0.02),P(d.gx+d.w,d.gy,0.02),P(d.gx+d.w,d.gy+d.d,0.02),P(d.gx,d.gy+d.d,0.02)].join(' ');
+  const qi=[P(d.gx+0.16,d.gy+0.16,0.035),P(d.gx+d.w-0.16,d.gy+0.16,0.035),P(d.gx+d.w-0.16,d.gy+d.d-0.16,0.035),P(d.gx+0.16,d.gy+d.d-0.16,0.035)].join(' ');
+  let s='<polygon points="'+q+'" fill="#6d5836" fill-opacity=".62" stroke="#3f3019" stroke-opacity=".45" stroke-width="1.2"/>';
+  s+='<polygon points="'+qi+'" fill="#8b7048" fill-opacity=".62"/>';
+  for(let i=1;i<5;i++){
+    const t=i/5;
+    s+='<path d="M'+P(d.gx+0.16,d.gy+0.16+(d.d-0.32)*t,0.04)+' L'+P(d.gx+d.w-0.16,d.gy+0.16+(d.d-0.32)*t,0.04)+'" stroke="#5b4526" stroke-opacity=".45" stroke-width="1.3"/>';
+  }
+  const fence=(x0,y0,x1,y1,n)=>{
+    let f='';
+    for(let i=0;i<=n;i++){
+      const t=i/n, x=x0+(x1-x0)*t, y=y0+(y1-y0)*t;
+      f+='<path d="M'+P(x,y,0)+' L'+P(x,y,0.36)+'" stroke="#6b4a2a" stroke-width="2.2" stroke-linecap="round"/>';
+    }
+    f+='<path d="M'+P(x0,y0,0.26)+' L'+P(x1,y1,0.26)+'" stroke="#8a6238" stroke-width="1.7"/>';
+    f+='<path d="M'+P(x0,y0,0.12)+' L'+P(x1,y1,0.12)+'" stroke="#8a6238" stroke-width="1.5"/>';
+    return f;
+  };
+  s+=fence(d.gx+0.05,d.gy+0.05,d.gx+d.w-0.05,d.gy+0.05,4);
+  s+=fence(d.gx+0.05,d.gy+0.05,d.gx+0.05,d.gy+d.d-0.05,3);
+  const sp=P(d.gx+d.w/2,d.gy+d.d-0.22,0).split(',').map(Number);
+  s+='<path d="M'+(sp[0]-13)+' '+sp[1]+' v-13 M'+(sp[0]+13)+' '+sp[1]+' v-13" stroke="#5d4022" stroke-width="2.6" stroke-linecap="round"/>';
+  s+='<rect x="'+(sp[0]-33)+'" y="'+(sp[1]-36)+'" width="66" height="24" rx="4" fill="#3a2915" stroke="#d8a94f" stroke-width="1.4"/>';
+  s+='<rect x="'+(sp[0]-33)+'" y="'+(sp[1]-36)+'" width="66" height="7" rx="3.5" fill="#ffe0a6" opacity=".14"/>';
+  s+='<circle cx="'+(sp[0]+22)+'" cy="'+(sp[1]-24)+'" r="7.5" fill="#d8a94f"/>';
+  s+='<text x="'+(sp[0]+22)+'" y="'+(sp[1]-20.6)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#2a1e0c" font-family="Tahoma,sans-serif">+</text>';
+  s+='<text x="'+(sp[0]-6)+'" y="'+(sp[1]-19.4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#ffe0a6" font-family="Tahoma,Arial,sans-serif">ابنِ هنا</text>';
+  return s;
+}
 function renderTurf(){
   A_reset();
   A_def('<filter id="bldBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>');
@@ -167,11 +210,7 @@ function renderTurf(){
     const d=BLD[k];
     const q=[P(d.gx,d.gy,0.02),P(d.gx+d.w,d.gy,0.02),P(d.gx+d.w,d.gy+d.d,0.02),P(d.gx,d.gy+d.d,0.02)].join(' ');
     const c=P(d.gx+d.w/2,d.gy+d.d/2,0.05).split(',').map(Number);
-    body+='<g data-key="'+k+'" style="cursor:pointer">'+
-      '<polygon points="'+q+'" fill="rgba(232,200,119,.07)" stroke="#e8c8774d" stroke-width="1.8" stroke-dasharray="5 6"/>'+
-      '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="16" fill="rgba(10,7,2,.86)" stroke="#f0d08a" stroke-width="2.6"/>'+
-      '<text x="'+c[0]+'" y="'+(c[1]+8)+'" text-anchor="middle" font-size="22" font-weight="700" fill="#ffe9c0" font-family="Tahoma,sans-serif">+</text>'+
-      '</g>';
+    body+='<g data-key="'+k+'" style="cursor:pointer">'+plotArt(d)+'</g>';
   });
   items.sort((a,b)=>a.depth-b.depth);
   items.forEach(it=>{
@@ -206,6 +245,24 @@ function renderTurf(){
   }
   const svg=Q('#turf');
   svg.innerHTML='<defs>'+ART.defs.join('')+'</defs>'+body+'<g id="badges">'+badges+'</g>';
+  try{
+    // نمنع أي علامة بناء إنها تغطي مبنى موجود — الحساب في إحداثيات الـSVG نفسها (من غير layout متكرر)
+    const bls=Array.from(svg.querySelectorAll('.bld')).map(g=>{const b=g.getBBox();return {k:g.dataset.key,x:b.x,y:b.y,w:b.width,h:b.height};});
+    const marks=Array.from(svg.querySelectorAll('#badges .bchip'));
+    marks.forEach(ch=>{
+      const bb=ch.getBBox();
+      const tr=/translate\(([-\d.]+),([-\d.]+)\)/.exec(ch.getAttribute('transform')||'');
+      let ox=tr?parseFloat(tr[1]):0, oy=tr?parseFloat(tr[2]):0;
+      const own=ch.dataset.key;
+      for(let i=0;i<6;i++){
+        const cx=ox+bb.x+bb.width/2, cy=oy+bb.y+bb.height/2;
+        const hit=bls.find(o=>o.k!==own&&cx>o.x-2&&cx<o.x+o.w+2&&cy>o.y-2&&cy<o.y+o.h+2);
+        if(!hit)break;
+        oy-=Math.max(6,(cy-(hit.y-4)));
+        ch.setAttribute('transform','translate('+ox.toFixed(1)+','+oy.toFixed(1)+')');
+      }
+    });
+  }catch(e){}
   if(!svg.__bound){
     svg.__bound=true;
     svg.addEventListener('click',e=>{
