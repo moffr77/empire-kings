@@ -245,24 +245,26 @@ function claimQuest(id){
 }
 function awardQuest(){/* المهام بتتحسب مباشرة من الإحصائيات */}
 
+function battleTone(bt,wn){if(!bt)return '';const r=wn/bt;return r>=0.6?'g':r>=0.35?'':'r';}
 function openReports(){setNav("");
   let html='<div class="vhead">'+backBtn()+'<h2>التقارير</h2></div>';
   if(!S.reports.length){
     /* حالة فاضية بمحتوى حقيقي: بتقول التقرير بيوضح إيه + زرار يوديك للخريطة */
     html+='<div class="card emptyrep"><div class="row" style="gap:6px">'+icon('scroll','sic')+
-      '<b style="font-size:12px">مفيش تقارير لسه</b><span class="sp"></span><span class="chip">٠ معركة</span></div>'+
-      '<div class="tiny" style="margin-top:5px;line-height:1.6">كل غارة بتتسجل هنا بتفاصيلها:</div>'+
+      '<b style="font-size:12px">مفيش تقارير لسه</b><span class="sp"></span>'+
+      '<button class="btn sm ghost" id="repGo">'+icon('map','sic')+' الخريطة</button></div>'+
       '<div class="errows">'+
         '<div class="errow">'+icon('chest','sic')+'<span>الغنيمة اللي خدتها — موارد وأسرى</span></div>'+
         '<div class="errow">'+icon('helmet','sic')+'<span>خسائرك بالوحدة والرتبة</span></div>'+
         '<div class="errow">'+icon('swords','sic')+'<span>قتلاك من جيش الجار</span></div>'+
-      '</div>'+
-      '<button class="btn block" id="repGo" style="margin-top:6px">'+icon('map','sic')+' روح الخريطة واهجم</button>';
+      '</div>';
+
     /* أهداف جاهزة — محتوى حقيقي بيملأ الشاشة بدل الفراغ */
     const targets=(S.nb||[]).slice().sort((a,b)=>a.might-b.might).slice(0,3);
     if(targets.length){
+      const ttl=targets.length===1?'أقرب هدف':targets.length===2?'أقرب هدفين':'أقرب '+ar(targets.length)+' أهداف';
       html+='<div class="card targets"><div class="row" style="gap:5px">'+icon('swords','sic')+
-        '<b style="font-size:11.5px">أقرب ٣ أهداف</b><span class="sp"></span><span class="tiny">من الأضعف للأقوى</span></div>';
+        '<b style="font-size:11.5px">'+ttl+'</b><span class="sp"></span><span class="tiny">من الأضعف للأقوى</span></div>';
       targets.forEach(n=>{
         const pct=Math.round((n.might/Math.max(1,armyPower()))*100);
         html+='<div class="tgrow"><b class="tgn">'+n.name+'</b>'+
@@ -272,6 +274,13 @@ function openReports(){setNav("");
       });
       html+='</div>';
     }
+    /* إحصائياتك — بيانات حقيقية بتملأ الشاشة على المقاسات الطويلة */
+    const _bt=S.stats.battles||0,_wn=S.stats.wins||0;
+    html+='<div class="card" style="margin-top:5px"><div class="row"><b style="font-size:11.5px">إحصائياتك</b>'+
+      '<span class="sp"></span><span class="chip '+(battleTone(_bt,_wn))+'">'+(_bt?ar(Math.round(_wn/_bt*100))+'٪ انتصارات':'لسه مفيش معارك')+'</span></div>'+
+      '<div class="abrow"><span>معارك</span><b class="gold">'+ar(_bt)+'</b></div>'+
+      '<div class="abrow"><span>انتصارات</span><b class="gold">'+ar(_wn)+'</b></div>'+
+      '<div class="abrow"><span>جنود مدرَّبين</span><b class="gold">'+fmt(S.stats.trained||0)+'</b></div></div>';
   }
   html+='<div class="rgrid">';
   S.reports.forEach(r=>{
