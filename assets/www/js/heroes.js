@@ -200,9 +200,30 @@ function openStage(i){
   renderView(html);
   Q('#fight').onclick=()=>heroBattle(i);
 }
-function heroBattle(i){
+/* نمط «تعزيزات»: قبل المعركة اختيار — تعزيزات بتقوّي الفريق بس بتاخد من الغنيمة */
+function heroBattle(i,reinf){
   const st=stageInfo(i);
-  const tp=teamPower();
+  if(reinf===undefined){
+    const box=document.getElementById('sheetwrap');
+    const h='<div class="sheet sheet-mid" style="width:min(430px,94%);border-radius:16px;border:1.6px solid var(--line)">'+
+      '<div class="sh-head"><div><div class="sh-title">تعزيزات وصلت</div><div class="sh-sub">قبل ما تدخل '+st.name+'</div></div>'+
+      '<button class="sh-x" data-x="1">✕</button></div><div class="sh-body">'+
+      '<div class="tiny" style="line-height:1.7">فصيل من الحامية عرض ينزل معاك. بيقوّي فريقك +35%، بس بياخد نصيبه من الغنيمة (×0.6).</div>'+
+      '<div class="row" style="margin-top:6px"><span class="tiny">قوة فريقك</span><span class="sp"></span><b>'+fmtFull(teamPower())+'</b></div>'+
+      '<div class="row" style="margin-top:3px"><span class="tiny">قوة المرحلة</span><span class="sp"></span><b class="gold">'+fmtFull(st.power)+'</b></div>'+
+      '</div><div class="sh-foot" style="display:flex;gap:6px">'+
+      '<button class="btn green" id="hAlone" style="flex:1">كمّل لوحدك<small style="display:block;font-size:10px;opacity:.9">غنيمة كاملة</small></button>'+
+      '<button class="btn ghost" id="hReinf" style="flex:1">خد التعزيزات<small style="display:block;font-size:10px;opacity:.75">+35% قوة · غنيمة ×0.6</small></button>'+
+      '</div></div>';
+    showSheet(h);
+    box.classList.add('mid');   /* توسيط رأسي حقيقي: فراغ فوق = فراغ تحت */
+    const a=document.getElementById('hAlone'), r=document.getElementById('hReinf');
+    if(a)a.onclick=()=>{closeSheet();heroBattle(i,false);};
+    if(r)r.onclick=()=>{closeSheet();heroBattle(i,true);};
+    return;
+  }
+  const lootMul=reinf?0.6:1;
+  const tp=Math.round(teamPower()*(reinf?1.35:1));
   const ratio=tp/Math.max(1,st.power);
   const win=ratio>0.85||Math.random()<clamp((ratio-0.5)*1.4,0.05,0.95);
   const stars=!win?0:ratio>1.35?3:ratio>1.05?2:1;
@@ -219,28 +240,30 @@ function heroBattle(i){
       if(win){
         if(stars>(S.stars[i]||0))S.stars[i]=stars;
         if(i===(S.stage||0))S.stage=i+1;
-        S.heroes[st.hero].medals+=st.medals;
-        if(st.gems)S.gems+=st.gems;
+        S.heroes[st.hero].medals+=Math.round(st.medals*lootMul);
+        if(st.gems)S.gems+=Math.round(st.gems*lootMul);
         S.heroes[st.hero].lv+=1;
         awardQuest('stage');
         if(typeof sfx==='function')sfx('win');
         vib([12,40,18]);
         save();
-        showHeroResult(true,stars,st);
+        showHeroResult(true,stars,st,reinf);
       }else{
         save();showHeroResult(false,0,st);
       }
     }
   },500);
 }
-function showHeroResult(win,stars,st){
+function showHeroResult(win,stars,st,reinf){
+  const reinfLine=reinf?'<div class="tiny" style="margin-top:4px;color:#f2c14e">بالتعزيزات: المكافأة ×0.6</div>':'';
   const box=Q('#sheetwrap');
   const html='<div class="sheet" style="width:min(420px,94%);border-radius:16px;border-bottom:1.6px solid var(--line)">'+
     '<div class="sh-head"><div class="sh-title">'+(win?'انتصار':'هزيمة')+'</div></div>'+
     '<div class="sh-body" style="text-align:center">'+
     '<div class="sic" style="width:30px;height:30px;margin:0 auto">'+(win?ICONS.trophy:ICONS.skull)+'</div>'+
     (win?'<div class="gold" style="margin-top:6px;font-size:18px">'+'★'.repeat(stars)+'</div>':'')+
-    '<div class="tiny" style="margin-top:6px">'+(win?'+'+ar(st.medals)+' ميدالية لـ'+HERO_DEFS[st.hero].name+(st.gems?' · +'+ar(st.gems)+' جوهرة':''):'قوّي فريقك وارجع')+'</div>'+
+    '<div class="tiny" style="margin-top:6px">'+(win?'+'+ar(Math.round(st.medals*(reinf?0.6:1)))+' ميدالية لـ'+HERO_DEFS[st.hero].name+(st.gems?' · +'+ar(Math.round(st.gems*(reinf?0.6:1)))+' جوهرة':''):'قوّي فريقك وارجع')+'</div>'+
+    reinfLine+
     '</div><div class="sh-foot"><button class="btn block" id="hclose">تمام</button></div></div>';
   box.classList.remove('hidden');
   box.innerHTML='<div id="sheet">'+html+'</div>';

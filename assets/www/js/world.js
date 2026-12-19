@@ -8,6 +8,7 @@ const SPOT_TYPES={
   forest:{ar:'غابة',col:'#3f8a3e',ic:'tree'},
   monster:{ar:'وحش',col:'#7a3aa8',ic:'claw'},
   neutral:{ar:'أرض محايدة',col:'#8a8578',ic:'flag'},
+  ruin:{ar:'قرية محروقة',col:'#6b4a34',ic:'hut'},
   lake:{ar:'بحيرة',col:'#2f6b9e',ic:'drop'}
 };
 const SPOT_NAMES={
@@ -16,11 +17,38 @@ const SPOT_NAMES={
   mine:['منجم الحديد','منجم الذهب','منجم الفضة','محجر الحجر','منجم النحاس','منجم الملح'],
   forest:['غابة الظل','غابة السن','غابة الضباب','غابة الوحوش','غابة الشمال'],
   monster:['تنين الجبل','عنكبوت الوادي','ذئب الليل','غول الكهف','أفعى الرمال','طائر العاصفة'],
+  ruin:['قرية محروقة','أطلال الدار','حيّ الخراب','مخيم مهجور'],
   neutral:['سهل مفتوح','أرض بور','ممر جبلي','جزيرة صغيرة']
 };
 
+/* ترقية خريطة محفوظة من غير ما نمسح اللي اللاعب احتله */
+function worldUpgrade5(){
+  const home=S.home||{x:MAPW*0.5,y:MAPH*0.62};
+  const MG=230;
+  const free=(x,y)=>!S.world.some(sp=>Math.abs(sp.x-x)<240&&Math.abs(sp.y-y)<180);
+  let nextId=S.world.reduce((a,sp)=>Math.max(a,sp.id),0)+1;
+  for(let i=0;i<3;i++){
+    let placed=false;
+    for(let t=0;t<50&&!placed;t++){
+    const ang=i*2.1+0.4+t*0.53, d=300+((i*137+t*83)%460);
+    const x=Math.round(home.x+Math.cos(ang)*d), y=Math.round(home.y+Math.sin(ang)*d);
+    if(x<MG||x>MAPW-MG||y<MG||y>MAPH-MG||!free(x,y))continue;
+    const pw=Math.round(420+i*260);
+    S.world.push({id:nextId++,type:'ruin',name:(SPOT_NAMES.ruin[i]||'قرية محروقة'),x:x,y:y,lv:1,power:pw,
+      loot:{food:Math.round(pw*0.7),wood:Math.round(pw*0.6),stone:Math.round(pw*0.5),ore:Math.round(pw*0.3),gold:Math.round(pw*0.15)},taken:false});
+    placed=true;
+    }
+  }
+  const best=S.world.slice().sort((a,b)=>b.power-a.power)[0];
+  if(best){best.chief=true;best.name='زعيم المنطقة';}
+  S.worldV=5;
+  save();
+}
 function worldInit(){
-  if(S.world&&S.world.length&&S.worldV===4)return;
+  if(S.world&&S.world.length){
+    if((S.worldV||0)<5){worldUpgrade5();}
+    if(S.worldV===5)return;
+  }
   let seed=1337;
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
   const spots=[];
@@ -58,16 +86,45 @@ function worldInit(){
       spots.push({id:id++,type:type,name:nm,x:x,y:y,lv:Math.max(1,Math.round(pw/700)),power:pw,loot:lootOf(pw),taken:false});
     }
   });
+  /* قرى محروقة قريبة: أهداف سريعة بغنيمة صغيرة — بتنوّع شكل الخريطة */
+  /* أول قرية محروقة قريبة من مدينتك عشان تبان من أول فتحة للخريطة */
+  const nearHome=[[-210,-40],[210,-40],[-150,120],[150,120],[0,-230]];
+  for(let i=0;i<3;i++){
+    let placed=false;
+    if(i===0){
+      for(const off of nearHome){
+        const x=Math.round(home.x+off[0]), y=Math.round(home.y+off[1]);
+        if(x<MG||x>MAPW-MG||y<MG||y>MAPH-MG||!free(x,y))continue;
+        const pw=420;
+        spots.push({id:id++,type:'ruin',name:nameFor('ruin',0),x:x,y:y,lv:1,power:pw,loot:lootOf(pw*0.7),taken:false});
+        placed=true;break;
+      }
+      if(placed)continue;
+    }
+    for(let t=0;t<50&&!placed;t++){
+      const ang=i*2.1+0.4+t*0.53, d=300+((i*137+t*83)%460);
+      const x=Math.round(home.x+Math.cos(ang)*d), y=Math.round(home.y+Math.sin(ang)*d);
+      if(x<MG||x>MAPW-MG||y<MG||y>MAPH-MG)continue;
+      if(!free(x,y))continue;
+      const pw=Math.round(420+i*260);
+      spots.push({id:id++,type:'ruin',name:nameFor('ruin',i),x:x,y:y,lv:1,power:pw,loot:lootOf(pw*0.7),taken:false});
+      placed=true;
+    }
+  }
   const put=(type,n)=>{
     for(let i=0;i<n;i++){
-      let x,y,tries=0;
+      /* كان فيه عيب: الشرط كان بيتأكد إن المكان فاضي بس مش إنه جوه الخريطة،
+         فمواقع كتير كانت بتطلع بره الحدود (إحداثيات سالبة) ومش بتتشاف على الخريطة.
+         دلوقتي الشرط بيشترط الاتنين: جوه الحدود + فاضي. */
+      let x=0,y=0,tries=0,okPos=false;
       do{
-        const ang=rnd()*Math.PI*2, d=1430+rnd()*800;
+        const ang=rnd()*Math.PI*2, d=420+rnd()*560;
         x=home.x+Math.cos(ang)*d; y=home.y+Math.sin(ang)*d;
-        if(x<MG||x>MAPW-MG||y<MG||y>MAPH-MG){tries++;continue;}
         tries++;
-      }while(tries<80&&!free(x,y));
-      if(!free(x,y))continue;
+        const inB=(x>=MG&&x<=MAPW-MG&&y>=MG&&y<=MAPH-MG);
+        okPos=inB&&free(x,y);
+      }while(tries<200&&!okPos);
+      if(!okPos)continue;
       const pw=Math.round((type==='castle'?15000:type==='monster'?9000:6000)*(0.8+rnd()*0.9));
       const nm=nameFor(type,ni[type]=(ni[type]||0));
       ni[type]=(ni[type]||0)+1;
@@ -88,7 +145,10 @@ function worldInit(){
   S.world=spots;
   S.marches=[];
   S.home=home;
-  S.worldV=4;
+  /* الزعيم: أقوى موقع في الخريطة — ماركر مختلف ومكافأة أكبر */
+  const best=spots.slice().sort((a,b)=>b.power-a.power)[0];
+  if(best){best.chief=true;best.name='زعيم المنطقة';}
+  S.worldV=5;
   save();
 }
 function spotById(id){return (S.world||[]).find(s=>s.id===id);}
@@ -410,6 +470,29 @@ function worldSvg(){
       o+='<path d="M-16 12 A16 20 0 0 1 16 12 Z" fill="#0a0805"/>';
       o+='<path d="M-20 12 L-20 -8 L20 -8 L20 12" fill="none" stroke="#8a6a3a" stroke-width="4"/>';
       o+='<circle cx="-24" cy="0" r="3" fill="#f2c14e"/><circle cx="26" cy="4" r="2.6" fill="#f2c14e"/>';
+    }else if(sp.type==='ruin'){
+      /* قرية محروقة: خيام مهدّاة وجذوع محروقة ودخان */
+      o+='<path d="M-38 12 Q-30 -6 -24 -12 Q-18 -6 -10 12 Z" fill="#4a4038"/>';
+      o+='<path d="M-24 -12 Q-18 -6 -10 12 L-20 12 Z" fill="#2b2520"/>';
+      o+='<path d="M-2 12 Q6 -10 12 -14 Q18 -8 26 12 Z" fill="#3c342c"/>';
+      o+='<path d="M12 -14 Q18 -8 26 12 L16 12 Z" fill="#221d18"/>';
+      o+='<path d="M-38 12 Q-30 -6 -24 -12 M-2 12 Q6 -10 12 -14" fill="none" stroke="#171310" stroke-width="2"/>';
+      o+='<path d="M30 12 L36 -18" stroke="#2a231c" stroke-width="3.4"/>';
+      o+='<ellipse cx="-16" cy="4" rx="10" ry="4" fill="#ff7a2c" opacity=".28"/>';
+      o+='<circle cx="-14" cy="-18" r="7" fill="#8a8478" opacity=".28"/><circle cx="-6" cy="-27" r="5" fill="#8a8478" opacity=".22"/>';
+    }else if(sp.chief){
+      /* خيمة الزعيم: أكبر، بقماش غامق وذهب وتاج فوق */
+      o+='<path d="M-56 14 Q-40 -18 -28 -34 Q-16 -18 0 14 Z" fill="#7a1f18"/>';
+      o+='<path d="M-28 -34 Q-16 -18 0 14 L-18 14 Z" fill="#4a120d"/>';
+      o+='<path d="M0 14 Q16 -24 26 -42 Q38 -22 54 14 Z" fill="#8f2a20"/>';
+      o+='<path d="M26 -42 Q38 -22 54 14 L34 14 Z" fill="#56170f"/>';
+      o+='<path d="M-56 14 Q-40 -18 -28 -34 Q-16 -18 0 14 M0 14 Q16 -24 26 -42 Q38 -22 54 14" fill="none" stroke="#2a0d09" stroke-width="2.6" stroke-linejoin="round"/>';
+      o+='<path d="M-56 14 H54" stroke="#d8a94f" stroke-width="3"/>';
+      o+='<path d="M-20 14 V2 q7 -6 14 0 V14 Z" fill="#ffcf6a" opacity=".95"/>';
+      o+='<path d="M18 14 V0 q7 -6 14 0 V14 Z" fill="#ffcf6a" opacity=".95"/>';
+      o+='<path d="M26 -42 V-58" stroke="#e6d3a6" stroke-width="3"/>';
+      o+='<path d="M18 -60 L26 -70 L34 -60 L30 -52 L26 -58 L22 -52 Z" fill="#f2c14e" stroke="#8a5a10" stroke-width="1.2"/>';
+      o+='<ellipse cx="26" cy="-64" rx="16" ry="12" fill="#ffd27a" opacity=".18"/>';
     }else{
       /* برج مراقبة خشبي */
       o+='<path d="M-16 12 L-10 -34 H10 L16 12 Z" fill="#8a7452"/>';

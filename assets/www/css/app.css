@@ -343,7 +343,7 @@ html[data-theme="day"] #veil{opacity:0}
   background:linear-gradient(180deg,var(--card-a),var(--card-b));border:1px solid var(--line-soft)}
 .nbthumb{width:56px;height:56px;flex:0 0 auto;border-radius:10px;overflow:hidden;display:grid;place-items:center;
   background:radial-gradient(circle at 50% 40%,rgba(216,169,79,.16),rgba(0,0,0,.35));border:1px solid var(--line-soft)}
-.nbinfo{flex:1 1 auto;min-width:0}
+.nbinfo{flex:0 1 auto;min-width:0}
 .nbbtns{display:flex;gap:6px;flex:0 0 auto}
 .nbbtns .btn{min-height:clamp(28px,7vh,34px);padding:0 11px;font-size:var(--fs-2)}
 
@@ -970,3 +970,15 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
 .rbox{display:flex;flex-direction:column;gap:1px;padding:4px 9px!important}
 .rbox b{font-size:15px;line-height:1.1}
 .rbox i{font-style:normal;font-size:10.5px;color:var(--dim);line-height:1.25}
+
+/* لوحة اختيار وسط الشاشة (مش شيت من تحت) */
+/* مودال متوسّط رأسيًا: الحاوية بتتوسّط والورقة بتاخد نفس الفراغ فوق وتحت */
+#sheetwrap.mid{align-items:center}
+#sheetwrap.mid #sheet{background:none;border:0;box-shadow:none;width:100%;max-width:none;
+  max-height:100%;overflow:visible;animation:none;display:flex;align-items:center;justify-content:center}
+.sheet.sheet-mid{margin:0 auto;border-radius:16px;max-height:calc(100% - 24px);animation:pop .18s ease}
+/* صف الجار: أيقونة + اسم + إحصائيات في النص + أزرار على الطرف */
+.nbcard{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:9px}
+.nbhead{min-width:0}
+.nbstats{min-width:0;text-align:center;font-size:var(--fs-1);color:var(--dim);line-height:1.5}
+.nbstats b{color:var(--txt);font-weight:800}

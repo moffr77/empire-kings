@@ -126,7 +126,12 @@
     ok('زر القتال موجود',!!fight);
     const stageBefore=S.stage||0;
     if(fight)tap(fight);
-    await wait(2200);
+    await wait(400);
+    /* نمط التعزيزات: لو ظهرت لوحة الاختيار نختار «كمّل لوحدك» قبل المعركة */
+    const alone=Q('#hAlone');
+    ok('لوحة التعزيزات ظهرت',!!alone);
+    if(alone)tap(alone);
+    await wait(2400);
     const hc=Q('#hclose');
     ok('نتيجة مرحلة الأبطال',!!hc);
     if(hc)tap(hc);
