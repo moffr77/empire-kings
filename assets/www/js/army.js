@@ -153,7 +153,7 @@ function openNeighbors(){
   if(rvNb){
     html+='<div class="card" style="margin-bottom:7px;border-color:#b3261e88;background:linear-gradient(180deg,rgba(140,30,20,.20),rgba(140,30,20,.04))">'+
       '<div class="row" style="gap:6px">'+icon('swords','sic')+'<b style="font-size:11.5px">عندك انتقام</b><span class="sp"></span><span class="tiny">'+rvNb.name+'</span></div>'+
-      '<div class="tiny" style="margin-top:3px;line-height:1.6;white-space:normal;overflow:visible">'+rvNb.name+' هجم عليك — قوته '+fmtBar(rvNb.might)+' وقوتك '+fmtBar(armyPower())+'</div>'+
+      '<div class="tiny" style="margin-top:3px;line-height:1.6;white-space:normal;overflow:visible">'+rvNb.name+' هجم عليك — قوته '+fmtBar(rvNb.might)+' وقوتك '+fmtBar(armyPower())+' · غنيمتك منه ×1.5</div>'+
       '<button class="btn sm red" style="margin-top:6px" id="rvGo">اهجم عليه وخد حقك</button></div>';
   }
   S.nb.forEach(n=>{
@@ -814,13 +814,20 @@ function resolveBattle(st,win){
   });
   S.stats.battles++;
   let loot=null;
+  let revBonus=false;
   if(win){
     S.stats.wins++;
-    if(S.revenge&&nb&&S.revenge.id===nb.id)S.revenge=null;
     loot={};
     const boost=S.marchBoost?2:1;
     S.marchBoost=false;
     loot=lootGain(nb.loot,boost);
+    /* انتقام: لما تكسب على الجار اللي غزا → غنيمة ×1.5 (بعد ما الغنيمة تتحسب) */
+    if(S.revenge&&nb&&S.revenge.id===nb.id){
+      revBonus=true;
+      for(const k in loot)loot[k]=Math.round((loot[k]||0)*1.5);
+      S.revenge=null;
+      if(typeof toast==='function')toast('انتقمت — غنيمة ×1.5','good');
+    }
     gainRes(loot);
     S.stats.loot+=Object.keys(loot).reduce((a,k)=>a+loot[k],0);
     nb.beaten=(nb.beaten||0)+1;
@@ -837,7 +844,7 @@ function resolveBattle(st,win){
   if(typeof sfx==='function')sfx(win?'win':'lose');
   vib(win?[12,40,18]:[18,60,18]);
   save();
-  return {win:win,loot:loot,lost:lost,nb:nb,a0:st.a0,p0:st.p0,dFrac:(st.dHpMax?st.dHp/st.dHpMax:0)};
+  return {win:win,loot:loot,lost:lost,nb:nb,a0:st.a0,p0:st.p0,revenge:revBonus,dFrac:(st.dHpMax?st.dHp/st.dHpMax:0)};
 }
 
 function showBattleResult(res){
@@ -865,7 +872,8 @@ function showBattleResult(res){
       Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(res.loot[k])+'</span>').join('')+
       '<span class="cost" style="border-color:rgba(216,169,79,.65);color:#ffd98a;font-weight:900">'+fmtS(tot)+'</span></div></div>';
   }
-  h+='<div class="tiny bres-enemy">العدو خسر '+ar(eLoss)+'٪ من قواته</div>'+
+  h+=(res.revenge?'<div class="tiny" style="margin-top:4px;color:#8fe07a;font-weight:800">مكافأة انتقام: الغنيمة ×1.5</div>':'')+
+    '<div class="tiny bres-enemy">العدو خسر '+ar(eLoss)+'٪ من قواته</div>'+
     '<div class="bres-sec" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><div class="bres-lab" style="margin:0">'+icon('helmet','sic')+'خسائرك</div>'+
     '<div class="costs" style="margin:0;flex:1 1 auto;justify-content:flex-start">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny" style="color:#8fe07a">بدون خسائر</span>')+'</div></div>'+
     (window.innerHeight>430?('<div class="tiny" style="margin-top:6px;line-height:1.6">'+(res.win
