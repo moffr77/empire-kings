@@ -471,11 +471,11 @@ function runBattle(cfg){
     Q('#bbot').innerHTML='<div class="btip">'+icon('skip','sic')+'<span>اضغط «تخطي» عشان تشوف النتيجة على طول</span></div>';
   }
   Q('#bbot').innerHTML+='<div class="bacts">'+
-      '<button class="btn sm ghost" id="bspd">'+icon('speed','sic')+'<span>عادية</span></button>'+
+      '<button class="btn sm ghost" id="bspd">'+icon('speed','sic')+'<span>سرعة ١×</span></button>'+
       '<button class="btn sm ghost" id="bskip">'+icon('skip','sic')+' تخطي</button>'+
     '</div>';
   let speed=1;
-  const SPD=['عادية','سريعة','قصوى'];
+  const SPD=['سرعة ١×','سرعة ٢×','سرعة ٤×'];
   Q('#bspd').onclick=()=>{speed=speed===1?2:speed===2?4:1;const sp=Q('#bspd').querySelector('span');if(sp)sp.textContent=SPD[speed===1?0:speed===2?1:2];};
   Q('#bskip').onclick=()=>{let g=0;while(!st.done&&st.t<st.dur&&g<4000){step(1/60);g++;}if(!st.done){st.t=st.dur;step(1/60);}};
 
@@ -578,19 +578,19 @@ function runBattle(cfg){
       const kg=kc.getContext('2d');
       kg.save();
       kg.translate(W*0.5,H*0.335);kg.scale(0.56,0.56);kg.translate(-W*0.5,-H*0.42);
-      if(keep)kg.filter=`saturate(${keep.s}) brightness(${keep.b}) contrast(.82) blur(${keep.blur}px)`;
-      kg.globalAlpha=keep?keep.a:.95;
+      if(keep)kg.filter=`saturate(${keep.s}) brightness(${Math.min(0.5,keep.b)}) contrast(.95) blur(${keep.blur}px)`;
+      kg.globalAlpha=1;
       warCastle(kg,W,H,'b');
+      /* تلوين غامق على بكسلات الحصن نفسه: silhouette بعيد بدل مستطيل فاتح */
+      kg.globalCompositeOperation='source-atop';
+      kg.fillStyle=keep?('rgba(18,15,11,'+(0.55*keep.a).toFixed(2)+')'):'rgba(18,15,11,.5)';
+      kg.fillRect(0,0,kc.width,kc.height);
+      kg.globalCompositeOperation='source-over';
       kg.restore();
       st.keepCv=kc;st.kkeep=kkey;
     }
     ctx.drawImage(st.keepCv,0,0,W,H);
     /* غلالة جوّ على الحصن عشان يغرق في البُعد بدل ما يبقى أسطع حاجة في النص */
-    if(!LOOK){const _day2=(document.documentElement.getAttribute('data-theme')==='day');
-     const _hg=ctx.createLinearGradient(0,H*0.26,0,H*0.50);
-     _hg.addColorStop(0,_day2?'rgba(226,214,186,.13)':'rgba(150,132,104,.16)');
-     _hg.addColorStop(1,_day2?'rgba(226,214,186,0)':'rgba(150,132,104,0)');
-     ctx.fillStyle=_hg;ctx.fillRect(W*0.24,H*0.26,W*0.52,H*0.24);}
     {const hz2=ctx.createLinearGradient(0,H*0.28,0,H*0.52);
      const fog=LK('haze')||{col:'236,206,166',a:.34};
      hz2.addColorStop(0,`rgba(${fog.col},0)`);hz2.addColorStop(.48,`rgba(${fog.col},${fog.a})`);hz2.addColorStop(1,`rgba(${fog.col},0)`);
@@ -845,13 +845,14 @@ function showBattleResult(res){
     '<div class="sbox" style="padding:2px 7px"><span>قوة الحامية</span><b class="gold" style="font-size:13px">'+fmtS(p0)+'</b></div></div>';
   if(res.loot){
     const tot=Object.keys(res.loot).reduce((a,k)=>a+(res.loot[k]||0),0);
-    h+='<div class="bres-sec"><div class="bres-lab">'+icon('gem','sic')+'الغنيمة<span class="sp"></span><b class="gold">'+fmtS(tot)+'</b></div>'+
+    h+='<div class="bres-sec"><div class="bres-lab">'+icon('gem','sic')+'الغنيمة</div>'+
       '<div class="costs" style="margin-top:3px">'+
-      Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(res.loot[k])+'</span>').join('')+'</div></div>';
+      Object.keys(res.loot).map(k=>'<span class="cost">'+icon(k,'ric')+fmt(res.loot[k])+'</span>').join('')+
+      '<span class="cost" style="border-color:rgba(216,169,79,.65);color:#ffd98a;font-weight:900">'+fmtS(tot)+'</span></div></div>';
   }
   h+='<div class="tiny bres-enemy">العدو خسر '+ar(eLoss)+'٪ من قواته</div>'+
-    '<div class="bres-sec"><div class="bres-lab">'+icon('helmet','sic')+'خسائرك<span class="sp"></span><b style="color:'+(lostN?'#ff9d8c':'#8fe07a')+'">'+fmt(lostN)+'</b></div>'+
-    '<div class="costs" style="margin-top:3px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div></div>'+
+    '<div class="bres-sec" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><div class="bres-lab" style="margin:0">'+icon('helmet','sic')+'خسائرك</div>'+
+    '<div class="costs" style="margin:0;flex:1 1 auto;justify-content:flex-start">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny" style="color:#8fe07a">بدون خسائر</span>')+'</div></div>'+
     (window.innerHeight>430?('<div class="tiny" style="margin-top:6px;line-height:1.6">'+(res.win
       ?'قوة الجيش كانت أعلى من الحامية بـ'+ar(Math.round((a0/Math.max(1,p0)-1)*100))+'٪ — كمل على الأهداف اللي حواليها.'
       :'قوة الجيش كانت '+ar(Math.round(a0/Math.max(1,p0)*100))+'٪ من الحامية — ناقصة '+ar(Math.max(0,Math.round((1-a0/Math.max(1,p0))*100)))+'٪. درّب جيش أكبر أو اختار هدف أضعف.')+'</div>'):'');
