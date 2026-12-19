@@ -174,13 +174,19 @@ function plotArt(d){
   };
   s+=fence(d.gx+0.05,d.gy+0.05,d.gx+d.w-0.05,d.gy+0.05,4);
   s+=fence(d.gx+0.05,d.gy+0.05,d.gx+0.05,d.gy+d.d-0.05,3);
-  const sp=P(d.gx+d.w/2,d.gy+d.d-0.22,0).split(',').map(Number);
-  s+='<path d="M'+(sp[0]-13)+' '+sp[1]+' v-13 M'+(sp[0]+13)+' '+sp[1]+' v-13" stroke="#5d4022" stroke-width="2.6" stroke-linecap="round"/>';
-  s+='<rect x="'+(sp[0]-33)+'" y="'+(sp[1]-36)+'" width="66" height="24" rx="4" fill="#3a2915" stroke="#d8a94f" stroke-width="1.4"/>';
-  s+='<rect x="'+(sp[0]-33)+'" y="'+(sp[1]-36)+'" width="66" height="7" rx="3.5" fill="#ffe0a6" opacity=".14"/>';
-  s+='<circle cx="'+(sp[0]+22)+'" cy="'+(sp[1]-24)+'" r="7.5" fill="#d8a94f"/>';
-  s+='<text x="'+(sp[0]+22)+'" y="'+(sp[1]-20.6)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#2a1e0c" font-family="Tahoma,sans-serif">+</text>';
-  s+='<text x="'+(sp[0]-6)+'" y="'+(sp[1]-19.4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#ffe0a6" font-family="Tahoma,Arial,sans-serif">ابنِ هنا</text>';
+  // علامة صغيرة دايمًا: دايرة ذهبية بعلامة +
+  const c=P(d.gx+d.w/2,d.gy+d.d/2,0.05).split(',').map(Number);
+  s+='<circle class="plotplus" cx="'+c[0]+'" cy="'+c[1]+'" r="9" fill="#e8c877" stroke="rgba(10,7,2,.8)" stroke-width="1.6"/>';
+  s+='<circle class="plotplus" cx="'+c[0]+'" cy="'+c[1]+'" r="15" fill="none" stroke="#e8c877" stroke-width="1" opacity=".35"/>';
+  s+='<path class="plotplus" d="M'+(c[0]-4.4)+' '+c[1]+' h8.8 M'+c[0]+' '+(c[1]-4.4)+' v8.8" stroke="#2a1e0c" stroke-width="2.2" stroke-linecap="round"/>';
+  // اللافتة تظهر عند اللمس أو الوقوف بس
+  const sp=P(d.gx+d.w/2,d.gy+d.d-0.2,0).split(',').map(Number);
+  s+='<g class="plotsign">';
+  s+='<path d="M'+(sp[0]-11)+' '+sp[1]+' v-12 M'+(sp[0]+11)+' '+sp[1]+' v-12" stroke="#5d4022" stroke-width="2.4" stroke-linecap="round"/>';
+  s+='<rect x="'+(sp[0]-28)+'" y="'+(sp[1]-33)+'" width="56" height="21" rx="4" fill="#3a2915" stroke="#d8a94f" stroke-width="1.3"/>';
+  s+='<rect x="'+(sp[0]-28)+'" y="'+(sp[1]-33)+'" width="56" height="6" rx="3" fill="#ffe0a6" opacity=".14"/>';
+  s+='<text x="'+sp[0]+'" y="'+(sp[1]-17.8)+'" text-anchor="middle" font-size="10.4" font-weight="700" fill="#ffe0a6" font-family="Tahoma,Arial,sans-serif">ابنِ هنا</text>';
+  s+='</g>';
   return s;
 }
 function renderTurf(){
@@ -210,7 +216,7 @@ function renderTurf(){
     const d=BLD[k];
     const q=[P(d.gx,d.gy,0.02),P(d.gx+d.w,d.gy,0.02),P(d.gx+d.w,d.gy+d.d,0.02),P(d.gx,d.gy+d.d,0.02)].join(' ');
     const c=P(d.gx+d.w/2,d.gy+d.d/2,0.05).split(',').map(Number);
-    body+='<g data-key="'+k+'" style="cursor:pointer">'+plotArt(d)+'</g>';
+    body+='<g class="plot" data-key="'+k+'" style="cursor:pointer">'+plotArt(d)+'</g>';
   });
   items.sort((a,b)=>a.depth-b.depth);
   items.forEach(it=>{
@@ -268,7 +274,17 @@ function renderTurf(){
     svg.addEventListener('click',e=>{
       let t=e.target;
       while(t&&t!==svg){
-        if(t.dataset&&t.dataset.key){openBuilding(t.dataset.key);return;}
+        if(t.dataset&&t.dataset.key){
+          const g=t;
+          if(g.classList.contains('plot')){
+            // نعرض لافتة «ابنِ هنا» على القطعة الملموسة بس
+            svg.querySelectorAll('.plot.sel').forEach(o=>{if(o!==g)o.classList.remove('sel');});
+            g.classList.add('sel');
+            clearTimeout(svg.__plotT);
+            svg.__plotT=setTimeout(()=>g.classList.remove('sel'),2600);
+          }
+          openBuilding(g.dataset.key);return;
+        }
         t=t.parentNode;
       }
     });
