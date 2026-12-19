@@ -29,6 +29,9 @@ function armyTotal(){return TROOPK.reduce((a,t)=>a+armyCount(t),0);}
 function armyPower(){
   let p=0;
   TROOPK.forEach(t=>{for(let i=0;i<5;i++)p+=S.army[t][i]*(TROOP[t].atk*TIERM[i]);});
+  // الحدّاد: +٣٪ هجوم لكل مستوى — بيبان في قوة الجيش في شاشة الجيش وفي المعركة
+  const sm=S.bld.smith||0;
+  if(sm)p*=1+0.03*sm;
   return Math.round(p);
 }
 function unitCost(type,tier){
@@ -767,7 +770,10 @@ function raidArmy(power,lv){
 function raidDefenders(){
   const def=sideFromArmy(S.army);
   const wf=1+wallHp()/12000;
-  def.forEach(s=>s.atk*=wf);
+  // برج النار: +٥٪ دفاع لكل مستوى — بيبان في «دفاعك» على شاشة الغارة
+  const bf=1+0.05*(S.bld.beacon||0);
+  const wallFactor=wf*bf;
+  def.forEach(s=>s.atk*=wallFactor);
   // ميليشيا السور على خطين + فخاخ، عشان الدفاع يبقى له نفس عدد ضربات المهاجم
   const militiaN=Math.max(3,Math.round((S.bld.wall||1)*2+trapCount()*0.5));
   const half=Math.max(1,Math.round(militiaN/2));
@@ -775,8 +781,10 @@ function raidDefenders(){
     const hp=n*900, atk=n*40+trapCount()*18;
     return {type:type,n:n,nMax:n,hp:hp,hpMax:hp,atk:atk,x:0,y:0,timer:0,tier:1,atkT:0,seed:seed};
   };
-  def.push(mk('inf',half,3));
-  def.push(mk('rng',Math.max(1,militiaN-half),5));
+  const m1=mk('inf',half,3), m2=mk('rng',Math.max(1,militiaN-half),5);
+  // الميليشيا كمان بتاخد تقوية السور وبرج النار (كانت بتتضاف بعد التقييس فكانت من غير مفعول)
+  m1.atk*=wallFactor; m2.atk*=wallFactor;
+  def.push(m1); def.push(m2);
   return def;
 }
 function simRaid(raid){

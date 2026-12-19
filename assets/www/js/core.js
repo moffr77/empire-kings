@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.5';
+const APP_VER='0.9.6';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
@@ -126,7 +126,14 @@ const BLD={
   embassy:{ar:'السفارة',desc:'تزيد غنائم الغزو وتقلل خسائر الدفاع',max:25,gx:6.5,gy:9.0,w:1.4,d:1.4,h:1.0,
     base:{wood:900,stone:700,gold:500},bt:80,unlock:12},
   watchtower:{ar:'برج المراقبة',desc:'ينذر بالهجوم ويقلل قوة العدو',max:25,gx:10.4,gy:2.2,w:1.3,d:1.3,h:2.0,
-    base:{wood:500,stone:900,gold:250},bt:60,unlock:8}
+    base:{wood:500,stone:900,gold:250},bt:60,unlock:8},
+  /* ===== ٣ مباني جديدة — كل واحد تأثيره رقمي وبيبان في شاشة تانية ===== */
+  market:{ar:'السوق',desc:'التجار يزودوا دخل الذهب ٦٪ لكل مستوى',max:25,gx:7.4,gy:1.7,w:1.6,d:1.4,h:1.0,
+    base:{wood:800,stone:500,gold:300},bt:55,unlock:2},
+  smith:{ar:'الحدّاد',desc:'يزوّد هجوم الجيش ٣٪ لكل مستوى',max:25,gx:9.8,gy:4.0,w:1.5,d:1.4,h:1.0,
+    base:{wood:700,stone:800,gold:350},bt:60,unlock:3},
+  beacon:{ar:'برج النار',desc:'يقوّي دفاع المدينة ٥٪ لكل مستوى',max:25,gx:11.4,gy:1.4,w:1.3,d:1.3,h:1.4,
+    base:{wood:600,stone:900,gold:250},bt:65,unlock:4}
 };
 const BLDK=Object.keys(BLD);
 
@@ -181,7 +188,7 @@ function freshState(){
     v:1,ts:now(),created:now(),
     res:{food:1200,wood:900,stone:600,ore:300,gold:600},
     gems:150,stamina:40,vip:1,vipPts:0,daily:null,marchBoost:false,
-    bld:{castle:1,wall:1,farm:1,lumber:1,mine:1,gold:0,barracks:1,academy:1,manor:0,vault:0,infirmary:0,watchtower:0,workshop:0,stable:0,range:0,embassy:0},
+    bld:{castle:1,wall:1,farm:1,lumber:1,mine:1,gold:0,barracks:1,academy:1,manor:0,vault:0,infirmary:0,watchtower:0,workshop:0,stable:0,range:0,embassy:0,market:0,smith:0,beacon:0},
     bq:[],rq:null,tq:null,
     army:{inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]},
     res_nodes:{eco_build:0,eco_prod:0,eco_store:0,mil_atk:0,mil_def:0,mil_hp:0,def_wall:0,def_trap:0},
@@ -241,6 +248,9 @@ function incomePerHour(){
   });
   const pb=prodBonus();
   for(const k in out)out[k]=Math.round(out[k]*pb);
+  // السوق: تجار بيزودوا دخل الذهب — الرقم ده بيبان في كشف الذهب وفي الشريط
+  const mk=S.bld.market||0;
+  if(mk)out.gold=Math.round(out.gold*(1+0.06*mk));
   return out;
 }
 function upkeepPerHour(){

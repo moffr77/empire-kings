@@ -322,6 +322,24 @@ function openBuilding(key){setNav("city");
   if(key==='wall'){stats.push(['صحة السور',fmtS(wallHp())]);stats.push(['عدد الفخاخ',ar(trapCount())]);}
   if(key==='castle'){stats.push(['حد الجيش',fmt(armyCap())]);stats.push(['مبانٍ مفتوحة',ar(Object.keys(BLD).filter(k=>bldLv(k)>0).length)+' من '+ar(Object.keys(BLD).length)]);}
   if(key==='academy'){stats.push(['أقصى تير جنود',ar(maxTier())]);}
+  /* المباني الجديدة: بنكتب النسبة الحالية والنتيجة اللي بتظهر في شاشة تانية */
+  if(key==='market'){
+    const mk=Math.max(0,S.bld.market||0);
+    stats.push(['مكافأة الذهب','+'+ar(6*mk)+'٪']);
+    stats.push(['الذهب في الساعة',fmt(incomePerHour().gold)]);
+    if(lv<d.max)stats.push(['بعد الترقية','+'+ar(6*(mk+1))+'٪ ذهب']);
+  }
+  if(key==='smith'){
+    const sm=Math.max(0,S.bld.smith||0);
+    stats.push(['هجوم الجيش','+'+ar(3*sm)+'٪']);
+    stats.push(['قوة الجيش الآن',fmtS(typeof armyPower==='function'?armyPower():0)]);
+    if(lv<d.max)stats.push(['بعد الترقية','+'+ar(3*(sm+1))+'٪ هجوم']);
+  }
+  if(key==='beacon'){
+    const bc=Math.max(0,S.bld.beacon||0);
+    stats.push(['دفاع المدينة','+'+ar(5*bc)+'٪']);
+    if(lv<d.max)stats.push(['بعد الترقية','+'+ar(5*(bc+1))+'٪ دفاع']);
+  }
 
   if(key==='barracks'){stats.push(['حد الجيش',fmt(armyCap())]);stats.push(['أقصى تير جنود',ar(maxTier())]);}
   html+='<div class="brow">'+
