@@ -128,9 +128,9 @@ function openCampaign(){setNav("");
   initHeroes();
   const done=S.stage||0;
   let html='<div class="vhead">'+backBtn()+'<h2>حملة الأبطال</h2><span class="sp"></span><span class="chip">'+frac(ar(done),ar(STAGE_TOTAL))+'</span></div>';
-  html+='<div class="rgrid3">';
+  html+='<div style="display:flex;flex-direction:column;gap:7px">';
   for(let c=0;c<CHAP_NAMES.length;c++){
-    html+='<div class="card"><div class="row"><b style="font-size:11.5px">'+CHAP_NAMES[c]+'</b><span class="sp"></span><span class="tiny">'+frac(ar(Math.max(0,Math.min(STAGES_PER,done-c*STAGES_PER))),ar(STAGES_PER))+'</span></div>';
+    html+='<div class="card"><div class="row"><b style="font-size:11.5px">الفصل '+ar(c+1)+' — '+CHAP_NAMES[c]+'</b><span class="sp"></span><span class="tiny">'+frac(ar(Math.max(0,Math.min(STAGES_PER,done-c*STAGES_PER))),ar(STAGES_PER))+'</span></div>';
     html+='<div class="stages" style="margin-top:6px">';
     for(let j=0;j<STAGES_PER;j++){
       const i=c*STAGES_PER+j;
