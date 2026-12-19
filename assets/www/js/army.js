@@ -153,7 +153,7 @@ function openNeighbors(){
   if(rvNb){
     html+='<div class="card" style="margin-bottom:7px;border-color:#b3261e88;background:linear-gradient(180deg,rgba(140,30,20,.20),rgba(140,30,20,.04))">'+
       '<div class="row" style="gap:6px">'+icon('swords','sic')+'<b style="font-size:11.5px">عندك انتقام</b><span class="sp"></span><span class="tiny">'+rvNb.name+'</span></div>'+
-      '<div class="tiny" style="margin-top:3px;line-height:1.6">'+rvNb.name+' هجم على قلعتك وخد منك. قوته '+fmtS(rvNb.might)+' وقوة جيشك '+fmtS(armyPower())+'.</div>'+
+      '<div class="tiny" style="margin-top:3px;line-height:1.6;white-space:normal;overflow:visible">'+rvNb.name+' هجم عليك — قوته '+fmtBar(rvNb.might)+' وقوتك '+fmtBar(armyPower())+'</div>'+
       '<button class="btn sm red" style="margin-top:6px" id="rvGo">اهجم عليه وخد حقك</button></div>';
   }
   S.nb.forEach(n=>{

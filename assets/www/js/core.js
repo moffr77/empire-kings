@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.12';
+const APP_VER='0.9.13';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 function ar(v){return String(v).replace(/[0-9]/g,d=>AR_D[+d]).replace(/\./g,'٫');}
@@ -31,6 +31,8 @@ function fmt(n){
   n=Math.round(Number(n)||0);
   const a=Math.abs(n);
   const sg=n<0?'−':'';
+  /* الألف الكاملة بتتكتب بالكلام: «٢٬٠٠٠» بتتقري «٢...» لأن الصفر العربي نقطة في الحجم الصغير */
+  if(a>=1000&&a%1000===0)return fmtBar(a);
   if(a<10000)return sg+ar(String(a).replace(/\B(?=(\d{3})+(?!\d))/g,'٬'));
   if(a<995000)return sg+ar(Math.round(a/1000))+' ألف';
   if(a<995e6)return sg+ar(Math.round(a/1e6))+' مليون';
@@ -38,7 +40,26 @@ function fmt(n){
 }
 /* اختصار للشريط العلوي: الصفر العربي «٠» بيتشبه بالنقطة، فسلسلة أصفار بتتشاف «...».
    فبنكتب الوحدات بالكلام: «٧ آلاف» بدل «٧٠٠٠»، والرقم الدقيق في لوحة المورد نفسها. */
-function fmtBar(n){return fmt(n);}
+function fmtBar(n){
+  /* الاختصار بالكلام — للشريط العلوي والخانات الضيقة بس */
+  n=Math.round(Number(n)||0);
+  const a=Math.abs(n);
+  const sg=n<0?'−':'';
+  if(a<1000)return sg+ar(a);
+  if(a<995000){
+    const k=a/1000, r=Math.round(k);
+    if(Math.abs(k-r)<0.05){
+      let w=' ألف';
+      if(r>=3&&r<=10)w=' آلاف';
+      return sg+ar(r)+w;
+    }
+    if(a>=100000)return sg+ar(Math.round(k))+' ألف';
+    return sg+ar(String(Math.round(k*10)/10))+' ألف';
+  }
+  const m=a/1e6;
+  if(Math.abs(m-Math.round(m))<0.05)return sg+ar(Math.round(m))+' مليون';
+  return sg+ar(String(Math.round(m*10)/10))+' مليون';
+}
 
 /* fmtS: أرقام القوة/النتائج (مش تكاليف) — بتتكتب بالكلام لما تكبر عشان تتقري */
 function fmtS(n){return fmt(n);}
