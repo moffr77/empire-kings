@@ -954,3 +954,14 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
   .bres-card .sh-foot{padding-top:3px!important}
   .bres-card .sh-foot .btn{min-height:30px!important;font-size:12px!important}
 }
+
+/* صفوف نتيجة الغارة: الليبل جنب الرقم، مفيش فراغ في النص */
+.rrowx{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--dim)}
+.rrowx b{color:var(--txt);font-size:12.5px;font-weight:800}
+.rrowx b.bad{color:#ff9d8c}
+.rrowx .sep{color:var(--line);font-weight:400;margin:0 2px}
+
+/* تلميح الخريطة: بيل بخلفية صلبة عشان يتقري على أي أرض */
+#maphint{background:rgba(12,9,5,.88)!important;color:#f6e3b6!important;
+  border:1px solid rgba(216,169,79,.45)!important;box-shadow:0 3px 12px rgba(0,0,0,.45)!important;
+  font-weight:700!important}

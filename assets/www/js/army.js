@@ -911,19 +911,25 @@ function simRaid(raid){
   const def=raidDefenders();
   const atkPower=Math.round(atk.reduce((a,s)=>a+(s.atk||0),0));
   const defPower=Math.round(def.reduce((a,s)=>a+(s.atk||0),0));
+  /* الحكم بيطابق الرقمين اللي بيتعرضوا بالظبط: الغارة بتعدّي لو قوتها أعلى من دفاعك.
+     قبل كده كان الحكم جاي من محاكاة بتوقف عند ٦٥٪ ضرر + مهارة بتضرب المدافع كل ٩ث،
+     فكانت غارة أضعف من دفاعك «بتعدّي» — ودي كانت التناقض اللي بيتشاف على الشاشة. */
+  const raidWins=atkPower>defPower;
   const r=simBattle(atk,def,0.05,90);
   const lost={inf:0,rng:0,cav:0,sie:0}; let total=0;
-  TROOPK.forEach(t=>{
-    const own=def.filter(x=>x.type===t);
-    const alive=own.reduce((x,q)=>x+Math.max(0,q.hp),0);
-    const max=own.reduce((x,q)=>x+q.hpMax,0);
-    const ratio=max>0?alive/max:1;
-    const frac=r.win?Math.max(0.3,1-ratio):Math.max(0,1-ratio);
-    const dead=Math.round(armyCount(t)*frac);
-    lost[t]=dead; total+=dead;
-  });
+  if(raidWins){
+    TROOPK.forEach(t=>{
+      const own=def.filter(x=>x.type===t);
+      const alive=own.reduce((x,q)=>x+Math.max(0,q.hp),0);
+      const max=own.reduce((x,q)=>x+q.hpMax,0);
+      const ratio=max>0?alive/max:1;
+      const frac=Math.max(0.3,1-ratio);
+      const dead=Math.round(armyCount(t)*frac);
+      lost[t]=dead; total+=dead;
+    });
+  }
   let steal={},stealTotal=0;
-  if(r.win){
+  if(raidWins){
     const vault=vaultProtect();
     for(const k of RESK){
       const free=Math.max(0,S.res[k]-vault);
@@ -931,7 +937,7 @@ function simRaid(raid){
       if(take>0){steal[k]=take;stealTotal+=take;}
     }
   }
-  return {raidWins:r.win,lost:lost,lostTotal:total,steal:steal,stealTotal:stealTotal,
+  return {raidWins:raidWins,lost:lost,lostTotal:total,steal:steal,stealTotal:stealTotal,
     atkPower:atkPower,defPower:defPower,wallHp:wallHp(),traps:trapCount()};
 }
 function raidSchedule(){
@@ -978,21 +984,34 @@ function aiRaid(raid){
   showRaidResult(raid,res);
 }
 function showRaidResult(raid,res){
-  const stolen=res.stealTotal;
-  let h='<div class="sh-head"><div><div class="sh-title">'+(res.raidWins?'الغارة عدّت':'صدّيت الغارة')+'</div>'+
-    '<div class="sh-sub">قوة الغارة '+fmt(res.atkPower)+' · دفاعك '+fmt(res.defPower)+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
-  h+='<div class="row" style="gap:8px"><div class="card" style="flex:1;margin:0"><div class="tiny">قوة الغارة</div><div class="row"><b class="gold" style="font-size:15px">'+fmtS(res.atkPower)+'</b><span class="sp"></span><span class="tiny">مستوى '+ar(raid.lv)+'</span></div></div>'+
-    '<div class="card" style="flex:1;margin:0"><div class="tiny">دفاعك</div><div class="row"><b style="font-size:15px;color:'+(res.raidWins?'#ff9d8c':'#9fe08a')+'">'+fmtS(res.defPower)+'</b><span class="sp"></span><span class="tiny">سور '+fmt(res.wallHp)+' · فخاخ '+ar(res.traps)+'</span></div></div></div>';
-  h+='<div class="row" style="margin-top:7px"><span class="tiny">خسائرك</span><span class="sp"></span><span class="tiny">'+fmt(res.lostTotal)+' جندي</span></div>';
-  h+='<div class="costs" style="margin-top:3px">'+(TROOPK.filter(t=>res.lost[t]>0).map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')||'<span class="tiny">بدون خسائر</span>')+'</div>';
+  const stolen=res.stealTotal||0;
+  const lostN=res.lostTotal||0;
+  const ok=!!res.raidWins;
+  const nbName=(raid&&raid.nbId!=null&&S.nb&&S.nb[raid.nbId])?S.nb[raid.nbId].name:'';
+  let h='<div class="sh-head"><div><div class="sh-title">'+(ok?'الغارة عدّت':'الغارة اتردت')+'</div>'+
+    '<div class="sh-sub">'+(nbName?('من '+nbName+' · '):'')+'مستوى '+ar(raid.lv)+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
+  /* الأرقام في مكان واحد بس: قوة الغارة ودفاعك */
+  h+='<div class="sgrid" style="margin-top:0;gap:6px">'+
+      '<div class="sbox" style="padding:3px 8px"><span>قوة الغارة</span><b style="font-size:14px;color:'+(ok?'#ff9d8c':'#9fe08a')+'">'+fmt(res.atkPower)+'</b></div>'+
+      '<div class="sbox" style="padding:3px 8px"><span>دفاعك</span><b style="font-size:14px;color:'+(ok?'#ff9d8c':'#9fe08a')+'">'+fmt(res.defPower)+'</b></div>'+
+    '</div>';
+  h+='<div class="rrowx"><span>سور</span><b>'+fmt(res.wallHp)+'</b><span class="sep">·</span><span>فخاخ</span><b>'+ar(res.traps)+'</b></div>';
+  const lostTypes=TROOPK.filter(t=>res.lost[t]>0);
+  if(lostN>0&&lostTypes.length===1){
+    h+='<div class="rrowx"><span>خسائرك</span><span class="cost no">'+TROOP[lostTypes[0]].ar+' '+fmt(res.lost[lostTypes[0]])+'</span></div>';
+  }else if(lostN>0){
+    h+='<div class="rrowx"><span>خسائرك</span><b class="bad">'+fmt(lostN)+'</b></div>';
+    h+='<div class="costs" style="margin-top:3px">'+lostTypes.map(t=>'<span class="cost no">'+TROOP[t].ar+' '+fmt(res.lost[t])+'</span>').join('')+'</div>';
+  }
   if(stolen>0){
-    h+='<div class="row" style="margin-top:7px"><span class="tiny">اتسرق</span><span class="sp"></span><span class="tiny">'+fmt(stolen)+'</span></div>';
+    h+='<div class="rrowx" style="margin-top:6px"><span>اتسرق</span><b class="bad">'+fmt(stolen)+'</b></div>';
     h+='<div class="costs" style="margin-top:3px">'+Object.keys(res.steal).map(k=>'<span class="cost no">'+icon(k,'ric')+fmt(res.steal[k])+'</span>').join('')+'</div>';
   }
-  const byNb=(raid&&raid.nbId!=null&&S.nb&&S.nb[raid.nbId])?S.nb[raid.nbId]:null;
-  if(byNb)h+='<div class="tiny" style="margin-top:6px;line-height:1.6;color:#f2c14e">اللي غزا: '+byNb.name+' — عندك انتقام في شاشة الجيران.</div>';
-  h+='<div class="tiny" style="margin-top:7px;line-height:1.6;color:'+(res.raidWins?'#ff9d8c':'#9fe08a')+'">'+
-    (res.raidWins?'الغارة عدّت — جيشك كان أضعف من اللي جالك. درّب أكتر أو رقّي السور والفخاخ.':'جيشك وسورك صدّوها. الغارة الجاية بتيجي بعد شوية — راقب العدّاد في المدينة.')+'</div>';
+  if(!lostN&&!stolen){
+    h+='<div class="rrowx" style="margin-top:6px"><span>خسائرك</span><b style="color:#9fe08a">0</b><span class="sep">·</span><span>اتسرق</span><b style="color:#9fe08a">0</b></div>';
+  }
+  h+='<div class="tiny" style="margin-top:7px;line-height:1.6;color:'+(ok?'#ff9d8c':'#9fe08a')+'">'+
+    (ok?'الغارة كانت أقوى من دفاعك — درّب أكتر أو رقّي السور والفخاخ.':'جيشك وسورك صدّوها — مفيش خسائر ومفيش سرقة.')+'</div>';
   h+='</div><div class="sh-foot"><button class="btn block" data-x="1">تمام</button></div>';
   showSheet(h);
 }
