@@ -89,7 +89,29 @@ function renderTop(){
   });
   Q('#resbar').innerHTML=h;
   QA('.res').forEach(r=>r.onclick=()=>openResource(r.dataset.res));
+  fitResbar();
   hydrateIcons();
+}
+// أرقام الموارد لازم تبان كاملة على أي عرض: نصغّر الخط لحد ما تدخل
+function fitResbar(){
+  const cells=QA('#resbar .res');
+  if(!cells.length)return;
+  let fs=parseFloat(getComputedStyle(cells[0]).fontSize)||13;
+  cells.forEach(c=>{const b=c.querySelector('b');if(b)b.style.fontSize='';});
+  for(let i=0;i<12;i++){
+    let overflow=false;
+    cells.forEach(c=>{
+      const b=c.querySelector('b');
+      if(!b)return;
+      if(c.scrollWidth>c.clientWidth+1||b.scrollWidth>b.clientWidth+1)overflow=true;
+    });
+    if(!overflow||fs<=8.5)break;
+    fs-=0.5;
+    cells.forEach(c=>{const b=c.querySelector('b');if(b)b.style.fontSize=fs+'px';});
+  }
+  // لو لسه فيه ضيق: نخلي الشريط يسمح بالالتفاف بدل القص
+  const bar=Q('#resbar');
+  if(bar)bar.classList.toggle('tight',fs<=10);
 }
 function openResource(k){
   const inc=incomePerHour();
