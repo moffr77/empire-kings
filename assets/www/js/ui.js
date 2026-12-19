@@ -133,6 +133,7 @@ function openMore(){setNav("more");
   html+='<div class="grid2">';
   html+='<button class="card" data-m="quests"><div class="row">'+icon('check','sic')+'<b>المهام</b></div><div class="tiny">مكافآت جواهر</div></button>';
   html+='<button class="card" data-m="reports"><div class="row">'+icon('scroll','sic')+'<b>التقارير</b></div><div class="tiny">'+ar(S.reports.length)+' تقرير</div></button>';
+  html+='<button class="card" data-m="neighbors"><div class="row">'+icon('sword','sic')+'<b>الجيران</b></div><div class="tiny">اغزُ قلعة جار وخذ غنيمته</div></button>';
   html+='<button class="card" data-m="help"><div class="row">'+icon('book','sic')+'<b>كيف تلعب</b></div><div class="tiny">الحلقة الأساسية</div></button>';
   html+='<button class="card" data-m="settings"><div class="row">'+icon('gear','sic')+'<b>الإعدادات</b></div><div class="tiny">حفظ وبدء جديد</div></button>';
   html+='</div>';
@@ -146,6 +147,7 @@ function openMore(){setNav("more");
     const m=b.dataset.m;
     if(m==='quests')openQuests();
     else if(m==='reports')openReports();
+    else if(m==='neighbors')openNeighbors();
     else if(m==='help')openHelp();
     else openSettings();
   });
@@ -248,7 +250,7 @@ function openSettings(){
     '<span class="chip">'+icon('gear','sic')+'الإصدار '+ar(APP_VER)+'</span></div>';
   html+='<div class="setcard">';
   html+='<div class="setrow"><div class="setmain"><b>'+icon('moon','sic')+'مظهر اللعبة</b>'+
-    '<span class="tiny">الليل هو الأساس: أسود وذهب. النهاري ورق عاجي وحبر غامق.</span></div>'+
+    '<span class="tiny">الشكل الحالي: ليل أزرق فاتح وذهب دافي على ورق عاجي — نفس الواجهة في كل الشاشات.</span></div>'+
     '<div class="setctl seg">'+
       '<button class="btn sm '+(th==='night'?'gold':'ghost')+'" id="thNight">'+icon('moon','sic')+' ليلي</button>'+
       '<button class="btn sm '+(th==='day'?'gold':'ghost')+'" id="thDay">'+icon('sun','sic')+' نهاري</button>'+
