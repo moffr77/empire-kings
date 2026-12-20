@@ -828,16 +828,23 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 
 /* ---------- 54) شاشة البداية: أرت + شعار + زر «ابدأ» دهبي ---------- */
 #splash .sp-mid{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:6px;padding:18px 18px 96px;pointer-events:none}
-#splash .sp-logo{position:static !important;width:auto !important;height:min(26vh,150px) !important;max-width:46%;object-fit:contain;filter:drop-shadow(0 8px 22px rgba(0,0,0,.75))}
-#splash .sp-title{font-size:clamp(22px,5.2vh,40px);font-weight:900;color:#ffe9b8;
-  text-shadow:0 2px 0 #6b4a12,0 6px 18px rgba(0,0,0,.95),0 0 26px rgba(240,198,106,.45);letter-spacing:0}
-#splash .sp-sub{font-size:clamp(9px,1.6vh,12px);font-weight:800;color:#f0dcae;opacity:.9;text-shadow:0 2px 8px #000;margin-top:-2px}
-#splash .sp-start{pointer-events:auto;margin-top:14px;min-width:min(40%,190px);max-width:60%;min-height:42px;font-size:clamp(15px,2.6vh,19px);font-weight:900}
+  justify-content:center;gap:12px;padding:16px 16px 88px;pointer-events:none}
+#splash .sp-logo{position:static !important;width:auto !important;height:min(23vh,134px) !important;max-width:30%;object-fit:contain;
+  filter:drop-shadow(0 10px 24px rgba(0,0,0,.85))}
+#splash .sp-name{display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 34px 8px;border-radius:16px;
+  background:linear-gradient(90deg,rgba(8,5,2,0) 0%,rgba(8,5,2,.74) 24%,rgba(8,5,2,.74) 76%,rgba(8,5,2,0) 100%)}
+#splash .sp-title{font-size:clamp(20px,4.6vh,36px);font-weight:900;line-height:1.16;color:#ffe9b8;
+  text-shadow:0 2px 0 #6b4a12,0 5px 16px rgba(0,0,0,.95),0 0 22px rgba(240,198,106,.4);letter-spacing:0}
+#splash .sp-sub{font-size:clamp(8px,1.4vh,11px);font-weight:800;color:#e8cf9a;opacity:.85;letter-spacing:3.5px;
+  text-indent:3.5px;text-shadow:0 2px 8px #000;margin:0}
+#splash .sp-start{pointer-events:auto;margin-top:8px;min-width:min(36%,190px);max-width:52%;min-height:44px;
+  font-size:clamp(16px,2.8vh,20px);font-weight:900}
 @media(max-height:560px){
-  #splash .sp-logo{height:20vh !important;max-width:34%}
-  #splash .sp-title{font-size:clamp(17px,4.6vh,24px)}
-  #splash .sp-sub{font-size:9px}
-  #splash .sp-start{margin-top:8px;min-height:36px;font-size:15px}
-  #splash .sp-mid{padding:10px 12px 64px;gap:2px}
+  #splash .sp-logo{height:21vh !important;max-width:26%}
+  #splash .sp-title{font-size:clamp(16px,4.4vh,22px)}
+  #splash .sp-sub{font-size:8px;letter-spacing:2.6px;text-indent:2.6px}
+  #splash .sp-start{margin-top:2px;min-height:40px;font-size:16px;min-width:34%}
+  #splash .sp-mid{padding:8px 12px 56px;gap:7px}
+  #splash .sp-name{padding:4px 24px 5px;border-radius:12px}
 }
