@@ -280,16 +280,16 @@ function openBattlePrep(id){
   openBattlePrep.form=form;
   const hero=S.heroes&&S.heroes[S.team[0]];
   let html='<div class="vhead">'+backBtn()+'<h2>هجوم على '+n.name+'</h2></div>';
-  html+='<div class="card gold"><div class="row"><span class="chip">قوة جارك</span><span class="sp"></span><b class="gold">'+fmt(n.might)+'</b></div>'+
-    '<div class="row" style="margin-top:5px"><span class="chip">قوتك</span><span class="sp"></span><b>'+fmt(armyPower())+'</b></div>'+
-    '<div class="tiny" style="margin-top:5px">جيشك: '+TROOPK.map(t=>armyCount(t)?(TROOP[t].ar+' '+fmt(armyCount(t))):'').filter(Boolean).join(' · ')+'</div></div>';
   html+='<div class="card" style="margin-top:7px"><b>التشكيل</b><div class="grid3" style="margin-top:6px">';
   FORMS.forEach(f=>{
     html+='<button class="tab'+(form===f.id?' on':'')+'" data-f="'+f.id+'" style="text-align:center">'+f.ar+'<div class="tiny" style="margin-top:2px">'+TROOP[f.bonus].ar+'</div></button>';
   });
   html+='</div></div>';
+  html+='<div class="card gold"><div class="row"><span class="chip">قوة جارك</span><span class="sp"></span><b class="gold">'+fmt(n.might)+'</b></div>'+
+    '<div class="row" style="margin-top:5px"><span class="chip">قوتك</span><span class="sp"></span><b>'+fmt(armyPower())+'</b></div>'+
+    '<div class="tiny" style="margin-top:5px">جيشك: '+TROOPK.map(t=>armyCount(t)?(TROOP[t].ar+' '+fmt(armyCount(t))):'').filter(Boolean).join(' · ')+'</div></div>';
   if(hero)html+='<div class="card" style="margin-top:7px"><div class="row">'+icon('hero','sic')+'<b>'+((typeof HERO_DEFS!=='undefined'&&HERO_DEFS[hero.id]&&HERO_DEFS[hero.id].name)||'بطل')+'</b><span class="sp"></span><span class="tiny">يقود الجيش +'+ar(5+hero.rank*3)+'% هجوم</span></div></div>';
-  html+='<button class="btn red block" style="margin-top:10px" id="go">ابدأ المعركة</button>';
+  html+='<button class="btn block" style="margin-top:10px" id="go">ابدأ المعركة</button>';
   renderView(html);
   Q('#view').classList.add('prep');
   QA('[data-f]').forEach(b=>b.onclick=()=>{openBattlePrep.form=b.dataset.f;openBattlePrep(id);});

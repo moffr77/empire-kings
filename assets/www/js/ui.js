@@ -485,7 +485,7 @@ function renderHint(){
     msg='<div class="hcard"><div class="hcard-t">درّب جيشك الأول</div>'+
       '<div class="hcard-s"><b>'+ar(n)+' مشاة</b> — '+Object.keys(cost).map(k=>fmt(cost[k])+' '+RES[k].ar).join(' · ')+'.'+
       (tg?' يكفي لهزيمة «'+tg.sp.name+'» قوة '+fmt(tg.sp.power)+'.':'')+'</div>'+
-      '<div class="hcard-b"><button class="btn sm green" id="hintTrain">'+icon('sword','sic')+' درب '+ar(n)+' مشاة</button>'+
+      '<div class="hcard-b"><button class="btn sm" id="hintTrain">'+icon('sword','sic')+' درب '+ar(n)+' مشاة</button>'+
       '<button class="btn sm ghost" id="hintX">'+icon('x','sic')+' بعدين</button></div></div>';
     h.className='wide';
     h.innerHTML=msg;
@@ -505,7 +505,7 @@ function renderHint(){
     const tg=hintTarget();
     msg='<div class="hcard"><div class="hcard-t">اهجم على '+(tg?'«'+tg.sp.name+'»':'أقرب معسكر')+'</div>'+
       '<div class="hcard-s">'+(tg?'قوة '+fmt(tg.sp.power)+' · غنيمته جاهزة. الشيت هيوريك حكم المعركة قبل ما تبعت.':'من الخريطة، أقرب معسكر.')+'</div>'+
-      '<div class="hcard-b"><button class="btn sm green" id="hintGo">افتح المعسكر</button>'+
+      '<div class="hcard-b"><button class="btn sm" id="hintGo">افتح المعسكر</button>'+
       '<button class="btn sm ghost" id="hintX2">بعدين</button></div></div>';
     h.className='wide';
     h.innerHTML=msg;

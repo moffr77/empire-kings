@@ -382,7 +382,7 @@ function openBuilding(key){setNav("city");
   }else{
     html+='<div class="costs" style="margin-top:7px;align-items:center">';
     for(const k in c)html+='<span class="cost'+(S.res[k]<c[k]?' no':'')+'">'+icon(k,'ric')+fmt(c[k])+'</span>';
-    html+='<span class="tiny" style="margin-inline-start:auto">'+icon('hourglass','sic')+' '+fmtT(btime(key,lv+1)*buildSpeed())+'</span>';
+    html+='<span class="tiny">'+icon('hourglass','sic')+' '+fmtT(btime(key,lv+1)*buildSpeed())+'</span>';
     html+='</div>';
     if(busy){
       const left=(busy.start+busy.dur*1000-now())/1000;

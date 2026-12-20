@@ -593,3 +593,90 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 .ricb svg,[class*="ricb-"] svg{
   filter:invert(1) brightness(1.55) sepia(.55) saturate(2.2) hue-rotate(-8deg) !important;
 }
+
+/* ---------- 45) ارتفاع ٣٦٠px: كل حاجة تتقصّر عشان صف التكلفة يبان ---------- */
+@media (max-height:480px){
+  .sh-head{
+    --bw:min(32vw,210px,calc(9.5vh*4.53)) !important;
+    padding:2px 40px 1px !important; min-height:0 !important;
+  }
+  .sh-head .sh-title{font-size:calc(var(--bh)*0.44) !important}
+  .sh-head .sh-sub{font-size:9.5px !important;margin:0 !important;line-height:1.1 !important}
+  .sh-head .sh-title::before{transform:translate(-50%,-66%) !important}
+  .sh-body{padding:5px 10px !important}
+  .brow{gap:8px !important;align-items:center !important}
+  .bthumb{width:58px !important;height:58px !important;flex:0 0 auto !important}
+  .bthumb svg,.bthumb img{width:100% !important;height:100% !important}
+  .bdesc{font-size:10.5px !important;line-height:1.25 !important;margin:0 !important}
+  .sh-body .bar{height:5px !important;margin-top:5px !important}
+  .sh-body .sgrid{gap:5px !important;margin-top:5px !important}
+  .sh-body .sbox{padding:3px 7px !important;gap:0 !important}
+  .sh-body .sbox span{font-size:9px !important;line-height:1.1 !important}
+  .sh-body .sbox b{font-size:11.5px !important;line-height:1.15 !important}
+  .sh-foot{padding:5px 10px 6px !important}
+  .sh-foot .costs{margin:0 0 3px !important;gap:5px !important}
+  .sh-foot .cost{font-size:10px !important;padding:2px 7px !important}
+  .sh-foot .tiny{font-size:9.5px !important;margin:0 0 2px !important}
+}
+
+/* ---------- 46) صف التكاليف: يلفّ بدل ما أول شيب يتقصّ ---------- */
+.sh-foot .costs{
+  flex-wrap:wrap !important;justify-content:flex-start !important;
+  padding-inline-start:2px !important;
+  row-gap:4px !important;overflow:visible !important;
+}
+.sh-foot .costs>*{flex:0 0 auto !important;min-width:0 !important;white-space:nowrap !important}
+
+/* ---------- 47) شيب الوقت في صف التكاليف ما يتقصّش ---------- */
+.sh-body .costs{flex-wrap:wrap !important;row-gap:4px !important;overflow:visible !important;column-gap:5px !important}
+.sh-body .costs>*{flex:0 0 auto !important;min-width:0 !important}
+.sh-body .costs>.tiny{margin-inline-start:0 !important;white-space:nowrap !important;padding-inline-end:3px !important}
+
+/* ---------- 48) زر المعركة في التحضير بعرض كامل زي المرحلة ---------- */
+#view.prep #go{width:100% !important;max-width:100% !important;box-sizing:border-box !important}
+
+/* ---------- 49) زر «ابدأ المعركة» في التحضير: ثابت فوق الشريط السفلي بالظبط، مش تحته ---------- */
+@media (orientation:landscape) and (max-height:480px){
+  #view.prep{
+    padding-bottom:calc(var(--fr) + var(--botH) + 60px) !important;
+    box-sizing:border-box !important;
+  }
+  #view.prep #go{
+    position:fixed !important;
+    left:calc(var(--fr) + 8px) !important;
+    right:calc(var(--fr) + 8px) !important;
+    bottom:calc(var(--fr) + var(--botH) + 8px) !important;
+    width:auto !important;max-width:none !important;
+    height:40px !important;min-height:40px !important;
+    transform:none !important;margin:0 !important;
+    box-sizing:border-box !important;z-index:9 !important;
+  }
+}
+@media (orientation:landscape) and (min-height:481px){
+  #view.prep{padding-bottom:14px !important}
+  #view.prep #go{
+    position:sticky !important;
+    bottom:6px !important;
+    left:auto !important;right:auto !important;
+    transform:none !important;
+    width:100% !important;max-width:100% !important;
+    margin:10px 0 0 !important;
+    box-sizing:border-box !important;z-index:9 !important;
+  }
+}
+
+/* ---------- 50) التحضير على ارتفاع ٣٦٠px: لافتة أقصر وكروت أضيق — من غير تصغير أي خط تحت ١١px ---------- */
+@media (orientation:landscape) and (max-height:480px){
+  #view.prep .vhead{
+    --bw:min(40vw,260px,calc(9.2vh*4.53)) !important;
+    min-height:calc(var(--bh) + 8px) !important;
+    margin:1px 0 4px !important;
+  }
+  #view.prep .vhead h2{font-size:calc(var(--bh) * 0.46) !important}
+  #view.prep .card{margin-top:3px !important;padding:3px 8px !important}
+  #view.prep .card.gold{padding:2px 8px !important}
+  #view.prep .card.gold .row{margin-top:1px !important}
+  #view.prep .grid3{gap:4px !important;margin-top:3px !important}
+  #view.prep .grid3 .tab{min-height:26px !important;padding:1px 2px !important;font-size:11.5px !important}
+  #view.prep .grid3 .tab .tiny{font-size:11px !important;line-height:1.15 !important}
+}
