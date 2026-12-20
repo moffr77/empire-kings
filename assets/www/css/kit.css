@@ -350,16 +350,19 @@ html[data-look] :is(.armycol,.armystrip,.setcard,.card,.qcard,.hcard,.nbcard,.mc
 /* ---------- 23) لافتة «الجيش» زي باقي الشاشات ---------- */
 #view:has(.armywrap)::before{
   content:'الجيش';
-  display:flex; align-items:flex-end; justify-content:center;
-  width:min(36vw,260px,calc(12vh * 4.53)); height:calc(min(36vw,260px,calc(12vh * 4.53)) / 4.53 + 12px);
-  margin:2px auto 6px; flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center;
+  width:100%; height:calc(min(36vw,260px,calc(12vh * 4.53)) / 4.53 + 16px);
+  margin:0 0 6px; flex:0 0 auto;
+  background-color:#0b0e14;
   background-image:url("../img/kit/crown_gold.webp"),url("../img/kit/banner_title.webp");
-  background-position:center 0,center 100%;
-  background-size:auto 40%,100% 66%;
+  background-position:center 4%,center 100%;
+  background-size:auto 38%,min(36vw,260px,calc(12vh * 4.53)) 66%;
   background-repeat:no-repeat,no-repeat;
   color:#FFF3C6; font-family:var(--f-dis); font-weight:700;
   font-size:calc(min(36vw,260px,calc(12vh * 4.53)) * 0.072);
-  padding-bottom:6px; text-shadow:0 1px 2px rgba(60,10,0,.9);
+  padding-bottom:0; text-shadow:0 1px 2px rgba(60,10,0,.9);
+  border-bottom:1px solid rgba(216,169,79,.35);
+  box-shadow:0 6px 14px rgba(0,0,0,.45);
 }
 
 /* ---------- 24) تصحيح خط أساس أسماء التابات ---------- */
@@ -370,3 +373,30 @@ html[data-look] :is(.armycol,.armystrip,.setcard,.card,.qcard,.hcard,.nbcard,.mc
 /* ---------- 25) أيقونة التاب النشط بنفس مقاس الغير نشط ---------- */
 .nav .ni,.nav.on .ni{width:clamp(19px,4.6vh,25px) !important;height:clamp(19px,4.6vh,25px) !important;transform:none !important;flex:0 0 auto !important}
 .nav,.nav.on{overflow:visible !important}
+
+/* ---------- 26) اسم التاب النشط: النص كان بني غامق على بلاطة غامقة ---------- */
+.nav.on .nl,
+html[data-look][data-theme="day"] .nav.on .nl,
+html[data-look][data-theme="night"] .nav.on .nl{
+  color:#FFF3C6 !important; text-shadow:0 1px 2px rgba(0,0,0,.9) !important; font-weight:800 !important;
+}
+.nav .nl,html[data-look][data-theme="day"] .nav .nl{ color:#E8D9B4 !important }
+
+/* ---------- 27) شاشة الجيش: مساحة تحت + خلفية غامقة زي الباقي ---------- */
+#view:has(.armywrap){
+  background:radial-gradient(120% 62% at 50% 0%,rgba(216,169,79,.13),rgba(216,169,79,0) 62%),
+             linear-gradient(180deg,#12151d 0%,#0c0f15 60%,#080a0f 100%) !important;
+  padding-bottom:calc(var(--botH) + 16px) !important;
+}
+
+
+/* ---------- 28) باج: زر .block كان بيلوّن أعلى الشاشة (بريده absolute بيتثبت على #view) ---------- */
+.btn,button.btn,.btn.block,.btn.green,.btn.gold,.btn.red,.btn.ghost{ position:relative !important }
+.btn::after{ border-radius:inherit !important; }
+
+/* ---------- 29) كارت التشكيل النشط: النص يبان غامق على الذهبي ---------- */
+.apreset.on .apn,.apreset.on .app,.apreset.on .apq,
+html[data-look] .apreset.on .apn,html[data-look] .apreset.on .app,html[data-look] .apreset.on .apq{
+  color:#2a1c05 !important; text-shadow:0 1px 0 rgba(255,246,214,.55) !important;
+}
+.apreset.on .app .sic svg{filter:none !important}
