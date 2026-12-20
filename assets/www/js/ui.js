@@ -218,7 +218,7 @@ function openQuests(){setNav("");
       '<span class="tiny">'+icon('gem','sic')+' '+ar(def.gems)+' · '+ar(def.medals)+' ميدالية</span>'+
       (done?'<button class="btn sm off" disabled>تم ✓</button>'
         :ready?'<button class="btn sm" data-daily="'+def.id+'">استلام</button>'
-        :'<button class="btn sm off" disabled>لسه · '+ar(pr.cur)+' من '+ar(pr.need)+'</button>')+'</div>'+
+        :'<button class="btn sm off" disabled>لسه — '+ar(pr.cur)+' من '+ar(pr.need)+'</button>')+'</div>'+
       '<div class="bar" style="margin-top:5px;height:5px"><i style="width:'+(pr.cur/pr.need*100)+'%"></i></div></div>';
   });
   html+='<div class="sec-h">مهام أول مرة</div>';
@@ -230,7 +230,7 @@ function openQuests(){setNav("");
       '<span class="tiny">'+icon('gem','sic')+' '+ar(q.reward)+' جوهرة</span>'+
       (done?'<button class="btn sm off" disabled>تم ✓</button>'
         :cur>=q.need?'<button class="btn sm" data-claim="'+q.id+'">استلام</button>'
-        :'<button class="btn sm off" disabled>لسه · '+ar(cur)+' من '+ar(q.need)+'</button>')+'</div>'+
+        :'<button class="btn sm off" disabled>لسه — '+ar(cur)+' من '+ar(q.need)+'</button>')+'</div>'+
       '<div class="bar" style="margin-top:5px;height:5px"><i style="width:'+(cur/q.need*100)+'%"></i></div></div>';
   });
   renderView(html);

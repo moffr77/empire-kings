@@ -476,3 +476,49 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
   --window:#131720; --raised:#1b212b;
   --txt:#F4EEDF; --dim:#C9C2B2; --faint:#9A948A; --ink:#F4EEDF;
 }
+
+/* ---------- 37) لافتة للشيتات الستة بنفس هندسة .vhead ---------- */
+.sh-head{
+  --bw:min(40vw,290px,calc(12.5vh*4.53)); --bh:calc(var(--bw)/4.53);
+  position:relative; justify-content:center; align-items:center;
+  padding:6px 46px 6px !important; min-height:calc(var(--bh) + 8px);
+  overflow:visible;
+}
+.sh-head>div{
+  position:relative; flex:1 1 auto; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:1px; overflow:visible;
+}
+.sh-head .sh-title{
+  position:relative; z-index:2; margin:0 !important;
+  width:var(--bw); height:var(--bh);
+  display:flex; align-items:center; justify-content:center;
+  background:url("../img/kit/banner_title.webp") center center/100% 100% no-repeat;
+  color:#FFF3C6 !important; font-family:var(--f-dis) !important; font-weight:700 !important;
+  font-size:calc(var(--bh)*0.42) !important; line-height:1.1 !important;
+  text-shadow:0 1px 2px rgba(60,10,0,.9),0 0 10px rgba(0,0,0,.5);
+}
+.sh-head .sh-title::before{
+  content:''; position:absolute; left:50%; top:0;
+  transform:translate(-50%,-72%);
+  width:calc(var(--bh)*1.05); height:calc(var(--bh)*0.70);
+  background:url("../img/kit/crown_gold.webp") center center/contain no-repeat;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); z-index:3; pointer-events:none;
+}
+.sh-head .sh-sub{position:relative; z-index:2; margin:0 !important; font-size:12px !important}
+.sh-head .sh-x{position:absolute; inset-inline-start:10px; top:50%; transform:translateY(-50%); z-index:4}
+
+/* ---------- 38) شريط التقدّم: خلفية غامقة + تعبئة ذهبية (كان إطار فاضي) ---------- */
+.card .bar,.qcard .bar{
+  background:#0a0d13 !important;
+  border:1px solid rgba(201,162,74,.34) !important;
+  border-radius:6px !important; overflow:hidden !important;
+  height:7px !important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.7) !important;
+}
+.card .bar>i,.qcard .bar>i{
+  display:block; height:100%;
+  background:linear-gradient(180deg,#F3CE74 0%,#C89233 55%,#8E5F16 100%) !important;
+  border-radius:5px !important;
+  box-shadow:0 0 6px rgba(240,200,106,.55) !important;
+  min-width:2px;
+}
