@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.59';
+const APP_VER='0.9.61';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 const AR_SEP='٬';            /* فاصل الآلاف العربي */
@@ -419,7 +419,7 @@ function might(){
 
 /* ===== العتاد ===== */
 const GEAR_SLOTS={weapon:'سلاح',armor:'درع',helm:'خوذة',boots:'حذاء',ring:'خاتم',amulet:'قلادة'};
-const GEAR_IC={weapon:'sword',armor:'shield',helm:'helmet',boots:'speed',ring:'gem',amulet:'star'};
+const GEAR_IC={weapon:'blade',armor:'shield',helm:'helmet',boots:'boot',ring:'ring',amulet:'amulet'};
 const GEAR_RAR=[{ar:'عادي',mul:1,c:'#b9b9b9'},{ar:'نادر',mul:1.6,c:'#7fc4ff'},{ar:'ملحمي',mul:2.4,c:'#c79bff'},{ar:'أسطوري',mul:3.6,c:'#ffd166'}];
 const GEAR_NAMES={
   weapon:['سيف صدئ','سيف الفولاذ','سيف القائد','سيف التنين'],

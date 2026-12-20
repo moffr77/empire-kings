@@ -709,6 +709,11 @@ function bldThumbV(key,lvl,pad,variant){
 
 /* ===== الأيقونات ===== */
 const ICONS={
+  blade:'<svg viewBox="0 0 24 24"><path d="M12 1.6l2.3 3.4v9.2H9.7V5z" fill="#e6edf5" stroke="#93a1b1" stroke-width="1"/><path d="M12 1.6l1.2 1.8-1.2 1.2-1.2-1.2z" fill="#fff"/><path d="M6.4 14.6h11.2" stroke="#e0b34f" stroke-width="2.2" stroke-linecap="round"/><path d="M12 15.2v4.6" stroke="#b8863a" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="21.2" r="1.7" fill="#e0b34f"/></svg>',
+  boot:'<svg viewBox="0 0 24 24"><path d="M6.6 2.6h5.2v9.1l6.1 3.1c1.3.6 2.1 1.7 2.1 3V21H6.6z" fill="#9a6634"/><path d="M6.6 2.6h5.2v2.1H6.6z" fill="#c08b4d"/><path d="M6.6 19.4h13.4V21H6.6z" fill="#5b3a19"/><path d="M8.6 8.4h1.6v4.2H8.6z" fill="#7b5027"/></svg>',
+  ring:'<svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="6.2" fill="none" stroke="#e0b34f" stroke-width="2.4"/><path d="M12 3l3 4.2h-6z" fill="#7fc4ff" stroke="#4f9ad6" stroke-width=".8"/><circle cx="12" cy="15" r="2.1" fill="#ffe9b8"/></svg>',
+  amulet:'<svg viewBox="0 0 24 24"><path d="M4.5 3.4c0 5.6 3.4 9.6 7.5 9.6s7.5-4 7.5-9.6" fill="none" stroke="#e0b34f" stroke-width="1.6"/><path d="M12 12.4l3.4 3.6-3.4 5.4-3.4-5.4z" fill="#7fc4ff" stroke="#4f9ad6" stroke-width=".9"/></svg>',
+
   speed:'<svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1116 0" fill="none" stroke="#e8c877" stroke-width="2.2" stroke-linecap="round"/><path d="M12 16l4.5-5" stroke="#f2c14e" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.8" fill="#ffe9c0"/></svg>',
   skip:'<svg viewBox="0 0 24 24"><path d="M5 5l7 7-7 7zM14 5l7 7-7 7z" fill="#ffd9a0"/></svg>',
   flame:'<svg viewBox="0 0 24 24"><path d="M12 3c4 4 6 6 6 9a6 6 0 01-12 0c0-2 1-3.4 2.6-5.2C9.4 5.7 11 4.6 12 3z" fill="#f28a3c"/><path d="M12 11c1.6 1.6 2.4 2.4 2.4 3.6a2.4 2.4 0 01-4.8 0c0-1 .6-1.8 1.6-2.8z" fill="#ffd08a"/></svg>',

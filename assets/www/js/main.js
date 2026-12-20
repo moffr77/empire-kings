@@ -472,7 +472,7 @@ function openCraft(){
     }
     html+='<div class="gr-grid" style="margin-bottom:7px">';
     Object.keys(GEAR_SLOTS).forEach((sl,i)=>{
-      html+='<div class="gr-slot'+(i===0?' on':'')+'" data-cslot="'+sl+'" style="cursor:pointer">'+
+      html+='<div class="gr-slot craft-slot'+(sl===cslotSel?' on':'')+'" data-cslot="'+sl+'" style="cursor:pointer">'+
         '<span class="sic">'+(ICONS[GEAR_IC[sl]]||ICONS.star)+'</span>'+
         '<span class="gr-sl-n">'+GEAR_SLOTS[sl]+'</span></div>';
     });
@@ -481,8 +481,8 @@ function openCraft(){
     CRAFT_RAR.forEach((r,ri)=>{
       const locked=wl<r.need, can=!locked&&!S.craft&&craftCanPay(r.cost);
       const costTxt=Object.keys(r.cost).map(k=>fmtFull(r.cost[k])+' '+RES[k].ar).join('، ');
-      html+='<div class="bl-row" style="grid-template-columns:40px minmax(0,1fr) auto">'+
-        '<span class="bl-th gr-r'+r.rar+'">'+(ICONS[GEAR_IC[cslotSel]]||ICONS.star)+'</span>'+
+      html+='<div class="bl-row" style="grid-template-columns:32px minmax(0,1fr) auto;padding:3px 8px;gap:6px">'+
+        '<span class="bl-th gr-r'+r.rar+'" style="width:32px;height:32px">'+(ICONS[GEAR_IC[cslotSel]]||ICONS.star)+'</span>'+
         '<span class="bl-mid"><b class="gr-r'+r.rar+'">'+GEAR_RAR[r.rar].ar+'</b>'+
           '<span class="bl-lv">'+costTxt+' · '+(r.time>=60?ar(Math.round(r.time/60))+' دقيقة':ar(r.time)+' ثانية')+
           (locked?' · يُفتح عند ورشة '+ar(r.need):'')+'</span></span>'+
@@ -520,7 +520,12 @@ function markScroll(){
   const v=Q('#view');if(!v)return;
   const l=v.querySelector('.bl-list');if(!l)return;
   l.classList.remove('vscroll2');
-  if(l.scrollHeight>l.clientHeight+2)l.classList.add('vscroll2');
+  l.style.webkitMaskImage='';l.style.maskImage='';
+  if(l.scrollHeight>l.clientHeight+2){
+    const f=Math.max(18,Math.min(64,Math.round(l.clientHeight*0.35)));
+    const g='linear-gradient(180deg,#000 calc(100% - '+f+'px),rgba(0,0,0,0))';
+    l.style.webkitMaskImage=g;l.style.maskImage=g;
+  }
 }
 /* ===== البريد ===== */
 function mailWhen(t){
