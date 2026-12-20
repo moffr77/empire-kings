@@ -96,6 +96,12 @@ function openHeroes(){setNav("heroes");
   const sh=Q('#view');
   QA('[data-hero]',sh).forEach(b=>b.onclick=()=>openHero(+b.dataset.hero));
   QA('[data-team]',sh).forEach(b=>b.onclick=()=>toggleTeam(+b.dataset.team));
+  /* مقاعد الفريق: الضغط على مقعد فيه بطل بيفتح كارت البطل، والفاضي بيقولك إزاي تضيف */
+  QA('[data-slot]',sh).forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.slot, id=(S.team||[])[i];
+    if(id==null){toast('اختار بطل من تحت بزرار +','bad');return;}
+    openHero(id);
+  });
   Q('#toCamp').onclick=()=>openCampaign();
 }
 function toggleTeam(id){

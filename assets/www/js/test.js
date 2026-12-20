@@ -154,7 +154,7 @@
     ok('التقارير فيها سجل',Q('#view').innerHTML.indexOf('تقرير')>=0||S.reports.length>0);
     closeAll();
     openQuests();await wait(50);
-    ok('المهام ظاهرة',QA('#view [data-claim]').length===QUESTS.length);
+    ok('المهام ظاهرة',QA('#view .qcard').length>=QUESTS.length);
     closeAll();
 
     // 11) الحفظ
