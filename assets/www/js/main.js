@@ -495,7 +495,8 @@ function openGear(){
     e.stopPropagation();
     const before=gearTotal();gearEquip(Number(b.dataset.eq));const after=gearTotal();
     renderAll();openGear();
-    if(typeof toast==='function')toast('اتجهّز — قوة العتاد '+(after>=before?'+':'')+ar(after-before),'good');
+    const d=after-before;
+    if(typeof toast==='function')toast('اتجهّز — قوة العتاد '+(d>0?('زادت '+ar(d)):(d<0?('قلّت '+ar(-d)):'زي ما هي')),'good');
   });
   QA('[data-off]').forEach(b=>b.onclick=e=>{
     e.stopPropagation();

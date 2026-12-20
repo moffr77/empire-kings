@@ -1101,3 +1101,8 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 .bl-th.gr-r1{background:radial-gradient(circle at 40% 30%,rgba(127,196,255,.22),rgba(0,0,0,.3))}
 .bl-th.gr-r2{background:radial-gradient(circle at 40% 30%,rgba(199,155,255,.22),rgba(0,0,0,.3))}
 .bl-th.gr-r3{background:radial-gradient(circle at 40% 30%,rgba(255,209,102,.26),rgba(0,0,0,.3))}
+
+/* ---------- 65) التوست تحت المحتوى: فوق شريط التنقل ومش فوق أي كارت ---------- */
+#toasts{position:fixed !important;top:auto !important;bottom:calc(var(--botH) + 10px) !important;
+  z-index:80 !important;justify-content:flex-end !important;pointer-events:none !important}
+#toasts .toast{max-width:min(92vw,560px);text-align:center}
