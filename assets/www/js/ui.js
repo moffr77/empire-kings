@@ -167,6 +167,7 @@ function navTo(id){
 function openMore(){setNav("more");
   let html='<div class="vhead">'+backBtn()+'<h2>المزيد</h2></div>';
   html+='<div class="grid2">';
+  html+='<button class="card" data-m="ach"><div class="row">'+icon('trophy','sic')+'<b>الإنجازات</b></div><div class="tiny">ألقاب وجواهر</div></button>';
   html+='<button class="card" data-m="daily"><div class="row">'+icon('gem','sic')+'<b>المكافأة اليومية</b></div><div class="tiny">سلسلة ٧ أيام</div></button>';
   html+='<button class="card" data-m="skills"><div class="row">'+icon('book','sic')+'<b>شجرة المهارات</b></div><div class="tiny">كل فروع البحث ومستوياتها</div></button>';
   html+='<button class="card" data-m="farm"><div class="row">'+icon('food','sic')+'<b>المزرعة</b></div><div class="tiny">إنتاج كل مبنى في الساعة</div></button>';
@@ -195,7 +196,8 @@ function openMore(){setNav("more");
   renderView(html,openMore);
   QA('[data-m]').forEach(b=>b.onclick=()=>{
     const m=b.dataset.m;
-    if(m==='daily')openDailyReward();
+    if(m==='ach')openAchievements();
+    else if(m==='daily')openDailyReward();
     else if(m==='skills')openSkillTree();
     else if(m==='farm')openFarm();
     else if(m==='storage')openStorage();

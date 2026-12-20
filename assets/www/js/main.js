@@ -437,3 +437,51 @@ function openDailyReward(){
   if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
   const c=Q('#drClaim');if(c&&!c.disabled)c.onclick=claimStreak;
 }
+
+/* ===== الإنجازات ===== */
+const ACH=[
+  {id:'a_build1',ar:'أول حجر',ic:'hammer',need:1,get:()=>S.stats.built||0,say:'طوّر أول مبنى',gem:20},
+  {id:'a_build10',ar:'بنّاء محترف',ic:'castle',need:10,get:()=>S.stats.built||0,say:'١٠ تطويرات',gem:50},
+  {id:'a_train',ar:'جيش صغير',ic:'helmet',need:50,get:()=>S.stats.trained||0,say:'درّب ٥٠ جندي',gem:40},
+  {id:'a_train300',ar:'قائد جيوش',ic:'swords',need:300,get:()=>S.stats.trained||0,say:'درّب ٣٠٠ جندي',gem:90},
+  {id:'a_win',ar:'أول انتصار',ic:'sword',need:1,get:()=>S.stats.wins||0,say:'اكسب معركة',gem:30},
+  {id:'a_win20',ar:'فاتح',ic:'trophy',need:20,get:()=>S.stats.wins||0,say:'اكسب ٢٠ معركة',gem:120},
+  {id:'a_loot',ar:'جامع الغنائم',ic:'chest',need:100000,get:()=>S.stats.loot||0,say:'اجمع ١٠٠ ألف غنيمة',gem:100},
+  {id:'a_stage',ar:'حامل اللقب',ic:'star',need:5,get:()=>S.stage||0,say:'أكمل ٥ مراحل أبطال',gem:80},
+  {id:'a_land',ar:'توسيع الأرض',ic:'map',need:3,get:()=>(S.world||[]).filter(x=>x.taken).length,say:'احتل ٣ معاقل',gem:70},
+  {id:'a_castle',ar:'قلعة شامخة',ic:'crown',need:10,get:()=>S.bld.castle||1,say:'قلعتك للمستوى ١٠',gem:150}
+];
+function openAchievements(){
+  setNav('more');
+  if(!S.ach)S.ach={};
+  const done=ACH.filter(a=>(a.get()||0)>=a.need).length;
+  const claimable=ACH.filter(a=>(a.get()||0)>=a.need&&!S.ach[a.id]).length;
+  let html='<div class="vhead">'+backBtn()+'<h2>الإنجازات</h2><span class="sp"></span>'+
+    '<span class="chip">'+icon('trophy','sic')+ar(done)+' من '+ar(ACH.length)+'</span></div>';
+  if(claimable)html+='<div class="card gold" style="margin-bottom:7px"><div class="row">'+icon('gem','sic')+
+    '<b style="font-size:12px">عندك '+ar(claimable)+' مكافأة جاهزة</b></div></div>';
+  html+='<div class="bl-list">';
+  ACH.forEach(a=>{
+    const v=Math.min(a.need,a.get()||0), ok=v>=a.need, claimed=!!S.ach[a.id];
+    const p=Math.round(v/a.need*100);
+    let right,btn;
+    if(claimed){right='<span class="bl-ok">اتاخدت</span>';btn='<span class="btn sm ghost bl-go">تم</span>';}
+    else if(ok){right='<span class="bl-c">'+icon('gem','sic')+ar(a.gem)+'</span>';btn='<button class="btn sm gold bl-go" data-ach="'+a.id+'">استلم</button>';}
+    else{right='<span class="bl-lock">'+ar(v)+' من '+ar(a.need)+'</span>';btn='<span class="btn sm ghost bl-go" style="opacity:.55">'+ar(p)+'٪</span>';}
+    html+='<div class="bl-row" style="grid-template-columns:40px minmax(0,1fr) auto auto">'+
+      '<span class="bl-th'+(ok&&!claimed?'':' dim')+'">'+icon(a.ic,'sic')+'</span>'+
+      '<span class="bl-mid"><b>'+a.ar+'</b><span class="bl-lv">'+a.say+'</span></span>'+
+      '<span class="bl-right">'+right+'</span>'+btn+'</div>';
+  });
+  html+='</div>';
+  renderView(html,openAchievements);
+  if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
+  QA('[data-ach]').forEach(b=>b.onclick=()=>{
+    const a=ACH.find(x=>x.id===b.dataset.ach);if(!a)return;
+    if(!S.ach)S.ach={};
+    if(S.ach[a.id])return;
+    S.ach[a.id]=1;S.gems=(S.gems||0)+a.gem;save();renderAll();
+    if(typeof toast==='function')toast('+'+ar(a.gem)+' جوهرة','good');
+    openAchievements();
+  });
+}
