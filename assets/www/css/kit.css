@@ -447,3 +447,14 @@ html[data-look] .toast{
 #toasts .toast:nth-last-child(n+2){display:none !important}
 
 .toast{background:#123456 !important}
+
+/* ---------- 35) شاشة النتيجة + أرقام التكلفة + زر الإغلاق ---------- */
+#bres{background:linear-gradient(180deg,rgba(14,18,26,.96),rgba(8,11,16,.98)) !important;backdrop-filter:none !important}
+#bres .tiny,#bres .h2{color:#E8D9B4 !important}
+.sh-foot .row{gap:9px !important;align-items:center !important}
+.sh-foot .btn.ghost{flex:0 0 auto !important;min-width:78px !important}
+.sh-foot .btn.locked,.sh-foot .btn[disabled]{flex:1 1 auto !important}
+.chip.r,.chip.red{color:#FF9D8C !important;border-color:rgba(226,104,90,.55) !important}
+.chip.r *,.chip.red *{color:#FF9D8C !important;-webkit-text-fill-color:#FF9D8C !important}
+.cost.no,.cost.no *{color:#FFA898 !important;-webkit-text-fill-color:#FFA898 !important;font-weight:900 !important}
+.cost{background:rgba(255,255,255,.05) !important;border-color:rgba(216,169,79,.30) !important;color:#E8D9B4 !important}
