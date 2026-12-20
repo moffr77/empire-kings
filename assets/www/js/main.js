@@ -384,3 +384,56 @@ function openSkillTree(){
   if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
   QA('[data-sk]').forEach(n=>n.onclick=()=>startResearch(n.dataset.sk));
 }
+
+/* ===== المكافأة اليومية (سلسلة ٧ أيام) ===== */
+function streakState(){
+  if(!S.streak)S.streak={n:0,last:''};
+  const today=dailyKey();
+  const canClaim=S.streak.last!==today;
+  const day=canClaim?(S.streak.n>=7?1:S.streak.n+1):(S.streak.n||1);
+  return {canClaim:canClaim,day:day,claimed:S.streak.n||0};
+}
+function streakPrize(d){
+  return {gems:20+10*d,food:500*d,wood:500*d,stone:300*d};
+}
+function claimStreak(){
+  const st=streakState();
+  if(!st.canClaim)return;
+  const p=streakPrize(st.day);
+  S.gems=(S.gems||0)+p.gems;
+  RESK.forEach(k=>{if(p[k])S.res[k]=(S.res[k]||0)+p[k];});
+  S.streak.n=st.day;S.streak.last=dailyKey();
+  save();renderAll();
+  if(typeof toast==='function')toast('استلمت مكافأة اليوم '+ar(st.day),'good');
+  if(typeof openDailyReward==='function')openDailyReward();
+}
+function openDailyReward(){
+  setNav('more');
+  const st=streakState();
+  let html='<div class="vhead">'+backBtn()+'<h2>المكافأة اليومية</h2><span class="sp"></span>'+
+    '<span class="chip">'+icon('gem','sic')+ar(st.claimed)+' يوم متتابع</span></div>';
+  html+='<div class="dr-grid">';
+  for(let d=1;d<=7;d++){
+    const p=streakPrize(d);
+    const done=d<=(st.claimed%7||(st.claimed&&st.claimed%7===0?7:0))&&st.claimed>0;
+    const now=st.canClaim?d===st.day:d===((st.claimed-1)%7)+1;
+    html+='<div class="dr-card'+(now?' now':'')+(done?' done':'')+'">'+
+      '<div class="dr-d">اليوم '+ar(d)+'</div>'+
+      '<div class="dr-g">'+icon('gem','sic')+ar(p.gems)+'</div>'+
+      '<div class="dr-r">'+icon('food','sic')+ar(p.food)+'</div>'+
+      '<div class="dr-r">'+icon('wood','sic')+ar(p.wood)+'</div>'+
+      '<div class="dr-r">'+icon('stone','sic')+ar(p.stone)+'</div>'+
+      (done?'<div class="dr-ok">'+icon('check','sic')+'</div>':'')+
+      '</div>';
+  }
+  html+='</div>';
+  if(st.canClaim){
+    html+='<button class="btn gold block" id="drClaim" style="margin-top:10px">استلم مكافأة اليوم '+ar(st.day)+'</button>';
+  }else{
+    html+='<button class="btn block" id="drClaim" disabled style="margin-top:10px;opacity:.62">استلمت مكافأة النهاردة — تعال بكرة</button>';
+  }
+  html+='<div class="tiny" style="margin-top:7px;line-height:1.6;text-align:center">لو غبت يوم، السلسلة بترجع لأول يوم. مفيش دفع ومفيش إعلانات، المكافأة بتيجي من اللعب بس.</div>';
+  renderView(html,openDailyReward);
+  if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
+  const c=Q('#drClaim');if(c&&!c.disabled)c.onclick=claimStreak;
+}

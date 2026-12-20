@@ -1054,3 +1054,25 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
   .sk-node{padding:3px 4px}
   .sk-mid b{font-size:9px}
 }
+
+/* ---------- 63) المكافأة اليومية ---------- */
+.dr-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dr-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 3px;border-radius:11px;
+  background:linear-gradient(180deg,rgba(34,28,16,.94),rgba(14,11,8,.97));border:1px solid rgba(216,169,79,.24)}
+.dr-card.now{border-color:#ffe6ad;background:linear-gradient(180deg,rgba(72,55,24,.98),rgba(30,22,10,.98));
+  box-shadow:0 0 0 1px rgba(255,230,173,.35),0 6px 18px rgba(0,0,0,.5)}
+.dr-card.done{border-color:rgba(120,200,110,.5)}
+.dr-d{font-size:9.5px;font-weight:800;color:#c9b48a;white-space:nowrap}
+.dr-card.now .dr-d{color:#ffe9b8}
+.dr-g{display:flex;align-items:center;gap:2px;font-size:12px;font-weight:900;color:#8fd0ff}
+.dr-g svg{width:12px;height:12px}
+.dr-r{display:flex;align-items:center;gap:2px;font-size:9.5px;font-weight:800;color:#dcc9a4}
+.dr-r svg{width:11px;height:11px}
+.dr-ok{color:#8fd07a;display:flex}
+.dr-ok svg{width:13px;height:13px}
+@media(max-height:420px){
+  .dr-card{padding:5px 2px}
+  .dr-d{font-size:8.5px}
+  .dr-g{font-size:10.5px}
+  .dr-r{font-size:8.5px}
+}
