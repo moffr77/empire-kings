@@ -31,6 +31,7 @@ function boot(){
   if(typeof arDigitsWatch==='function')arDigitsWatch();  /* شبكة أمان: مفيش رقم لاتيني في الواجهة */
   renderAll();
   offlineGains();
+  const bv=Q('#bootVer');if(bv)bv.textContent='الإصدار '+ar(APP_VER);
   Q('#boot').classList.add('hidden');
   Q('#app').classList.remove('hidden');
   const lf=Q('#lordFace');
