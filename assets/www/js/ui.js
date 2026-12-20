@@ -43,6 +43,7 @@ function renderView(html, refresh=null){
   v.classList.remove('mapview');
   v.classList.remove('rview');
   Q('#stage').classList.add('view-on');
+  const _f=Q('#vfade');if(_f)_f.classList.remove('hidden');
   v.scrollTop=0;
   v.innerHTML=html;
   viewOpen=true;
@@ -71,6 +72,7 @@ function closeView(){
   document.body.classList.remove('battling');
   v.classList.add('hidden');
   Q('#stage').classList.remove('view-on');
+  const _f2=Q('#vfade');if(_f2)_f2.classList.add('hidden');
   const h=Q('#scrollhint');if(h)h.classList.add('hidden');
   v.classList.remove('hasmore');
   v.innerHTML='';
@@ -165,6 +167,7 @@ function navTo(id){
 function openMore(){setNav("more");
   let html='<div class="vhead">'+backBtn()+'<h2>المزيد</h2></div>';
   html+='<div class="grid2">';
+  html+='<button class="card" data-m="storage"><div class="row">'+icon('chest','sic')+'<b>المخزن</b></div><div class="tiny">السعة والمحمي من الغزو</div></button>';
   html+='<button class="card" data-m="quests"><div class="row">'+icon('check','sic')+'<b>المهام</b></div><div class="tiny">مكافآت جواهر</div></button>';
   html+='<button class="card" data-m="reports"><div class="row">'+icon('scroll','sic')+'<b>التقارير</b></div><div class="tiny">'+ar(S.reports.length)+' تقرير</div></button>';
   html+='<button class="card" data-m="neighbors"><div class="row">'+icon('sword','sic')+'<b>الجيران</b></div><div class="tiny">اغزُ قلعة جار وخذ غنيمته</div></button>';
@@ -189,7 +192,8 @@ function openMore(){setNav("more");
   renderView(html,openMore);
   QA('[data-m]').forEach(b=>b.onclick=()=>{
     const m=b.dataset.m;
-    if(m==='quests')openQuests();
+    if(m==='storage')openStorage();
+    else if(m==='quests')openQuests();
     else if(m==='reports')openReports();
     else if(m==='neighbors')openNeighbors();
     else if(m==='help')openHelp();

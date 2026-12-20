@@ -272,3 +272,37 @@ function openBuildList(){
   if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
   QA('[data-bk]').forEach(r=>r.onclick=()=>openBuilding(r.dataset.bk));
 }
+
+/* ===== شاشة المخزن ===== */
+function openStorage(){
+  setNav('more');
+  const cap=storageCap(), v=S.bld.vault||0, prot=vaultProtect();
+  const full=RESK.filter(k=>(S.res[k]||0)>=cap*0.95);
+  let html='<div class="vhead">'+backBtn()+'<h2>المخزن</h2><span class="sp"></span>'+
+    '<span class="chip">'+icon('chest','sic')+fmtFull(cap)+' لكل مورد</span></div>';
+  html+='<div class="card"><div class="row"><b style="font-size:12px">الموارد</b><span class="sp"></span>'+
+    (full.length?'<span class="chip r">'+ar(full.length)+' قريب من الامتلاء</span>':'<span class="chip g">فيه مكان</span>')+'</div>';
+  RESK.forEach(k=>{
+    const v2=Math.floor(S.res[k]||0), p=Math.min(100,Math.round(v2/cap*100));
+    const st=p>=95?'قريب من الامتلاء':p>=60?'متوسط':'فيه مكان';
+    html+='<div class="st-row"><span class="st-ic">'+icon(k,'sic')+'</span>'+
+      '<span class="st-mid"><b>'+RES[k].ar+'</b>'+
+        '<span class="st-bar"><i class="'+(p>=95?'hot':'')+'" style="width:'+p+'%"></i></span></span>'+
+      '<span class="st-num"><b>'+fmtFull(v2)+'</b><span>'+ar(p)+'٪</span></span></div>';
+  });
+  html+='</div>';
+  html+='<div class="card" style="margin-top:7px"><div class="row">'+icon('shield','sic')+
+    '<b style="font-size:12px">المستودع</b><span class="sp"></span>'+
+    '<span class="chip">المستوى '+ar(v)+'</span></div>'+
+    '<div class="tiny" style="margin-top:5px;line-height:1.6">كل مستوى في المستودع بيحمي <b class="gold">'+fmtFull(1500)+'</b> من كل مورد من الغزو، وكمان بيزوّد سعة التخزين.</div>'+
+    '<div class="st-row" style="margin-top:6px"><span class="st-ic">'+icon('shield','sic')+'</span>'+
+      '<span class="st-mid"><b>محمي من الغزو</b><span class="tiny">لكل مورد على حدة</span></span>'+
+      '<span class="st-num"><b>'+fmtFull(prot)+'</b></span></div>'+
+    (function(){const unl=BLD.vault.unlock||0, locked=!v&&unl>bldLv('castle');
+      if(locked)return '<button class="btn block" id="stUp" disabled style="margin-top:8px;opacity:.62">'+
+        'يُفتح عند القلعة '+ar(unl)+'</button>';
+      return '<button class="btn gold block" id="stUp" style="margin-top:8px">'+
+        (v?'طوّر المستودع':'ابنِ المستودع')+'</button>';})()+'</div>';
+  renderView(html,openStorage);
+  const up=Q('#stUp');if(up&&!up.disabled)up.onclick=()=>openBuilding('vault');
+}
