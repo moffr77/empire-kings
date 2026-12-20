@@ -330,3 +330,43 @@ html[data-look] :is(.armycol,.armystrip,.setcard,.card,.qcard,.hcard,.nbcard,.mc
   box-shadow:inset 0 1px 0 rgba(255,243,198,.06),0 4px 14px rgba(0,0,0,.45) !important;
 }
 :root,html[data-look],html[data-look][data-theme="day"],html[data-look][data-theme="night"]{ --frame-gleam:rgba(255,243,198,.03) }
+
+/* ---------- 21) الشريط السفلي: خط أساس واحد للنشط والغير نشط ---------- */
+#bottombar{padding-bottom:2px !important}
+.nav,.nav.on{border:0 !important; padding:0 !important; align-items:center !important; justify-content:center !important}
+.nav .nl,.nav.on .nl{line-height:1 !important; margin:0 !important; padding:0 !important; display:block}
+.nav .ni,.nav.on .ni{margin:0 !important}
+
+/* ---------- 22) شريط المهمة في المدينة: كحلي بحدود ذهبية وتحته شريط الموارد ---------- */
+#raidbar{
+  background:linear-gradient(180deg,#232732,#0c0e13) !important;
+  border-bottom:1.5px solid rgba(216,169,79,.65) !important;
+  box-shadow:0 3px 10px rgba(0,0,0,.5) !important;
+  color:#FFF3C6 !important; z-index:9 !important;
+}
+#raidbar b{color:#FFDB7A !important}
+#raidbar .btn{transform:scale(.92)}
+
+/* ---------- 23) لافتة «الجيش» زي باقي الشاشات ---------- */
+#view:has(.armywrap)::before{
+  content:'الجيش';
+  display:flex; align-items:flex-end; justify-content:center;
+  width:min(36vw,260px,calc(12vh * 4.53)); height:calc(min(36vw,260px,calc(12vh * 4.53)) / 4.53 + 12px);
+  margin:2px auto 6px; flex:0 0 auto;
+  background-image:url("../img/kit/crown_gold.webp"),url("../img/kit/banner_title.webp");
+  background-position:center 0,center 100%;
+  background-size:auto 40%,100% 66%;
+  background-repeat:no-repeat,no-repeat;
+  color:#FFF3C6; font-family:var(--f-dis); font-weight:700;
+  font-size:calc(min(36vw,260px,calc(12vh * 4.53)) * 0.072);
+  padding-bottom:6px; text-shadow:0 1px 2px rgba(60,10,0,.9);
+}
+
+/* ---------- 24) تصحيح خط أساس أسماء التابات ---------- */
+#bottombar{padding-bottom:0 !important}
+.nav .nl,.nav.on .nl{position:relative !important; top:-1px !important; font-size:clamp(10px,2.6vh,12.5px) !important}
+.nav.on{background-clip:padding-box !important}
+
+/* ---------- 25) أيقونة التاب النشط بنفس مقاس الغير نشط ---------- */
+.nav .ni,.nav.on .ni{width:clamp(19px,4.6vh,25px) !important;height:clamp(19px,4.6vh,25px) !important;transform:none !important;flex:0 0 auto !important}
+.nav,.nav.on{overflow:visible !important}
