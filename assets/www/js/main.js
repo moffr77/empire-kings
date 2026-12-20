@@ -332,10 +332,10 @@ function openFarm(){
     let right;
     if(locked)right='<span class="bl-lock">يُفتح عند القلعة '+ar(unl)+'</span>';
     else if(!lv)right='<span class="bl-lock">لسه مش مبني</span>';
-    else right='<span class="bl-c">'+fmtFull(o.r)+' / ساعة'+(nx?' <span class="bl-up">← '+fmtFull(nx)+'</span>':'')+'</span>';
+    else right='<span class="bl-c">دلوقتي '+fmtFull(o.r)+' / ساعة</span>'+(nx?'<span class="bl-up">بعد الترقية '+fmtFull(nx)+'</span>':'');
     html+='<div class="bl-row" data-fk="'+o.k+'" style="cursor:pointer">'+bldThumb(o.k)+
       '<span class="bl-mid"><b>'+d.ar+'</b><span class="bl-lv">'+(lv?'المستوى '+ar(lv):'لسه فاضي')+'</span></span>'+
-      '<span class="bl-right">'+right+'</span>'+
+      '<span class="bl-right bl-two">'+right+'</span>'+
       '<span class="btn sm '+(maxed||locked?'ghost':'gold')+' bl-go">'+(maxed?'مكتمل':(lv?'طوّر':'ابنِ'))+'</span></div>';
   });
   html+='</div>';
@@ -374,12 +374,13 @@ function openSkillTree(){
         '<span class="sk-ic">'+icon(RESEARCH_IC[k]||'book','sic')+'</span>'+
         '<span class="sk-mid"><b>'+r.ar+'</b>'+
           '<span class="sk-bar"><i style="width:'+p+'%"></i></span></span>'+
-        '<span class="sk-lv" dir="ltr">'+ar(lv2)+' / '+ar(r.max)+'</span></div>';
+        '<span class="sk-lv">'+ar(lv2)+' من '+ar(r.max)+'</span></div>';
     });
     html+='</div></div>';
   }
   html+='</div>';
-  html+='<div class="tiny" style="margin-top:8px;line-height:1.6;text-align:center">اضغط على أي مهارة تبدأ بحثها بالدهب. البحث بيمشي في الخلفية وواحد بس في نفس الوقت.</div>';
+  html+='<div class="tiny" style="margin-top:8px;text-align:center;color:#e8d6b0">'+ar(Object.keys(BRANCHES).length)+' فروع، '+ar(Object.keys(RESEARCH).length)+' مهارات، '+ar(tot)+' مستوى إجمالي</div>';
+  html+='<div class="tiny" style="margin-top:4px;line-height:1.6;text-align:center">اضغط على أي مهارة تبدأ بحثها بالدهب. البحث بيمشي في الخلفية وواحد بس في نفس الوقت.</div>';
   renderView(html,openSkillTree);
   if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
   QA('[data-sk]').forEach(n=>n.onclick=()=>startResearch(n.dataset.sk));
@@ -458,8 +459,8 @@ function openAchievements(){
   const claimable=ACH.filter(a=>(a.get()||0)>=a.need&&!S.ach[a.id]).length;
   let html='<div class="vhead">'+backBtn()+'<h2>الإنجازات</h2><span class="sp"></span>'+
     '<span class="chip">'+icon('trophy','sic')+ar(done)+' من '+ar(ACH.length)+'</span></div>';
-  if(claimable)html+='<div class="card gold" style="margin-bottom:7px"><div class="row">'+icon('gem','sic')+
-    '<b style="font-size:12px">عندك '+ar(claimable)+' مكافأة جاهزة</b></div></div>';
+  if(claimable)html+='<div style="text-align:center"><span class="card gold ach-ban">'+icon('gem','sic')+
+    '<b style="font-size:12px">عندك '+ar(claimable)+' مكافأة جاهزة — استلمها دلوقتي</b></span></div>';
   html+='<div class="bl-list">';
   ACH.forEach(a=>{
     const v=Math.min(a.need,a.get()||0), ok=v>=a.need, claimed=!!S.ach[a.id];
@@ -470,7 +471,7 @@ function openAchievements(){
     else{right='<span class="bl-lock">'+ar(v)+' من '+ar(a.need)+'</span>';btn='<span class="btn sm ghost bl-go" style="opacity:.55">'+ar(p)+'٪</span>';}
     html+='<div class="bl-row" style="grid-template-columns:40px minmax(0,1fr) auto auto">'+
       '<span class="bl-th'+(ok&&!claimed?'':' dim')+'">'+icon(a.ic,'sic')+'</span>'+
-      '<span class="bl-mid"><b>'+a.ar+'</b><span class="bl-lv">'+a.say+'</span></span>'+
+      '<span class="bl-mid"><b>'+a.ar+'</b><span class="bl-lv">'+a.say+'</span>'+(claimed?'':'<span class="sk-bar" style="margin-top:3px"><i style="width:'+p+'%"></i></span>')+'</span>'+
       '<span class="bl-right">'+right+'</span>'+btn+'</div>';
   });
   html+='</div>';

@@ -304,8 +304,8 @@ function prodLine(key,lv){
   if(!d.prod)return '';
   const cur=prodRateEff(key,lv), nx=lv<d.max?prodRateEff(key,lv+1):cur;
   return '<div class="row" style="margin-top:4px">'+icon(d.prod,'sic')+
-    '<span class="tiny">ينتج <b class="gold">'+fmt(cur)+'</b> '+RES[d.prod].ar+(d.stone?' + حجر':'')+'/ساعة'+
-    (lv<d.max?' ← <b class="gold">'+fmt(nx)+'</b>':'')+'</span></div>';
+    '<span class="tiny">ينتج <b class="gold">'+fmtFull(cur)+'</b> '+RES[d.prod].ar+(d.stone?' + حجر':'')+'/ساعة'+
+    (lv<d.max?'، بعد الترقية <b class="gold">'+fmtFull(nx)+'</b>':'')+'</span></div>';
 }
 
 function openBuilding(key){setNav("city");
