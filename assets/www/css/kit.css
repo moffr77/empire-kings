@@ -323,3 +323,10 @@ html[data-look][data-theme="day"],html[data-look][data-theme="night"]{
   --txt:#f4f2ed; --dim:#a7aeb9; --faint:#79818d;
   --line:rgba(216,169,79,.42); --line-soft:rgba(255,255,255,.09);
 }
+
+/* ---------- 20) توحيد اللمعة: بوردات الجيش بنفس كحلي الكروت ---------- */
+html[data-look] :is(.armycol,.armystrip,.setcard,.card,.qcard,.hcard,.nbcard,.mcard){
+  background-image:linear-gradient(180deg,rgba(30,31,38,.97),rgba(11,12,16,.98)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,243,198,.06),0 4px 14px rgba(0,0,0,.45) !important;
+}
+:root,html[data-look],html[data-look][data-theme="day"],html[data-look][data-theme="night"]{ --frame-gleam:rgba(255,243,198,.03) }
