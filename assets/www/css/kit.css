@@ -1144,6 +1144,17 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 #view .craft-slot .sic svg{width:14px !important;height:14px !important}
 #view .craft-slot .gr-sl-n{font-size:9px !important;line-height:1.1 !important;margin-top:1px}
 
-/* ===== قوائم الشاشات القصيرة: صفّين كاملين على الأقل والصف التالت هو اللي يتقص ===== */
-#view.vfit>.bl-list{flex:1 1 auto !important;min-height:104px !important}
-@media (max-height:420px){#view.vfit>.bl-list{min-height:100px !important}}
+/* ===== قوائم الشاشات القصيرة: الوعاء بياخد ارتفاع محتواه (max) وبيتمددش لملء الفراغ ===== */
+#view.vfit>.bl-list{flex:0 0 auto !important;min-height:0 !important;height:auto !important;max-height:none !important}
+
+/* ===== شاشة عضوية التحالف: صفّين وزرار من غير سكرول ===== */
+#view.allyview .bl-row{padding-top:4px !important;padding-bottom:4px !important}
+#view.allyview>.card.gold{padding-top:4px !important;padding-bottom:4px !important}
+
+/* الشاشات الـvfit: الـnav برّه الـview، فمفيش داعي لبادينج سفلي كبير بيولّد سكرول وهمي */
+#view.vfit{padding-bottom:6px !important}
+/* شاشة عضوية التحالف: هيدر مضغوط زي شاشة تجهيز المعركة عشان صفّين وزرار يبانوا كاملين */
+#view.allyview>.vhead{--bw:min(40vw,250px,calc(9vh*4.53)) !important;min-height:calc(var(--bh) + 6px) !important;margin:1px 0 4px !important}
+#view.allyview>.vhead h2{font-size:calc(var(--bh) * 0.46) !important}
+#view.allyview .bl-row{padding-top:3px !important;padding-bottom:3px !important}
+#view.allyview>.vhead{margin-bottom:2px !important}

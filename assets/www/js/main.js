@@ -523,15 +523,18 @@ function markScroll(){
     if(!el.__msk)return;
     el.style.webkitMaskImage='';el.style.maskImage='';el.classList.remove('vscroll2');el.__msk=0;
   });
+  let any=false;
   all.forEach(el=>{
     let oy='';try{oy=getComputedStyle(el).overflowY;}catch(e){return;}
     if(oy!=='auto'&&oy!=='scroll')return;
     if(el.clientHeight<48)return;
-    if(el.scrollHeight<=el.clientHeight+2)return;
+    const pb=parseFloat(getComputedStyle(el).paddingBottom)||0;
+    if(el.scrollHeight-pb<=el.clientHeight+2)return;
     const f=Math.max(16,Math.min(64,Math.round(el.clientHeight*0.32)));
     const g='linear-gradient(180deg,#000 calc(100% - '+f+'px),rgba(0,0,0,0))';
-    el.style.webkitMaskImage=g;el.style.maskImage=g;el.classList.add('vscroll2');el.__msk=1;
+    el.style.webkitMaskImage=g;el.style.maskImage=g;el.classList.add('vscroll2');el.__msk=1;any=true;
   });
+  const fd=Q('#vfade');if(fd)fd.classList.toggle('hidden',!any);
 }
 
 /* ===== البريد ===== */
@@ -618,7 +621,7 @@ function openAlliances(){
       '<b style="font-size:12.5px">'+cur.ar+'</b><span class="sp"></span>'+
       '<span class="chip g">'+cur.perk+'</span></div></div>';
     const left=allyHelpsLeft();
-    html+='<div class="bl-list" style="margin-top:7px">';
+    html+='<div class="bl-list" style="margin-top:4px">';
     html+='<div class="bl-row" style="grid-template-columns:40px minmax(0,1fr) auto">'+
       '<span class="bl-th">'+icon('hammer','sic')+'</span>'+
       '<span class="bl-mid"><b>مساعدة التحالف</b><span class="bl-lv">تقصّر وقت البناء الحالي ٥٪ — باقي '+ar(left)+' من ٣ النهاردة</span></span>'+
@@ -631,11 +634,11 @@ function openAlliances(){
       (gl?'<button class="btn sm gold bl-go" data-ally="gift">استلم</button>'
           :'<span class="btn sm off bl-go" disabled>اتاخدت</span>')+'</div>';
     html+='</div>';
-    html+='<div style="text-align:center;margin-top:9px"><button class="btn ghost" data-ally="leave" style="min-width:130px">اخرج من التحالف</button></div>';
+    html+='<div style="text-align:center;margin-top:1px"><button class="btn ghost" data-ally="leave" style="min-width:130px;padding-top:5px;padding-bottom:5px">اخرج من التحالف</button></div>';
   }
   renderView(html,openAlliances);
   if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
-  const vv=Q('#view');if(vv)vv.classList.add('vfit');markScroll();
+  const vv=Q('#view');if(vv){vv.classList.add('vfit');vv.classList.add('allyview');}markScroll();
   QA('[data-join]').forEach(b=>b.onclick=()=>{
     allyJoin(b.dataset.join);renderAll();openAlliances();
     const a=ALLY_BY(b.dataset.join);
