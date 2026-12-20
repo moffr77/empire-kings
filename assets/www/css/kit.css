@@ -1,0 +1,595 @@
+/* ==========================================================================
+   EMPIRE KINGS — طقم الواجهة الملكي (empire-ui-kit v1)
+   كل العناصر من نفس مصدر الإضاءة. الشكل فقط — لا لوجيك.
+   يُحمّل بعد app.css و city-look.css و royal.css فياخد الأولوية.
+   ========================================================================== */
+
+/* ---------- 1) لوحة الألوان: أسطح كحلية غامقة في الوضعين ---------- */
+/* الوضع النهاري والليلي بيفرقوا في سطوع الخلفية فقط، مش في لون الكروت */
+html[data-theme="day"]{
+  --ink:#0e1015; --ink2:#12141a; --ink3:#171a21;
+  --panel-a:#1b1e26; --panel-b:#101218;
+  --card-a:rgba(30,31,38,.94); --card-b:rgba(11,12,16,.96);
+  --bar-a:rgba(16,17,23,.97); --bar-b:rgba(8,9,13,.99);
+  --view-a:#12141b; --view-b:#0a0b10;
+  --sheet-a:#1c1f27; --sheet-b:#0d0f14;
+  --gold:#d8a94f; --gold-l:#f1d49a; --gold-d:#8a6526; --gold-glow:rgba(216,169,79,.30);
+  --txt:#f4f2ed; --dim:#a7aeb9; --faint:#79818d;
+  --line:rgba(216,169,79,.42); --line-soft:rgba(255,255,255,.09); --line-ink:rgba(0,0,0,.5);
+  --good:#3fd18b; --bad:#e2685a; --warn:#e8a93f; --info:#6ea8e8;
+  --good-bg:rgba(63,209,139,.12); --bad-bg:rgba(226,104,90,.12);
+}
+
+/* ---------- 2) الخلفية المرسومة ورا كل شاشة ---------- */
+#stage{
+  background-image:
+    linear-gradient(180deg,rgba(7,9,14,.62) 0%,rgba(7,9,14,.34) 38%,rgba(7,9,14,.72) 100%),
+    url("../img/kit/bg_castle.webp");
+  background-size:cover,cover;
+  background-position:center 42%,center 42%;
+  background-repeat:no-repeat,no-repeat;
+}
+#view{
+  background:linear-gradient(180deg,rgba(10,12,18,.60) 0%,rgba(9,10,15,.74) 55%,rgba(7,8,12,.88) 100%) !important;
+}
+html[data-theme="night"] #stage{
+  background-image:
+    linear-gradient(180deg,rgba(4,6,12,.34) 0%,rgba(4,6,12,.12) 40%,rgba(4,6,12,.52) 100%),
+    url("../img/kit/bg_castle_night.webp");
+}
+html[data-theme="day"] #stage{
+  background-image:
+    linear-gradient(180deg,rgba(7,9,14,.50) 0%,rgba(7,9,14,.24) 38%,rgba(7,9,14,.62) 100%),
+    url("../img/kit/bg_castle.webp");
+}
+
+/* ---------- 3) الإطار الذهبي المزخرف حوالين الشاشة (9-slice) ---------- */
+:root{--fr:clamp(13px,2.4vw,24px)}
+#app{inset:var(--fr) !important}
+#goldframe{
+  position:fixed; inset:0; z-index:400; pointer-events:none;
+  border-style:solid; border-color:transparent; border-width:0;
+  border-image:url("../img/kit/frame_9slice.webp") 260 fill / var(--fr) stretch;
+  filter:drop-shadow(0 0 10px rgba(0,0,0,.55));
+}
+
+/* ---------- 4) اللافتة الحمراء بنسبتها الأصلية + التاج فوقها ---------- */
+.vhead{
+  --bw:min(46vw, 340px, calc(15vh * 4.53)); --bh:calc(var(--bw) / 4.53);
+  position:relative; display:flex; align-items:center; gap:8px;
+  height:auto !important; min-height:calc(var(--bh) + 10px) !important;
+  background:none !important; border:0 !important; box-shadow:none !important;
+  border-radius:0 !important; padding:0 !important; margin:2px 0 8px !important;
+  overflow:visible;
+}
+.vhead::after{
+  content:''; position:absolute; left:50%; right:auto; top:calc(50% + 4px);
+  transform:translate(-50%,-50%);
+  width:var(--bw); height:var(--bh);
+  background:url("../img/kit/banner_title.webp") center center / 100% 100% no-repeat;
+  z-index:0; pointer-events:none;
+}
+.vhead::before{
+  content:''; position:absolute; left:50%; right:auto;
+  top:calc(50% + 4px - var(--bh) / 2 - var(--bh) * 0.30);
+  transform:translate(-50%,-50%);
+  width:calc(var(--bh) * 1.05); height:calc(var(--bh) * 0.70);
+  background:url("../img/kit/crown_gold.webp") center center / contain no-repeat;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));
+  z-index:2; pointer-events:none;
+}
+.vhead h2{
+  position:absolute; left:50%; top:calc(50% + 4px); transform:translate(-50%,-50%);
+  width:var(--bw); z-index:3; text-align:center; margin:0 !important;
+  color:#FFF3C6 !important; font-size:calc(var(--bh) * 0.42) !important; line-height:1.1;
+  text-shadow:0 1px 2px rgba(60,10,0,.9),0 0 10px rgba(0,0,0,.5);
+}
+.vhead .btn,.vhead .chip,.vhead .tag,.vhead .back{
+  position:relative; z-index:3;
+  background-image:none !important; background-color:rgba(12,14,20,.72) !important;
+  border:1px solid rgba(216,169,79,.55) !important; color:#FFE9B8 !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.85); border-radius:10px !important;
+}
+/* ---------- 5) الأزرار المعدنية (٤ حالات) — 9-slice ---------- */
+.btn{
+  background:none !important;
+  border:0 solid transparent !important;
+  border-width:7px 18px !important;
+  border-image:url("../img/kit/btn_normal.webp") 60 150 fill / 7px 18px stretch !important;
+  color:#2a1c05 !important;
+  text-shadow:0 1px 0 rgba(255,246,214,.55);
+  box-shadow:none !important;
+  border-radius:0 !important;
+  padding:0 4px !important;
+}
+.btn.sm,.btn.mini{
+  border-width:5px 12px !important;
+  border-image:url("../img/kit/btn_normal.webp") 60 150 fill / 5px 12px stretch !important;
+  padding:0 2px !important;
+}
+.btn.gold,.btn.green{
+  border-image:url("../img/kit/btn_normal.webp") 60 150 fill / 7px 18px stretch !important;
+  color:#2a1c05 !important;
+}
+.btn.red{
+  border-image:url("../img/kit/btn_pressed.webp") 60 150 fill / 7px 18px stretch !important;
+  color:#FFEFE6 !important; text-shadow:0 1px 2px rgba(40,0,0,.7) !important;
+}
+.btn:active{
+  border-image:url("../img/kit/btn_pressed.webp") 60 150 fill / 7px 18px stretch !important;
+  transform:translateY(1px) !important;
+}
+.btn.locked,.btn[disabled],.btn.off{
+  border-image:none !important;
+  background:linear-gradient(180deg,#242a35 0%,#161a22 52%,#0c0f15 100%) !important;
+  border:1.5px solid rgba(201,162,74,.42) !important;
+  border-radius:10px !important;
+  color:#B9AE97 !important; text-shadow:0 1px 2px rgba(0,0,0,.8) !important;
+  box-shadow:inset 0 1px 0 rgba(255,243,198,.10),0 2px 6px rgba(0,0,0,.45) !important;
+}
+.btn.locked.sm,.btn.sm[disabled],.btn.sm.off,.btn.mini[disabled],.btn.mini.locked{
+  border-image:none !important;
+  background:linear-gradient(180deg,#222833 0%,#14181f 100%) !important;
+  border:1.5px solid rgba(201,162,74,.34) !important;
+  border-radius:9px !important;
+  color:#B9AE97 !important;
+}
+.btn.ghost{
+  border-image:url("../img/kit/btn_locked.webp") 60 150 fill / 7px 18px stretch !important;
+  color:#FFE9B8 !important; text-shadow:0 1px 2px rgba(0,0,0,.75) !important;
+}
+.btn .sic svg{ filter:drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+
+/* ---------- 6) كبسولات الموارد + أيقونات 3D + «+» ---------- */
+.res{
+  background:linear-gradient(180deg,#2e3444 0%,#171b24 46%,#0a0c11 100%) !important;
+  border:1.5px solid #C9A24A !important;
+  border-radius:999px !important;
+  box-shadow:inset 0 1px 0 rgba(255,243,198,.30),inset 0 -2px 6px rgba(0,0,0,.6),0 2px 7px rgba(0,0,0,.5) !important;
+  min-height:clamp(26px,6.4vh,32px) !important;
+  color:#FFF3C6 !important; text-shadow:0 1px 2px rgba(0,0,0,.95);
+  gap:5px !important; padding:0 9px !important; align-items:center; justify-content:center;
+}
+.res::after{
+  content:'+'; font-family:var(--f-ui); font-weight:800; line-height:1;
+  font-size:clamp(11px,2.7vh,14px); color:#2a1c05;
+  width:clamp(13px,3.2vh,17px); height:clamp(13px,3.2vh,17px);
+  display:flex; align-items:center; justify-content:center;
+  background:url("../img/kit/plus_disc.webp") center center / contain no-repeat;
+  flex:0 0 auto;
+}
+.res b{ margin:0; font-size:clamp(10.5px,2.6vh,12.5px); white-space:nowrap; letter-spacing:0; flex:0 0 auto !important; display:block; }
+.res .ric{ width:clamp(13px,3.2vh,17px); height:clamp(13px,3.2vh,17px); flex:0 0 auto; }
+.res .ric{ background-repeat:no-repeat; background-position:center; background-size:contain; }
+.res .ric svg{ display:none; }
+.res[data-res="gold"] .ric{ background-image:url("../img/kit/icon_gold.webp"); }
+.res[data-res="food"] .ric{ background-image:url("../img/kit/icon_food.webp"); }
+.res[data-res="wood"] .ric{ background-image:url("../img/kit/icon_wood.webp"); }
+.res[data-res="stone"] .ric{ background-image:url("../img/kit/icon_stone.webp"); }
+.res[data-res="gems"] .ric,.res[data-res="gem"] .ric{ background-image:url("../img/kit/icon_gems.webp"); }
+.res .plus,.res::after{ content:''; }
+.res b,html[data-look][data-theme="day"] .res b,html[data-look][data-theme="night"] .res b{ color:#FFF3C6 !important; text-shadow:0 1px 2px rgba(0,0,0,.9) !important; }
+
+/* ---------- 7) الشريط السفلي: شريط داكن + بلاطات ---------- */
+#bottombar{
+  background:linear-gradient(180deg,#242832 0%,#12141a 52%,#08090d 100%) !important;
+  border:1.5px solid rgba(216,169,79,.75) !important;
+  border-radius:16px !important;
+  margin:0 6px !important; height:var(--botH) !important; box-sizing:border-box !important;
+  box-shadow:0 -4px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,243,198,.16) !important;
+}
+.nav{
+  background:transparent !important; border:0 !important; border-radius:0 !important;
+  color:#d9c9a4 !important; box-shadow:none !important;
+}
+.nav.on{
+  background:linear-gradient(180deg,rgba(255,219,122,.20),rgba(206,141,26,.10)) !important;
+  color:#FFF3C6 !important;
+  box-shadow:inset 0 2px 0 #FFDB7A !important;
+}
+.nav.on::after{ display:none !important; }
+
+/* ---------- 8) الكروت: كحلي غامق بحدود ذهبية ---------- */
+.card,.qcard,.nbcard,.hcard,.pcard,.setcard,.stagecard,.bosscard,.mcard,.armycard,.repcard,.tile{
+  background:linear-gradient(180deg,rgba(30,31,38,.96),rgba(11,12,16,.97)) !important;
+  border:1px solid rgba(216,169,79,.42) !important;
+  box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,243,198,.07) !important;
+  color:var(--txt);
+}
+.card.gold,.hcard.on,.qcard.ready{
+  border-color:rgba(255,219,122,.75) !important;
+  box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 20px rgba(216,169,79,.14) !important;
+}
+/* ألواح داخل الشيت */
+#sheet{
+  background:linear-gradient(180deg,#1b1e26,#0d0f14) !important;
+  border:1px solid rgba(216,169,79,.45) !important;
+  color:var(--txt);
+}
+#sheetwrap{ background:rgba(3,4,7,.72) !important; }
+
+/* ---------- 9) «جاهز» زمردي لامع ---------- */
+.ready,.chip.ok,.tag.ok,.badge.ok{
+  background:linear-gradient(180deg,#5ff2a8,#17a35e 58%,#0b6b3c) !important;
+  border:1px solid #FFDB7A !important; color:#062d18 !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.35) !important;
+  box-shadow:0 0 12px rgba(63,209,139,.35) !important;
+}
+/* ---------- 10) نصوص مساعدة على الغامق ---------- */
+.tiny,.muted,.sub{ color:var(--dim) !important; }
+
+/* ---------- 10b) الشريط العلوي: أسطح غامقة بدل الورق ---------- */
+#topbar{background:linear-gradient(180deg,#171a21,#0a0b10) !important;border-bottom:1.5px solid rgba(216,169,79,.55) !important}
+.resbar,.stats,.queues{background:none !important;border:0 !important;box-shadow:none !important}
+.resbar{flex:1 1 auto !important;max-width:none !important;min-width:0 !important}
+.res{min-width:0 !important;flex:1 1 0 !important}
+.res>*{flex:0 0 auto !important}
+.res b{overflow:visible !important}
+.stat{
+  background:linear-gradient(180deg,rgba(32,35,44,.96),rgba(12,13,18,.96)) !important;
+  border:1px solid rgba(216,169,79,.5) !important;color:#FFF3C6 !important;border-radius:10px !important;
+}
+.stat b{color:#FFF3C6 !important}
+.lord{background:linear-gradient(180deg,rgba(32,35,44,.96),rgba(12,13,18,.96)) !important;
+  border:1px solid rgba(216,169,79,.5) !important;border-radius:10px !important}
+.lord-name{color:#FFF3C6 !important}
+
+/* ---------- 11) عناوين الأقسام والروابط الخفيفة على الغامق ---------- */
+.sect,.seclabel,.morelink,.more,.hint,.sub,.tiny,.muted,.cap{
+  color:#E4D6B4 !important; text-shadow:0 1px 3px rgba(0,0,0,.85);
+}
+.sect b,.seclabel b{ color:#FFF3C6 !important; }
+.vhead + .sect,.vhead + .seclabel{ color:#F1D49A !important; }
+
+/* ---------- 12) أعمدة/شرائط الجيش والبطاقات الورقية → كحلي ---------- */
+.armycol,.armystrip,.armyhead,.udesc,.alog,.apres,.setcard,.setrow,.helpcard,.howstep,
+.mapcard,.nbcard,.mcard,.repcard,.pcard,.stagecard,.bosscard,.hcard,.qcard,.card{
+  background-image:linear-gradient(180deg,rgba(30,31,38,.96),rgba(11,12,16,.97)) !important;
+  border-color:rgba(216,169,79,.40) !important;
+  color:#f4f2ed !important;
+}
+.armycol,.armystrip,.setcard,.helpcard{border:1px solid rgba(216,169,79,.40) !important}
+.apreset{
+  background-image:url("../img/kit/btn_locked.webp") !important;
+  background-size:100% 100% !important; border:0 !important; color:#FFE9B8 !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.8) !important;
+}
+.apreset.on{
+  background-image:url("../img/kit/btn_normal.webp") !important;
+  color:#2a1c05 !important; text-shadow:0 1px 0 rgba(255,246,214,.5) !important;
+}
+.udesc,.armyhead .t,.alog .r,.setmain .tiny{color:#c9c2b2 !important}
+.armyhead b,.armycol b,.alog b{color:#FFF3C6 !important}
+
+/* ---------- 13) السلايدر الذهبي ---------- */
+input.rng{
+  -webkit-appearance:none; appearance:none; height:24px; background:transparent !important;
+  accent-color:#d8a94f;
+}
+input.rng::-webkit-slider-runnable-track{
+  height:9px; border-radius:999px;
+  background:linear-gradient(180deg,#6b5220,#c9a24a 40%,#8a6526) ;
+  border:1px solid #FFDB7A;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 1px 0 rgba(255,243,198,.25);
+}
+input.rng::-webkit-slider-thumb{
+  -webkit-appearance:none; width:20px; height:20px; margin-top:-6px; border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#fff6d2,#ffdb7a 42%,#c98f1c 74%,#7a5310);
+  border:1.5px solid #FFF3C6;
+  box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.7);
+  cursor:pointer;
+}
+input.rng::-moz-range-track{height:9px;border-radius:999px;background:linear-gradient(180deg,#6b5220,#c9a24a 40%,#8a6526);border:1px solid #FFDB7A}
+input.rng::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff6d2,#ffdb7a 42%,#c98f1c 74%,#7a5310);border:1.5px solid #FFF3C6;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+
+/* ---------- 14) الأزرار الحمراء: أحمر ناري بحدود ذهبية ---------- */
+.btn.red{
+  border-image:none !important; border:1.5px solid #FFDB7A !important; border-radius:11px !important;
+  background:linear-gradient(180deg,#ff7a55 0%,#d0341f 52%,#7d140c 100%) !important;
+  color:#fff4ee !important; text-shadow:0 1px 2px rgba(60,0,0,.85) !important;
+  box-shadow:0 3px 10px rgba(120,20,10,.45),inset 0 1px 0 rgba(255,220,200,.35) !important;
+  padding:0 12px !important;
+}
+
+/* ---------- 15) القوايم: مساحة سفلية عشان آخر كارت مايتقصّش ---------- */
+#view{padding-bottom:calc(var(--botH) * 0.55) !important}
+.hlist,.hgrid,.herolist,.herogrid,.grid,.list{scroll-padding-bottom:calc(var(--botH) + 8px) !important}
+
+/* ---------- 16) الشاشات القصيرة: الكروت تتمدد ---------- */
+@media (max-height:430px){
+  #view>.qcard,#view>.nbcard,#view>.hcard{flex:1 1 auto !important}
+  #view .qcard{padding-top:10px;padding-bottom:10px}
+}
+
+/* ---------- 17) إصلاح تجاوز لمعان city-look على البوردات ---------- */
+html[data-look] :is(.armycol,.armystrip,.setcard,.card,.apres,.qcard,.hcard,.nbcard,.mcard,.stagecard,.bosscard){
+  background-image:linear-gradient(180deg,rgba(32,34,42,.97),rgba(11,12,16,.98)) !important;
+  border-color:rgba(216,169,79,.42) !important;
+  box-shadow:inset 0 1px 0 rgba(255,243,198,.10),0 4px 14px rgba(0,0,0,.45) !important;
+}
+html[data-look] :is(.apreset){
+  background-image:url("../img/kit/btn_locked.webp") !important; background-size:100% 100% !important;
+}
+html[data-look] :is(.apreset.on){ background-image:url("../img/kit/btn_normal.webp") !important }
+
+/* ---------- 18) مساحة سفلية لأي حاوية سكرول ---------- */
+.armywrap,.armyfoot,.alog,.hlist,.hgrid,.herogrid,.qlist,.nbwrap,#view{
+  padding-bottom:calc(var(--botH) * 0.85) !important;
+}
+#view{padding-bottom:calc(var(--botH) * 0.85) !important}
+
+/* ---------- 19) الجذر: متغيرات الطقم تغلب متغيرات city-look ---------- */
+html[data-look][data-theme="day"],html[data-look][data-theme="night"]{
+  --card-a:rgba(32,34,42,.97); --card-b:rgba(11,12,16,.98);
+  --sheet-a:#1c1f27; --sheet-b:#0d0f14;
+  --panel-a:#1b1e26; --panel-b:#101218;
+  --view-a:#12141b; --view-b:#0a0b10;
+  --bar-a:rgba(16,17,23,.97); --bar-b:rgba(8,9,13,.99);
+  --frame-gleam:rgba(255,243,198,.07); --frame-low:rgba(216,169,79,.42);
+  --frame-shadow:rgba(0,0,0,.55); --fillet:rgba(216,169,79,.35);
+  --gold:#d8a94f; --gold-l:#f1d49a; --gold-d:#8a6526;
+  --txt:#f4f2ed; --dim:#a7aeb9; --faint:#79818d;
+  --line:rgba(216,169,79,.42); --line-soft:rgba(255,255,255,.09);
+}
+
+/* ---------- 20) توحيد اللمعة: بوردات الجيش بنفس كحلي الكروت ---------- */
+html[data-look] :is(.armycol,.armystrip,.setcard,.card,.qcard,.hcard,.nbcard,.mcard){
+  background-image:linear-gradient(180deg,rgba(30,31,38,.97),rgba(11,12,16,.98)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,243,198,.06),0 4px 14px rgba(0,0,0,.45) !important;
+}
+:root,html[data-look],html[data-look][data-theme="day"],html[data-look][data-theme="night"]{ --frame-gleam:rgba(255,243,198,.03) }
+
+/* ---------- 21) الشريط السفلي: خط أساس واحد للنشط والغير نشط ---------- */
+#bottombar{padding-bottom:2px !important}
+.nav,.nav.on{border:0 !important; padding:0 !important; align-items:center !important; justify-content:center !important}
+.nav .nl,.nav.on .nl{line-height:1 !important; margin:0 !important; padding:0 !important; display:block}
+.nav .ni,.nav.on .ni{margin:0 !important}
+
+/* ---------- 22) شريط المهمة في المدينة: كحلي بحدود ذهبية وتحته شريط الموارد ---------- */
+#raidbar{
+  background:linear-gradient(180deg,#232732,#0c0e13) !important;
+  border-bottom:1.5px solid rgba(216,169,79,.65) !important;
+  box-shadow:0 3px 10px rgba(0,0,0,.5) !important;
+  color:#FFF3C6 !important; z-index:9 !important;
+}
+#raidbar b{color:#FFDB7A !important}
+#raidbar .btn{transform:scale(.92)}
+
+/* ---------- 23) لافتة «الجيش» بنفس هندسة .vhead بالظبط ---------- */
+#view:has(.armywrap)::before{
+  content:'الجيش';
+  --bw:min(46vw, 340px, calc(15vh * 4.53)); --bh:calc(var(--bw) / 4.53);
+  display:flex; align-items:center; justify-content:center;
+  width:100%; height:calc(var(--bh) + 10px);
+  margin:2px 0 8px; flex:0 0 auto;
+  background-image:url("../img/kit/crown_gold.webp"),url("../img/kit/banner_title.webp");
+  background-position:center calc(50% + 4px - var(--bh) * 0.80), center calc(50% + 4px);
+  background-size:calc(var(--bh) * 1.05) calc(var(--bh) * 0.70), var(--bw) var(--bh);
+  background-repeat:no-repeat,no-repeat;
+  color:#FFF3C6; font-family:var(--f-dis); font-weight:700;
+  font-size:calc(var(--bh) * 0.42); line-height:1.1;
+  padding:8px 0 0; text-shadow:0 1px 2px rgba(60,10,0,.9),0 0 10px rgba(0,0,0,.5);
+}
+
+/* ---------- 24) تصحيح خط أساس أسماء التابات ---------- */
+#bottombar{padding-bottom:0 !important}
+.nav .nl,.nav.on .nl{position:relative !important; top:-1px !important; font-size:clamp(10px,2.6vh,12.5px) !important}
+.nav.on{background-clip:padding-box !important}
+
+/* ---------- 25) أيقونة التاب النشط بنفس مقاس الغير نشط ---------- */
+.nav .ni,.nav.on .ni{width:clamp(19px,4.6vh,25px) !important;height:clamp(19px,4.6vh,25px) !important;transform:none !important;flex:0 0 auto !important}
+.nav,.nav.on{overflow:visible !important}
+
+/* ---------- 26) اسم التاب النشط: النص كان بني غامق على بلاطة غامقة ---------- */
+.nav.on .nl,
+html[data-look][data-theme="day"] .nav.on .nl,
+html[data-look][data-theme="night"] .nav.on .nl{
+  color:#FFF3C6 !important; text-shadow:0 1px 2px rgba(0,0,0,.9) !important; font-weight:800 !important;
+}
+.nav .nl,html[data-look][data-theme="day"] .nav .nl{ color:#E8D9B4 !important }
+
+/* ---------- 27) شاشة الجيش: مساحة تحت + خلفية غامقة زي الباقي ---------- */
+#view:has(.armywrap){
+  background:radial-gradient(120% 62% at 50% 0%,rgba(216,169,79,.13),rgba(216,169,79,0) 62%),
+             linear-gradient(180deg,#12151d 0%,#0c0f15 60%,#080a0f 100%) !important;
+  padding-bottom:calc(var(--botH) + 16px) !important;
+}
+
+
+/* ---------- 28) باج: زر .block كان بيلوّن أعلى الشاشة (بريده absolute بيتثبت على #view) ---------- */
+.btn,button.btn,.btn.block,.btn.green,.btn.gold,.btn.red,.btn.ghost{ position:relative !important }
+.btn::after{ border-radius:inherit !important; }
+
+/* ---------- 29) كارت التشكيل النشط: النص يبان غامق على الذهبي ---------- */
+.apreset.on .apn,.apreset.on .app,.apreset.on .apq,
+html[data-look] .apreset.on .apn,html[data-look] .apreset.on .app,html[data-look] .apreset.on .apq{
+  color:#2a1c05 !important; text-shadow:0 1px 0 rgba(255,246,214,.55) !important;
+}
+.apreset.on .app .sic svg{filter:none !important}
+
+/* ---------- 30) صفوف البحث: الوصف الطويل كان بيتداخل مع الصف اللي بعده ---------- */
+.row.rrow{height:auto !important; min-height:0 !important; align-items:center !important; padding:5px 0 !important}
+.rrow .tiny{line-height:1.3 !important; font-size:11px !important}
+.rrow .ricb{flex:0 0 auto !important}
+.rrow .tiny{unicode-bidi:isolate !important; overflow-wrap:break-word !important}
+
+/* ---------- 31) شريط المهمة في المدينة: كحلي بحدود ذهبية (كان ورق كريمي) ---------- */
+html[data-look] .qline-in,.qline-in,
+html[data-look][data-theme="day"] .qline-in,html[data-look][data-theme="night"] .qline-in{
+  background:linear-gradient(180deg,#161c26 0%,#0b1017 100%) !important;
+  background-image:linear-gradient(180deg,#161c26 0%,#0b1017 100%) !important;
+  background-size:auto !important;
+  border:1px solid rgba(216,169,79,.55) !important;
+  box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,243,198,.10) !important;
+}
+.qline-in .ql-idx,.qline-in .ql-num{color:#E8D9B4 !important;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.qline-in .ql-title{color:#FFF3C6 !important;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+.qline-in .ql-bar{background:rgba(0,0,0,.55) !important;border:1px solid rgba(216,169,79,.35) !important}
+.qline-in .ql-bar i{background:linear-gradient(90deg,#8a5e17,#e8c368,#fff3d0) !important}
+.qline-in .ql-rew{color:#FFE9B8 !important}
+#hint.qline{box-shadow:0 6px 18px rgba(0,0,0,.55) !important}
+
+/* ---------- 32) الزر المقفول: كحلي بحدود ذهبية باهتة، مش فضي لامع ---------- */
+.btn.locked,.btn[disabled],.btn.off{
+  border-image:none !important; border:1px solid rgba(216,169,79,.32) !important;
+  background:linear-gradient(180deg,rgba(30,38,50,.92),rgba(12,16,22,.95)) !important;
+  color:#A79E8B !important; text-shadow:none !important; box-shadow:inset 0 1px 0 rgba(255,243,198,.06) !important;
+}
+
+/* ---------- 33) الزر المقفول: من غير لمعة بيضا، وتكلفة غير كافية تبان ---------- */
+.btn.locked::after,.btn[disabled]::after,.btn.off::after{ display:none !important }
+.cost.bad,.cost .bad,.chip.bad,.rcost.bad{ color:#FF9D8C !important }
+.sh-foot .cost,.sh-foot .chip,.brow .cost{ color:#E8D9B4 !important }
+.sh-foot .cost.bad,.sh-foot .chip.bad{ color:#FF9D8C !important }
+
+/* ---------- 34) التوستات: كحلي بحدود ذهبية بدل الكريمي، وواحد بس في المرة ---------- */
+.toast,.toast.good,.toast.bad,
+html[data-look] .toast{
+  background:linear-gradient(180deg,#1a212c,#0b1017) !important;
+  border:1px solid rgba(216,169,79,.6) !important;
+  color:#FFF3C6 !important; text-shadow:0 1px 2px rgba(0,0,0,.8) !important;
+  box-shadow:0 8px 20px rgba(0,0,0,.6) !important;
+}
+.toast.good{border-color:rgba(216,169,79,.75) !important}
+.toast.bad{border-color:rgba(226,104,90,.75) !important;color:#FFC9BF !important}
+#toasts .toast:nth-last-child(n+2){display:none !important}
+
+.toast{background:#123456 !important}
+
+/* ---------- 35) شاشة النتيجة + أرقام التكلفة + زر الإغلاق ---------- */
+#bres{background:linear-gradient(180deg,rgba(14,18,26,.96),rgba(8,11,16,.98)) !important;backdrop-filter:none !important}
+#bres .tiny,#bres .h2{color:#E8D9B4 !important}
+.sh-foot .row{gap:9px !important;align-items:center !important}
+.sh-foot .btn.ghost{flex:0 0 auto !important;min-width:78px !important}
+.sh-foot .btn.locked,.sh-foot .btn[disabled]{flex:1 1 auto !important}
+.chip.r,.chip.red{color:#FF9D8C !important;border-color:rgba(226,104,90,.55) !important}
+.chip.r *,.chip.red *{color:#FF9D8C !important;-webkit-text-fill-color:#FF9D8C !important}
+.cost.no,.cost.no *{color:#FFA898 !important;-webkit-text-fill-color:#FFA898 !important;font-weight:900 !important}
+.cost{background:rgba(255,255,255,.05) !important;border-color:rgba(216,169,79,.30) !important;color:#E8D9B4 !important}
+
+/* ---------- 36) باليتة غامقة موحّدة في الثيمين (الثيم الليلي كان أزرق فاتح) ---------- */
+html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
+  --view-a:#12141b; --view-b:#0a0b10;
+  --sheet-a:#151a23; --sheet-b:#0b0e14;
+  --card-a:rgba(24,28,37,.97); --card-b:rgba(12,15,21,.98);
+  --panel-a:#1a1f29; --panel-b:#0d1016;
+  --window:#131720; --raised:#1b212b;
+  --txt:#F4EEDF; --dim:#C9C2B2; --faint:#9A948A; --ink:#F4EEDF;
+}
+
+/* ---------- 37) لافتة للشيتات الستة بنفس هندسة .vhead ---------- */
+.sh-head{
+  --bw:min(40vw,290px,calc(12.5vh*4.53)); --bh:calc(var(--bw)/4.53);
+  position:relative; justify-content:center; align-items:center;
+  padding:6px 46px 6px !important; min-height:calc(var(--bh) + 8px);
+  overflow:visible;
+}
+.sh-head>div{
+  position:relative; flex:1 1 auto; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:1px; overflow:visible;
+}
+.sh-head .sh-title{
+  position:relative; z-index:2; margin:0 !important;
+  width:var(--bw); height:var(--bh);
+  display:flex; align-items:center; justify-content:center;
+  background:url("../img/kit/banner_title.webp") center center/100% 100% no-repeat;
+  color:#FFF3C6 !important; font-family:var(--f-dis) !important; font-weight:700 !important;
+  font-size:calc(var(--bh)*0.42) !important; line-height:1.1 !important;
+  text-shadow:0 1px 2px rgba(60,10,0,.9),0 0 10px rgba(0,0,0,.5);
+}
+.sh-head .sh-title::before{
+  content:''; position:absolute; left:50%; top:0;
+  transform:translate(-50%,-72%);
+  width:calc(var(--bh)*1.05); height:calc(var(--bh)*0.70);
+  background:url("../img/kit/crown_gold.webp") center center/contain no-repeat;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); z-index:3; pointer-events:none;
+}
+.sh-head .sh-sub{position:relative; z-index:2; margin:0 !important; font-size:12px !important}
+.sh-head .sh-x{position:absolute; inset-inline-start:10px; top:50%; transform:translateY(-50%); z-index:4}
+
+/* ---------- 38) شريط التقدّم: خلفية غامقة + تعبئة ذهبية (كان إطار فاضي) ---------- */
+.card .bar,.qcard .bar{
+  background:#0a0d13 !important;
+  border:1px solid rgba(201,162,74,.34) !important;
+  border-radius:6px !important; overflow:hidden !important;
+  height:7px !important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.7) !important;
+}
+.card .bar>i,.qcard .bar>i{
+  display:block; height:100%;
+  background:linear-gradient(180deg,#F3CE74 0%,#C89233 55%,#8E5F16 100%) !important;
+  border-radius:5px !important;
+  box-shadow:0 0 6px rgba(240,200,106,.55) !important;
+  min-width:2px;
+}
+
+/* ---------- 39) مساحة تحت شاشة التحضير والمرحلة عشان شريط التنقل ---------- */
+#view.prep{
+  bottom:calc(var(--botH) + 8px) !important;
+  padding-bottom:14px !important;
+}
+#view.prep .btn.block{margin-bottom:0 !important}
+#view.stage{bottom:calc(var(--botH) + 8px) !important;padding-bottom:14px !important}
+
+/* ---------- 40) شاشة التحضير: القيم جنب عناوينها + التشكيل يلفّ ---------- */
+#view.prep .card .row{justify-content:flex-start !important;gap:8px !important;flex-wrap:nowrap !important}
+#view.prep .card .row .sp{flex:0 0 6px !important;min-width:0 !important}
+#view.prep .card .row b,#view.prep .card .row b *{white-space:nowrap}
+#view.prep .card.gold .row b{font-size:16px !important}
+#view.prep .grid3{
+  display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:6px !important;width:100% !important;
+}
+#view.prep .grid3 .tab{
+  min-width:0 !important;width:100% !important;
+  font-size:11px !important;padding:6px 4px !important;line-height:1.25 !important;
+  white-space:normal !important;overflow:visible !important;
+}
+#view.prep .grid3 .tab .tiny{font-size:9.5px !important;line-height:1.2 !important}
+#view.prep .card{overflow:visible !important}
+#view.prep .tiny{white-space:normal !important}
+
+/* ---------- 41) شاشة «لف الموبايل» كحلي وذهبي (كانت كريمي) ---------- */
+@media (orientation:portrait){
+  #rotate{background:radial-gradient(circle at 50% 36%,#1b2331,#080b11 72%) !important;color:#FFF3C6 !important}
+  #rotate .rot-badge{
+    background:radial-gradient(circle at 50% 35%,rgba(255,243,198,.14),rgba(201,162,74,.10)) !important;
+    border:1.5px solid rgba(201,162,74,.60) !important;
+    box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,243,198,.22) !important;
+  }
+  #rotate .rot-badge svg,#rotate .rot-badge svg *{stroke:#E6C67A !important}
+  #rotate .rot-t{color:#FFF3C6 !important;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+  #rotate .rot-s{color:#C9B98F !important}
+}
+
+
+/* ---------- 42) المرحلة: القيم جنب عناوينها + الزر مش فوق الكروت ---------- */
+.stwrap .sbox{
+  flex-direction:row !important;align-items:center !important;
+  justify-content:flex-start !important;gap:7px !important;padding:5px 10px !important;
+}
+.stwrap .sbox span{font-size:11px !important;line-height:1.15 !important}
+.stwrap .sbox b{font-size:13px !important;line-height:1 !important}
+.stwrap{padding-bottom:4px !important}
+.stwrap .stkfoot{
+  position:relative !important;margin-top:auto !important;
+  background:none !important;padding:8px 0 2px !important;z-index:6 !important;
+}
+.stwrap .stkfoot .btn.block{width:100% !important}
+.stwrap .sgrid{gap:5px !important}
+.stwrap .stcard{padding:4px 8px !important}
+
+/* ---------- 43) شاشة المرحلة: المحتوى يطول فالشاشة تتسكرول بدل ما يتقصّ ---------- */
+#view.stage{overflow-y:auto !important;overflow-x:hidden !important}
+.stwrap{height:auto !important;min-height:0 !important}
+.stwrap .stkfoot{margin-top:8px !important}
+
+/* ---------- 44) أيقونات البحث: مربعات فاتحة → كحلي وذهبي ---------- */
+.ricb,[class*="ricb-"]{
+  background:linear-gradient(180deg,#242b37 0%,#141922 60%,#0b0f15 100%) !important;
+  border:1.5px solid rgba(216,169,79,.52) !important;
+  box-shadow:inset 0 1px 0 rgba(255,243,198,.14),0 2px 6px rgba(0,0,0,.45) !important;
+}
+.ricb svg,[class*="ricb-"] svg{
+  filter:invert(1) brightness(1.55) sepia(.55) saturate(2.2) hue-rotate(-8deg) !important;
+}

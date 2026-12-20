@@ -304,12 +304,14 @@ html[data-theme="day"] .btn.locked,html[data-theme="day"] .btn[disabled],html[da
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 
 /* رسائل */
-#toasts{position:absolute;top:calc(var(--topH) + 8px);left:0;right:0;z-index:60;display:flex;flex-direction:column;
+#toasts{position:absolute;top:calc(var(--topH) + 74px);left:0;right:0;z-index:60;display:flex;flex-direction:column;
   align-items:center;gap:6px;pointer-events:none}
-.toast{background:linear-gradient(180deg,var(--sheet-a),var(--sheet-b));border:1px solid var(--line);color:var(--txt);
-  font-size:var(--fs-2);font-weight:700;padding:7px 15px;border-radius:20px;box-shadow:var(--shadow);animation:tin .2s ease}
-.toast.bad{border-color:rgba(226,104,90,.6);color:var(--bad)}
-.toast.good{border-color:rgba(111,208,143,.5);color:var(--good)}
+.toast{background:linear-gradient(180deg,#1a212c,#0b1017);border:1px solid rgba(216,169,79,.6);color:#FFF3C6;
+  font-size:var(--fs-2);font-weight:700;padding:7px 15px;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,.6);animation:tin .2s ease;
+  text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.toast.bad{border-color:rgba(226,104,90,.75);color:#FFC9BF}
+.toast.good{border-color:rgba(216,169,79,.75);color:#FFF3C6}
+#toasts .toast:nth-last-child(n+2){display:none}
 @keyframes tin{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
 
 /* بطاقة مبنى */
@@ -769,8 +771,8 @@ body.battling #topbar,body.battling #bottombar{display:none!important}
 
 /* ===== نهار كامل: مفيش غامق في المعركة ولا التجهيز ولا النتيجة ===== */
 #bres{background:rgba(255,250,238,.72)!important;backdrop-filter:blur(1.5px)}
-#toasts .toast,#toasts>div{background:linear-gradient(180deg,#FFFDF6,#FBF0D8)!important;border:2px solid #E2BD63!important;color:#3A2B10!important;box-shadow:0 4px 12px rgba(90,60,10,.18)!important}
-#toasts .toast *,#toasts>div *{color:#3A2B10!important;-webkit-text-fill-color:#3A2B10!important}
+#toasts .toast,#toasts>div{background:linear-gradient(180deg,#1a212c,#0b1017)!important;border:2px solid rgba(216,169,79,.62)!important;color:#FFF3C6!important;box-shadow:0 8px 20px rgba(0,0,0,.6)!important;text-shadow:0 1px 2px rgba(0,0,0,.85)!important}
+#toasts .toast *,#toasts>div *{color:#FFF3C6!important;-webkit-text-fill-color:#FFF3C6!important}
 /* شاشة التجهيز: التشكيلات في سطر واحد والزر الأساسي ثابت تحت ومش بيتقطع */
 @media (orientation:landscape){
   #view .grid3{grid-template-columns:repeat(6,1fr)!important;gap:5px!important}

@@ -221,8 +221,9 @@ function openStage(i){
   html+='<div class="card stcard" style="margin-top:6px;padding:5px 8px">'+
     '<div class="row" style="align-items:center;gap:5px">'+
     '<span class="sic" style="width:18px;height:18px;flex:none">'+ICONS.hero+'</span>'+
-    '<span style="flex:1;min-width:0;font-weight:800;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+HERO_DEFS[foeId].name+'</span>'+
-    '<span class="tiny" style="font-size:11px;flex:none;color:'+dc+'">صعوبة: <b style="color:'+dc+'">'+dl+'</b></span></div>'+
+    '<span style="flex:0 1 auto;min-width:0;font-weight:800;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+HERO_DEFS[foeId].name+'</span>'+
+    '<span class="chip" style="flex:none;font-size:10.5px;padding:1px 7px;border-color:'+dc+'66;color:'+dc+';font-weight:800">'+dl+'</span>'+
+    '<span class="sp"></span></div>'+
     '<div class="tiny" style="margin-top:3px;line-height:1.55;color:var(--txt)">محتاج '+ar(3)+' نجوم بقوة '+
       '<b class="gold" style="font-size:12px">'+fmtFull(t3)+'</b> عشان تعدّي — '+tip+'</div>'+
     '</div>';
