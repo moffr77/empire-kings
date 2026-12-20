@@ -292,3 +292,34 @@ input.rng::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:
   #view>.qcard,#view>.nbcard,#view>.hcard{flex:1 1 auto !important}
   #view .qcard{padding-top:10px;padding-bottom:10px}
 }
+
+/* ---------- 17) إصلاح تجاوز لمعان city-look على البوردات ---------- */
+html[data-look] :is(.armycol,.armystrip,.setcard,.card,.apres,.qcard,.hcard,.nbcard,.mcard,.stagecard,.bosscard){
+  background-image:linear-gradient(180deg,rgba(32,34,42,.97),rgba(11,12,16,.98)) !important;
+  border-color:rgba(216,169,79,.42) !important;
+  box-shadow:inset 0 1px 0 rgba(255,243,198,.10),0 4px 14px rgba(0,0,0,.45) !important;
+}
+html[data-look] :is(.apreset){
+  background-image:url("../img/kit/btn_locked.webp") !important; background-size:100% 100% !important;
+}
+html[data-look] :is(.apreset.on){ background-image:url("../img/kit/btn_normal.webp") !important }
+
+/* ---------- 18) مساحة سفلية لأي حاوية سكرول ---------- */
+.armywrap,.armyfoot,.alog,.hlist,.hgrid,.herogrid,.qlist,.nbwrap,#view{
+  padding-bottom:calc(var(--botH) * 0.85) !important;
+}
+#view{padding-bottom:calc(var(--botH) * 0.85) !important}
+
+/* ---------- 19) الجذر: متغيرات الطقم تغلب متغيرات city-look ---------- */
+html[data-look][data-theme="day"],html[data-look][data-theme="night"]{
+  --card-a:rgba(32,34,42,.97); --card-b:rgba(11,12,16,.98);
+  --sheet-a:#1c1f27; --sheet-b:#0d0f14;
+  --panel-a:#1b1e26; --panel-b:#101218;
+  --view-a:#12141b; --view-b:#0a0b10;
+  --bar-a:rgba(16,17,23,.97); --bar-b:rgba(8,9,13,.99);
+  --frame-gleam:rgba(255,243,198,.07); --frame-low:rgba(216,169,79,.42);
+  --frame-shadow:rgba(0,0,0,.55); --fillet:rgba(216,169,79,.35);
+  --gold:#d8a94f; --gold-l:#f1d49a; --gold-d:#8a6526;
+  --txt:#f4f2ed; --dim:#a7aeb9; --faint:#79818d;
+  --line:rgba(216,169,79,.42); --line-soft:rgba(255,255,255,.09);
+}
