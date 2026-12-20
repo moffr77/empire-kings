@@ -850,7 +850,7 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 }
 
 /* ---------- 55) شاشة التحميل: أرت + شعار + شريط دهبي ---------- */
-#boot{background:#07080b url(../img/art-splash.png) center/cover no-repeat;gap:14px}
+#boot{background:#07080b url(../img/art-splash.webp) center/cover no-repeat;gap:14px}
 #boot::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(6,5,3,.48),rgba(4,4,6,.82) 76%)}
 #boot>*{position:relative;z-index:2}
 #bootCrest{order:1;width:200px;height:100px;margin-bottom:2px;border-radius:0;
@@ -876,7 +876,7 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 /* ملاحظة: الصفحة بتتكبّر بـ zoom على الشاشات الكبيرة، فالارتفاع المتاح فعليًا
    أقل من vh — عشان كده كل المقاسات هنا بـpx مش vh. */
 #menu{position:fixed;inset:0;z-index:130;display:flex;flex-direction:column;overflow:hidden;
-  background:#07080b url(../img/art-city.png) center/cover no-repeat}
+  background:#07080b url(../img/art-city.webp) center/cover no-repeat}
 #menu::before{content:'';position:absolute;inset:0;
   background:linear-gradient(180deg,rgba(4,4,6,.76),rgba(4,4,6,.36) 44%,rgba(4,4,6,.9))}
 #menu>*{position:relative;z-index:2}
@@ -922,7 +922,7 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 }
 /* ---------- 57) اختيار الصعوبة ---------- */
 #diff{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:12px;
-  background:#07080b url(../img/art-splash.png) center/cover no-repeat}
+  background:#07080b url(../img/art-splash.webp) center/cover no-repeat}
 #diff::before{content:'';position:absolute;inset:0;background:rgba(5,4,3,.84)}
 .df-wrap{position:relative;z-index:2;width:min(96%,660px);max-height:100%;display:flex;flex-direction:column;gap:9px}
 .df-h{font-size:22px;font-weight:900;color:#ffe9b8;text-align:center;
@@ -938,7 +938,7 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 
 /* ---------- 58) الترحيب / التعليم أول مرة ---------- */
 #tut{position:fixed;inset:0;z-index:145;display:flex;align-items:center;justify-content:center;padding:12px;
-  background:#07080b url(../img/art-city.png) center/cover no-repeat}
+  background:#07080b url(../img/art-city.webp) center/cover no-repeat}
 #tut::before{content:'';position:absolute;inset:0;background:rgba(5,4,3,.86)}
 .tu-wrap{position:relative;z-index:2;width:min(96%,520px);max-height:100%;display:flex;flex-direction:column;
   align-items:center;gap:7px;padding:14px 16px 12px;border-radius:18px;text-align:center;

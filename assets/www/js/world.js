@@ -480,7 +480,7 @@ function worldSvg(){
   /* ===== أرض حقيقية: خريطة تضاريس مولّدة ===== */
   s+='<defs><radialGradient id="terrVig" cx=".5" cy=".5" r=".78"><stop offset=".55" stop-color="#0a1206" stop-opacity="0"/><stop offset="1" stop-color="#0a1206" stop-opacity=".55"/></radialGradient>'+
     '<linearGradient id="terrWarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a12" stop-opacity=".28"/><stop offset=".45" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#1a1206" stop-opacity=".34"/></linearGradient></defs>';
-  s+='<image href="img/map/map-terrain.png" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="xMidYMid slice"/>';
+  s+='<image href="img/map/map-terrain.webp" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="xMidYMid slice"/>';
   s+='<rect width="'+W+'" height="'+H+'" fill="#0a1206" opacity=".17"/>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#terrWarm)"/>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#terrVig)"/>';
