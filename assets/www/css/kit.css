@@ -1,0 +1,241 @@
+/* ==========================================================================
+   EMPIRE KINGS — طقم الواجهة الملكي (empire-ui-kit v1)
+   كل العناصر من نفس مصدر الإضاءة. الشكل فقط — لا لوجيك.
+   يُحمّل بعد app.css و city-look.css و royal.css فياخد الأولوية.
+   ========================================================================== */
+
+/* ---------- 1) لوحة الألوان: أسطح كحلية غامقة في الوضعين ---------- */
+/* الوضع النهاري والليلي بيفرقوا في سطوع الخلفية فقط، مش في لون الكروت */
+html[data-theme="day"]{
+  --ink:#0e1015; --ink2:#12141a; --ink3:#171a21;
+  --panel-a:#1b1e26; --panel-b:#101218;
+  --card-a:rgba(30,31,38,.94); --card-b:rgba(11,12,16,.96);
+  --bar-a:rgba(16,17,23,.97); --bar-b:rgba(8,9,13,.99);
+  --view-a:#12141b; --view-b:#0a0b10;
+  --sheet-a:#1c1f27; --sheet-b:#0d0f14;
+  --gold:#d8a94f; --gold-l:#f1d49a; --gold-d:#8a6526; --gold-glow:rgba(216,169,79,.30);
+  --txt:#f4f2ed; --dim:#a7aeb9; --faint:#79818d;
+  --line:rgba(216,169,79,.42); --line-soft:rgba(255,255,255,.09); --line-ink:rgba(0,0,0,.5);
+  --good:#3fd18b; --bad:#e2685a; --warn:#e8a93f; --info:#6ea8e8;
+  --good-bg:rgba(63,209,139,.12); --bad-bg:rgba(226,104,90,.12);
+}
+
+/* ---------- 2) الخلفية المرسومة ورا كل شاشة ---------- */
+#stage{
+  background-image:
+    linear-gradient(180deg,rgba(7,9,14,.62) 0%,rgba(7,9,14,.34) 38%,rgba(7,9,14,.72) 100%),
+    url("../img/kit/bg_castle.webp");
+  background-size:cover,cover;
+  background-position:center 42%,center 42%;
+  background-repeat:no-repeat,no-repeat;
+}
+#view{
+  background:linear-gradient(180deg,rgba(10,12,18,.60) 0%,rgba(9,10,15,.74) 55%,rgba(7,8,12,.88) 100%) !important;
+}
+html[data-theme="day"] #stage{
+  background-image:
+    linear-gradient(180deg,rgba(7,9,14,.50) 0%,rgba(7,9,14,.24) 38%,rgba(7,9,14,.62) 100%),
+    url("../img/kit/bg_castle.webp");
+}
+
+/* ---------- 3) الإطار الذهبي المزخرف حوالين الشاشة (9-slice) ---------- */
+:root{--fr:clamp(13px,2.4vw,24px)}
+#app{inset:var(--fr) !important}
+#goldframe{
+  position:fixed; inset:0; z-index:400; pointer-events:none;
+  border-style:solid; border-color:transparent; border-width:0;
+  border-image:url("../img/kit/frame_9slice.webp") 260 fill / var(--fr) stretch;
+  filter:drop-shadow(0 0 10px rgba(0,0,0,.55));
+}
+
+/* ---------- 4) اللافتة الحمراء بنسبتها الأصلية + التاج فوقها ---------- */
+.vhead{
+  --bw:min(46vw, 340px, calc(15vh * 4.53)); --bh:calc(var(--bw) / 4.53);
+  position:relative; display:flex; align-items:center; gap:8px;
+  height:auto !important; min-height:calc(var(--bh) + 10px) !important;
+  background:none !important; border:0 !important; box-shadow:none !important;
+  border-radius:0 !important; padding:0 !important; margin:2px 0 8px !important;
+  overflow:visible;
+}
+.vhead::after{
+  content:''; position:absolute; left:50%; right:auto; top:calc(50% + 4px);
+  transform:translate(-50%,-50%);
+  width:var(--bw); height:var(--bh);
+  background:url("../img/kit/banner_title.webp") center center / 100% 100% no-repeat;
+  z-index:0; pointer-events:none;
+}
+.vhead::before{
+  content:''; position:absolute; left:50%; right:auto;
+  top:calc(50% + 4px - var(--bh) / 2 - var(--bh) * 0.30);
+  transform:translate(-50%,-50%);
+  width:calc(var(--bh) * 1.05); height:calc(var(--bh) * 0.70);
+  background:url("../img/kit/crown_gold.webp") center center / contain no-repeat;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));
+  z-index:2; pointer-events:none;
+}
+.vhead h2{
+  position:absolute; left:50%; top:calc(50% + 4px); transform:translate(-50%,-50%);
+  width:var(--bw); z-index:3; text-align:center; margin:0 !important;
+  color:#FFF3C6 !important; font-size:calc(var(--bh) * 0.42) !important; line-height:1.1;
+  text-shadow:0 1px 2px rgba(60,10,0,.9),0 0 10px rgba(0,0,0,.5);
+}
+.vhead .btn,.vhead .chip,.vhead .tag,.vhead .back{
+  position:relative; z-index:3;
+  background-image:none !important; background-color:rgba(12,14,20,.72) !important;
+  border:1px solid rgba(216,169,79,.55) !important; color:#FFE9B8 !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.85); border-radius:10px !important;
+}
+/* ---------- 5) الأزرار المعدنية (٤ حالات) — 9-slice ---------- */
+.btn{
+  background:none !important;
+  border:0 solid transparent !important;
+  border-width:7px 18px !important;
+  border-image:url("../img/kit/btn_normal.webp") 60 150 fill / 7px 18px stretch !important;
+  color:#2a1c05 !important;
+  text-shadow:0 1px 0 rgba(255,246,214,.55);
+  box-shadow:none !important;
+  border-radius:0 !important;
+  padding:0 4px !important;
+}
+.btn.sm,.btn.mini{
+  border-width:5px 12px !important;
+  border-image:url("../img/kit/btn_normal.webp") 60 150 fill / 5px 12px stretch !important;
+  padding:0 2px !important;
+}
+.btn.gold,.btn.green{
+  border-image:url("../img/kit/btn_normal.webp") 60 150 fill / 7px 18px stretch !important;
+  color:#2a1c05 !important;
+}
+.btn.red{
+  border-image:url("../img/kit/btn_pressed.webp") 60 150 fill / 7px 18px stretch !important;
+  color:#FFEFE6 !important; text-shadow:0 1px 2px rgba(40,0,0,.7) !important;
+}
+.btn:active{
+  border-image:url("../img/kit/btn_pressed.webp") 60 150 fill / 7px 18px stretch !important;
+  transform:translateY(1px) !important;
+}
+.btn.locked,.btn[disabled],.btn.off{
+  border-image:url("../img/kit/btn_locked_silver.webp") 60 150 fill / 7px 18px stretch !important;
+  color:#23242a !important; text-shadow:0 1px 0 rgba(255,255,255,.6) !important;
+}
+.btn.locked.sm,.btn.sm[disabled],.btn.sm.off,.btn.mini[disabled],.btn.mini.locked{
+  border-image:url("../img/kit/btn_locked_silver.webp") 60 150 fill / 5px 12px stretch !important;
+}
+.btn.ghost{
+  border-image:url("../img/kit/btn_locked.webp") 60 150 fill / 7px 18px stretch !important;
+  color:#FFE9B8 !important; text-shadow:0 1px 2px rgba(0,0,0,.75) !important;
+}
+.btn .sic svg{ filter:drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+
+/* ---------- 6) كبسولات الموارد + أيقونات 3D + «+» ---------- */
+.res{
+  background:none !important;
+  border:0 solid transparent !important;
+  border-width:13px 15px !important;
+  border-image:url("../img/kit/capsule_resource.webp") 40 52 fill / 13px 15px stretch !important;
+  box-shadow:none !important; border-radius:0 !important;
+  min-height:clamp(32px,7.4vh,38px) !important;
+  color:#FFF3C6 !important; text-shadow:0 1px 2px rgba(0,0,0,.9);
+  gap:4px !important; padding:0 1px !important; align-items:center; justify-content:center;
+}
+.res b{ margin-inline-start:2px; font-size:clamp(10px,2.6vh,12px); white-space:nowrap; letter-spacing:0; }
+.res .ric{ width:clamp(12px,3vh,16px); height:clamp(12px,3vh,16px); flex:0 0 auto; }
+.res .ric{ background-repeat:no-repeat; background-position:center; background-size:contain; }
+.res .ric svg{ display:none; }
+.res[data-res="gold"] .ric{ background-image:url("../img/kit/icon_gold.webp"); }
+.res[data-res="food"] .ric{ background-image:url("../img/kit/icon_food.webp"); }
+.res[data-res="wood"] .ric{ background-image:url("../img/kit/icon_wood.webp"); }
+.res[data-res="stone"] .ric{ background-image:url("../img/kit/icon_stone.webp"); }
+.res[data-res="gems"] .ric,.res[data-res="gem"] .ric{ background-image:url("../img/kit/icon_gems.webp"); }
+.res .plus,.res::after{ content:''; }
+.res b{ color:#FFF3C6; }
+
+/* ---------- 7) الشريط السفلي: شريط داكن + بلاطات ---------- */
+#bottombar{
+  background:linear-gradient(180deg,#242832 0%,#12141a 52%,#08090d 100%) !important;
+  border:1.5px solid rgba(216,169,79,.75) !important;
+  border-radius:16px !important;
+  margin:0 6px !important; height:var(--botH) !important; box-sizing:border-box !important;
+  box-shadow:0 -4px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,243,198,.16) !important;
+}
+.nav{
+  background:transparent !important; border:0 !important; border-radius:0 !important;
+  color:#d9c9a4 !important; box-shadow:none !important;
+}
+.nav.on{
+  background:linear-gradient(180deg,rgba(255,219,122,.20),rgba(206,141,26,.10)) !important;
+  color:#FFF3C6 !important;
+  box-shadow:inset 0 2px 0 #FFDB7A !important;
+}
+.nav.on::after{ display:none !important; }
+
+/* ---------- 8) الكروت: كحلي غامق بحدود ذهبية ---------- */
+.card,.qcard,.nbcard,.hcard,.pcard,.setcard,.stagecard,.bosscard,.mcard,.armycard,.repcard,.tile{
+  background:linear-gradient(180deg,rgba(30,31,38,.96),rgba(11,12,16,.97)) !important;
+  border:1px solid rgba(216,169,79,.42) !important;
+  box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,243,198,.07) !important;
+  color:var(--txt);
+}
+.card.gold,.hcard.on,.qcard.ready{
+  border-color:rgba(255,219,122,.75) !important;
+  box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 20px rgba(216,169,79,.14) !important;
+}
+/* ألواح داخل الشيت */
+#sheet{
+  background:linear-gradient(180deg,#1b1e26,#0d0f14) !important;
+  border:1px solid rgba(216,169,79,.45) !important;
+  color:var(--txt);
+}
+#sheetwrap{ background:rgba(3,4,7,.72) !important; }
+
+/* ---------- 9) «جاهز» زمردي لامع ---------- */
+.ready,.chip.ok,.tag.ok,.badge.ok{
+  background:linear-gradient(180deg,#5ff2a8,#17a35e 58%,#0b6b3c) !important;
+  border:1px solid #FFDB7A !important; color:#062d18 !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.35) !important;
+  box-shadow:0 0 12px rgba(63,209,139,.35) !important;
+}
+/* ---------- 10) نصوص مساعدة على الغامق ---------- */
+.tiny,.muted,.sub{ color:var(--dim) !important; }
+
+/* ---------- 10b) الشريط العلوي: أسطح غامقة بدل الورق ---------- */
+#topbar{background:linear-gradient(180deg,#171a21,#0a0b10) !important;border-bottom:1.5px solid rgba(216,169,79,.55) !important}
+.resbar,.stats,.queues{background:none !important;border:0 !important;box-shadow:none !important}
+.resbar{flex:1 1 auto !important;max-width:none !important;min-width:0 !important}
+.res{min-width:0 !important;flex:1 1 0 !important}
+.res b{overflow:visible !important}
+.stat{
+  background:linear-gradient(180deg,rgba(32,35,44,.96),rgba(12,13,18,.96)) !important;
+  border:1px solid rgba(216,169,79,.5) !important;color:#FFF3C6 !important;border-radius:10px !important;
+}
+.stat b{color:#FFF3C6 !important}
+.lord{background:linear-gradient(180deg,rgba(32,35,44,.96),rgba(12,13,18,.96)) !important;
+  border:1px solid rgba(216,169,79,.5) !important;border-radius:10px !important}
+.lord-name{color:#FFF3C6 !important}
+
+/* ---------- 11) عناوين الأقسام والروابط الخفيفة على الغامق ---------- */
+.sect,.seclabel,.morelink,.more,.hint,.sub,.tiny,.muted,.cap{
+  color:#E4D6B4 !important; text-shadow:0 1px 3px rgba(0,0,0,.85);
+}
+.sect b,.seclabel b{ color:#FFF3C6 !important; }
+.vhead + .sect,.vhead + .seclabel{ color:#F1D49A !important; }
+
+/* ---------- 12) أعمدة/شرائط الجيش والبطاقات الورقية → كحلي ---------- */
+.armycol,.armystrip,.armyhead,.udesc,.alog,.apres,.setcard,.setrow,.helpcard,.howstep,
+.mapcard,.nbcard,.mcard,.repcard,.pcard,.stagecard,.bosscard,.hcard,.qcard,.card{
+  background-image:linear-gradient(180deg,rgba(30,31,38,.96),rgba(11,12,16,.97)) !important;
+  border-color:rgba(216,169,79,.40) !important;
+  color:#f4f2ed !important;
+}
+.armycol,.armystrip,.setcard,.helpcard{border:1px solid rgba(216,169,79,.40) !important}
+.apreset{
+  background-image:url("../img/kit/btn_locked.webp") !important;
+  background-size:100% 100% !important; border:0 !important; color:#FFE9B8 !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.8) !important;
+}
+.apreset.on{
+  background-image:url("../img/kit/btn_normal.webp") !important;
+  color:#2a1c05 !important; text-shadow:0 1px 0 rgba(255,246,214,.5) !important;
+}
+.udesc,.armyhead .t,.alog .r,.setmain .tiny{color:#c9c2b2 !important}
+.armyhead b,.armycol b,.alog b{color:#FFF3C6 !important}
