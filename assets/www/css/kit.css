@@ -871,3 +871,66 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
   .boot-sub{font-size:18px}
   .boot-name{font-size:11px}
 }
+
+/* ---------- 56) القائمة الرئيسية ---------- */
+/* ملاحظة: الصفحة بتتكبّر بـ zoom على الشاشات الكبيرة، فالارتفاع المتاح فعليًا
+   أقل من vh — عشان كده كل المقاسات هنا بـpx مش vh. */
+#menu{position:fixed;inset:0;z-index:130;display:flex;flex-direction:column;overflow:hidden;
+  background:#07080b url(../img/art-city.png) center/cover no-repeat}
+#menu::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(4,4,6,.76),rgba(4,4,6,.36) 44%,rgba(4,4,6,.9))}
+#menu>*{position:relative;z-index:2}
+.mn-top{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;padding:13px 12px 0;flex:0 0 auto}
+.mn-res{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;
+  background:rgba(10,8,4,.72);border:1px solid rgba(216,169,79,.34);font-size:11px;font-weight:800;color:#f6e7c4}
+.mn-res svg{width:13px;height:13px}
+.mn-res b{font-weight:800;color:#ffe9b8}
+.mn-mid{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;padding:4px 10px 8px;min-height:0;overflow:auto}
+.mn-crest{height:72px;width:auto;flex:0 0 auto;filter:drop-shadow(0 8px 20px rgba(0,0,0,.85))}
+.mn-name{font-size:23px;font-weight:900;color:#ffe9b8;line-height:1.2;
+  text-shadow:0 2px 0 #6b4a12,0 5px 16px rgba(0,0,0,.95)}
+.mn-sub{font-size:8px;letter-spacing:2.6px;text-indent:2.6px;color:#e8cf9a;opacity:.85;margin-top:-2px}
+.mn-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  width:min(96%,520px);margin-top:6px;flex:0 0 auto}
+.mn-btn{direction:rtl;display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:11px;
+  text-align:right;min-height:42px;
+  background:linear-gradient(180deg,rgba(40,32,19,.94),rgba(17,13,8,.97));
+  border:1px solid rgba(216,169,79,.4);box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,236,190,.12)}
+.mn-ic{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:9px;
+  background:radial-gradient(circle at 40% 30%,rgba(255,236,190,.22),rgba(120,90,40,.16));
+  border:1px solid rgba(216,169,79,.35)}
+.mn-ic svg{width:17px;height:17px}
+.mn-tx{display:flex;flex-direction:column;gap:0;min-width:0;flex:1}
+.mn-tx b{font-size:12.5px;color:#ffe9b8;line-height:1.25}
+.mn-tx span{font-size:9.5px;color:#c9b48a;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn-btn:active{transform:translateY(1px)}
+.mn-btn.wide{grid-column:1/-1}
+.mn-btn.play{background:linear-gradient(180deg,#f8db95,#d8a94f 52%,#a9741f);border-color:#ffe6ad;
+  box-shadow:0 6px 20px rgba(216,169,79,.35),inset 0 1px 0 #fff6de;min-height:46px}
+.mn-btn.play b{color:#2a1a06;font-size:15px}
+.mn-btn.play span{color:#4a3210}
+.mn-btn.play .mn-ic{background:rgba(255,246,222,.35);border-color:rgba(90,60,10,.35)}
+@media(max-height:420px){
+  .mn-crest{height:46px}
+  .mn-name{font-size:19px}
+  .mn-btns{gap:5px}
+  .mn-btn{min-height:38px;padding:5px 8px}
+  .mn-tx b{font-size:11.5px}.mn-tx span{font-size:9px}
+  .mn-btn.play{min-height:40px}
+}
+/* ---------- 57) اختيار الصعوبة ---------- */
+#diff{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:12px;
+  background:#07080b url(../img/art-splash.png) center/cover no-repeat}
+#diff::before{content:'';position:absolute;inset:0;background:rgba(5,4,3,.84)}
+.df-wrap{position:relative;z-index:2;width:min(96%,660px);max-height:100%;display:flex;flex-direction:column;gap:9px}
+.df-h{font-size:22px;font-weight:900;color:#ffe9b8;text-align:center;
+  text-shadow:0 2px 0 #6b4a12,0 5px 16px #000}
+.df-s{font-size:12px;color:#cbb68d;text-align:center;line-height:1.55}
+.df-list{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:2px}
+.df-card{direction:rtl;display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:13px;text-align:right;
+  background:linear-gradient(180deg,rgba(36,29,17,.95),rgba(15,12,8,.97));
+  border:1px solid rgba(216,169,79,.34);box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.df-card b{font-size:14px;color:#ffe9b8}
+.df-card .tiny{font-size:11px;color:#c9b48a;line-height:1.5;display:block;margin-top:2px}
+.df-go{flex:0 0 auto;min-width:74px}

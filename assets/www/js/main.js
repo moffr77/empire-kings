@@ -13,6 +13,7 @@ function splash(){
     if(el.classList.contains('out'))return;
     el.classList.add('out');
     setTimeout(()=>{el.classList.add('hidden');el.classList.remove('out');},450);
+    setTimeout(()=>{if(typeof afterSplash==='function')afterSplash();},430);
   };
   const b=Q('#spStart');
   if(b)b.onclick=go;
@@ -22,6 +23,7 @@ function splash(){
 function boot(){
   const had=load();
   if(!had)S=freshState();
+  if(had&&!S.diff){S.diff='normal';S.diffApplied=1;S.diffChosen=1;}
   initHeroes();
   if(!S.quests)S.quests={};
   if(typeof rollDaily==='function')rollDaily();
@@ -114,3 +116,87 @@ window.__T={
 };
 
 document.addEventListener('DOMContentLoaded',boot);
+
+/* ===== القائمة الرئيسية + اختيار الصعوبة ===== */
+const DIFFS={
+  easy:{ar:'سهل',tag:'تبني بهدوء وتتعلّم من غير ضغط',mul:.72,loot:1.2,res:1.35,
+        note:'جيرانك أضعف ٢٨٪ · تبدأ بموارد أكتر ٣٥٪'},
+  normal:{ar:'عادي',tag:'التوازن اللي اللعبة متصممة عليه',mul:1,loot:1,res:1,
+        note:'جيرانك ومواردك زي ما هما'},
+  hard:{ar:'صعب',tag:'للي فاهم اللعبة وعايز تهديد حقيقي',mul:1.3,loot:.95,res:.8,
+        note:'جيرانك أقوى ٣٠٪ · تبدأ بموارد أقل ٢٠٪'}
+};
+const DIFF_IC={easy:'shield',normal:'swords',hard:'flame'};
+function diffDef(){return DIFFS[S.diff]||DIFFS.normal;}
+function applyDiff(){
+  if(S.diffApplied)return;
+  const d=diffDef();
+  (S.nb||[]).forEach(n=>{
+    n.might=Math.round(n.might*d.mul);n.wallHp=Math.round(n.wallHp*d.mul);
+    n.traps=Math.round(n.traps*d.mul);
+    Object.keys(n.loot||{}).forEach(k=>{n.loot[k]=Math.round(n.loot[k]*d.loot);});
+  });
+  RESK.forEach(k=>{S.res[k]=Math.round(S.res[k]*d.res);});
+  S.diffApplied=1;
+}
+const MENU_BTNS=[
+  {id:'play',ic:'castle',ar:'العب',sub:'ادخل مدينتك وكمّل بنيانك',wide:1,play:1},
+  {id:'army',ic:'helmet',ar:'الجيش',sub:'درّب جنودك'},
+  {id:'heroes',ic:'hero',ar:'الأبطال',sub:'قوّي أبطالك'},
+  {id:'nb',ic:'map',ar:'الخريطة',sub:'اغزُ جيرانك'},
+  {id:'quests',ic:'check',ar:'المهام',sub:'مكافآت جواهر'},
+  {id:'more',ic:'gear',ar:'المزيد',sub:'تقارير وإحصائيات'},
+  {id:'settings',ic:'crown',ar:'الإعدادات',sub:'صوت ومظهر ونسخة'}
+];
+function renderMenu(){
+  const top=Q('#mnTop');
+  if(top){
+    let h=RESK.map(k=>'<div class="mn-res">'+icon(k,'ric')+'<b>'+fmtFull(Math.floor(S.res[k]||0))+'</b></div>').join('');
+    h+='<div class="mn-res">'+icon('gem','ric')+'<b>'+fmtFull(S.gems||0)+'</b></div>';
+    top.innerHTML=h;
+  }
+  const bq=Q('#mnBtns');
+  if(bq)bq.innerHTML=MENU_BTNS.map(b=>'<button class="mn-btn'+(b.wide?' wide':'')+(b.play?' play':'')+'" data-mn="'+b.id+'">'+
+    '<span class="mn-ic">'+icon(b.ic,'sic')+'</span>'+
+    '<span class="mn-tx"><b>'+b.ar+'</b><span>'+b.sub+'</span></span></button>').join('');
+  QA('[data-mn]').forEach(b=>b.onclick=()=>menuGo(b.dataset.mn));
+  if(typeof hydrateIcons==='function')hydrateIcons(Q('#menu'));
+}
+function showMenu(){
+  renderMenu();
+  const d=Q('#diff');if(d)d.classList.add('hidden');
+  const m=Q('#menu');if(m)m.classList.remove('hidden');
+  if(typeof sfx==='function')sfx('tap');
+}
+function menuGo(id){
+  const m=Q('#menu');if(m)m.classList.add('hidden');
+  if(id==='play')return;
+  if(id==='quests')return openQuests();
+  if(id==='settings')return openSettings();
+  navTo(id);
+}
+function showDiff(){
+  const m=Q('#menu');if(m)m.classList.add('hidden');
+  const L=Q('#dfList');
+  if(L)L.innerHTML=Object.keys(DIFFS).map(k=>{const d=DIFFS[k];
+    return '<div class="df-card"><span class="mn-ic">'+icon(DIFF_IC[k],'sic')+'</span>'+
+      '<span class="mn-tx"><b>'+d.ar+'</b><span class="tiny">'+d.tag+'<br>'+d.note+'</span></span>'+
+      '<button class="btn gold df-go" data-df="'+k+'">اختيار</button></div>';}).join('');
+  QA('[data-df]').forEach(b=>b.onclick=()=>pickDiff(b.dataset.df));
+  if(typeof hydrateIcons==='function')hydrateIcons(Q('#diff'));
+  const e=Q('#diff');if(e)e.classList.remove('hidden');
+}
+function pickDiff(id){
+  S.diff=DIFFS[id]?id:'normal';
+  if(!S.nb||!S.nb.length)S.nb=freshNeighbors();
+  S.diffApplied=0;
+  applyDiff();
+  S.diffChosen=1;
+  save();
+  if(typeof renderAll==='function')renderAll();
+  showMenu();
+}
+function afterSplash(){
+  if(location.search.indexOf('test=1')>=0||location.search.indexOf('nosplash=1')>=0)return;
+  if(!S.diffChosen)showDiff();else showMenu();
+}

@@ -364,6 +364,9 @@ function openSettings(){
       '<b class="gold">'+ar(vol)+'٪</b></div></div>';
   html+='<div class="setrow"><div class="setmain"><b>'+icon('scroll','sic')+'الحفظ تلقائي</b></div>'+
     '<div class="setctl"><span class="chip g">'+icon('check','sic')+'بعد كل خطوة</span></div></div>';
+  html+='<div class="setrow"><div class="setmain"><b>'+icon('castle','sic')+'القائمة الرئيسية</b>'+
+    '<span class="tiny">ارجع لشاشة البداية من غير ما تسيب تقدمك.</span></div>'+
+    '<div class="setctl"><button class="btn sm gold" id="toMenu">'+icon('castle','sic')+' القائمة</button></div></div>';
   html+='<div class="setrow danger"><div class="setmain"><b>'+icon('trash','sic')+'بدء لعبة جديدة</b></div>'+
     '<div class="setctl"><button class="btn sm red" id="reset">'+icon('trash','sic')+' مسح وبدء جديد</button></div></div>';
   html+='</div>';
@@ -388,9 +391,12 @@ function openSettings(){
     sv.oninput=()=>{S.sound.vol=(+sv.value)/100;const n=sv.parentNode.querySelector('b.num');if(n)n.textContent=ar(+sv.value)+'٪';};
     sv.onchange=()=>{save();sfx('tap');};
   }
+  const tm=Q('#toMenu');
+  if(tm)tm.onclick=()=>{closeView();showMenu();};
   Q('#reset').onclick=()=>{
     if(!confirm('متأكد؟ ده هيمسح كل التقدم.'))return;
-    resetSave();S=freshState();initHeroes();save();renderAll();closeView();toast('لعبة جديدة','good');
+    resetSave();S=freshState();initHeroes();S.diffChosen=0;S.diffApplied=0;save();renderAll();closeView();
+    if(typeof showDiff==='function')showDiff();
   };
 }
 
