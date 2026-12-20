@@ -40,6 +40,8 @@ function renderView(html, refresh=null){
   const v=Q('#view');
   v.classList.remove('hidden');
   v.classList.remove('prep');
+  v.classList.remove('mapview');
+  v.classList.remove('rview');
   Q('#stage').classList.add('view-on');
   v.scrollTop=0;
   v.innerHTML=html;

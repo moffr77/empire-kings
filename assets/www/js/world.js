@@ -1,6 +1,6 @@
 /* ===== EMPIRE KINGS — خريطة العالم ===== */
 'use strict';
-const MAPW=2400,MAPH=1500;
+const MAPW=1600,MAPH=720;
 const SPOT_TYPES={
   castle:{ar:'قلعة',col:'#b93a28',ic:'castle'},
   village:{ar:'قرية',col:'#c9a24a',ic:'hut'},
@@ -47,7 +47,7 @@ function worldUpgrade5(){
 function worldInit(){
   if(S.world&&S.world.length){
     if((S.worldV||0)<5){worldUpgrade5();}
-    if(S.worldV===5)return;
+    if(S.worldV>=6)return;
   }
   let seed=1337;
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
@@ -57,6 +57,49 @@ function worldInit(){
   const cl=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
   const lootOf=pw=>({food:Math.round(pw*1.0),wood:Math.round(pw*0.85),stone:Math.round(pw*0.7),ore:Math.round(pw*0.45),gold:Math.round(pw*0.2)});
   const nameFor=(type,i)=>(SPOT_NAMES[type]||['موقع'])[i%((SPOT_NAMES[type]||['موقع']).length)];
+  const FIXED_SITES=[
+    {biome:'snow',x:150,y:95,type:'castle',name:'حصن الصقيع'},
+    {biome:'snow',x:300,y:150,type:'village',name:'قرية الثلج'},
+    {biome:'snow',x:430,y:85,type:'monster',name:'قمة الجليد'},
+    {biome:'snow',x:240,y:235,type:'ruin',name:'أطلال المتجمد'},
+    {biome:'forest',x:120,y:335,type:'forest',name:'غابة السن'},
+    {biome:'forest',x:250,y:405,type:'village',name:'قرية النهر'},
+    {biome:'forest',x:380,y:300,type:'mine',name:'منجم الغابة'},
+    {biome:'forest',x:520,y:245,type:'monster',name:'تين الجبل'},
+    {biome:'forest',x:640,y:360,type:'village',name:'دير الغابة'},
+    {biome:'forest',x:700,y:185,type:'neutral',name:'مخيم الحطابين'},
+    {biome:'volcano',x:1250,y:85,type:'castle',name:'قلعة الرماد'},
+    {biome:'volcano',x:1400,y:150,type:'monster',name:'فوهة اللهب'},
+    {biome:'volcano',x:1500,y:65,type:'tower',name:'برج النار'},
+    {biome:'desert',x:1380,y:300,type:'village',name:'قرية الواحة'},
+    {biome:'desert',x:1500,y:380,type:'ruin',name:'أطلال الرمال'},
+    {biome:'desert',x:1300,y:455,type:'neutral',name:'خان القوافل'},
+    {biome:'desert',x:1450,y:525,type:'mine',name:'بير السبعة'},
+    {biome:'coast',x:100,y:560,type:'castle',name:'ميناء اللؤلؤ'},
+    {biome:'coast',x:235,y:640,type:'village',name:'جزيرة النور'},
+    {biome:'coast',x:360,y:590,type:'neutral',name:'ساحل المراكب'},
+    {biome:'hills',x:800,y:265,type:'castle',name:'حصن التل'},
+    {biome:'hills',x:900,y:405,type:'village',name:'تلال الذهب'},
+    {biome:'hills',x:1000,y:300,type:'monster',name:'كهف الصدى'},
+    {biome:'hills',x:1080,y:485,type:'ruin',name:'معبد الحجر'}
+  ];
+  /* ===== ٢٤ موقع ثابت على شبكة ١٦٠٠×٧٢٠ متوزعين على البيئات ===== */
+  if((S.worldV||0)<6){
+    const home0={x:880,y:210};
+    const spots0=[];
+    let id0=0;
+    FIXED_SITES.forEach(f=>{
+      const pw0=f.type==='castle'?9000:f.type==='monster'?6000:f.type==='mine'?4200:3000;
+      spots0.push({id:id0++,type:f.type,name:f.name,x:f.x,y:f.y,lv:Math.max(1,Math.round(pw0/700)),power:pw0,loot:lootOf(pw0),taken:false,biome:f.biome});
+    });
+    const byD0=spots0.slice().sort((a,b)=>Math.hypot(a.x-home0.x,a.y-home0.y)-Math.hypot(b.x-home0.x,b.y-home0.y));
+    byD0.forEach((sp,i)=>{const pw0=Math.round(850*Math.pow(1.09,i));sp.power=pw0;sp.lv=Math.max(1,Math.round(pw0/700));sp.loot=lootOf(pw0);});
+    S.world=spots0;S.marches=[];S.home=home0;
+    const best0=spots0.slice().sort((a,b)=>b.power-a.power)[0];
+    if(best0){best0.chief=true;}
+    S.worldV=6;save();
+    return;
+  }
   const rings=[
     {n:4,d0:220,d1:380,pw:[550,900],types:['monster','monster','village']},
     {n:5,d0:430,d1:650,pw:[1300,2300],types:['village','monster','castle']},
@@ -179,13 +222,13 @@ function openWorld(){setNav("nb");
     html+='<div class="card" style="margin-top:6px"><div class="row"><b style="font-size:11.5px">جيوش في الطريق</b><span class="sp"></span><span class="tiny">'+ar(S.marches.length)+'</span></div>';
     S.marches.forEach((m,i)=>{
       const left=(m.arrive-now())/1000;
-      html+='<div class="row" style="margin-top:4px">'+icon('sword','sic')+'<span style="font-size:11px">'+m.name+'</span><span class="sp"></span><b class="gold">'+fmtT(left)+'</b></div>';
+      html+='<div class="row mrow" style="margin-top:4px">'+icon('sword','sic')+'<span class="mname" style="font-size:11px">'+m.name+'</span><span class="sp"></span><b class="gold" style="white-space:nowrap">'+fmtT(left)+'</b></div>';
     });
     html+='</div>';
   }
   renderView(html);
   {const v=Q('#view'),sh=Q('#scrollhint');
-   if(v){v.classList.remove('hasmore');v.style.paddingBottom='0px';}
+   if(v){v.classList.remove('hasmore');v.classList.add('mapview');v.style.paddingBottom='0px';}
    if(sh)sh.classList.add('hidden');}
   const wrap=Q('#mapwrap'),inner=Q('#mapinner');
   let sc=0.42,tx=0,ty=0;
@@ -211,7 +254,7 @@ function openWorld(){setNav("nb");
       const lw=(+g.dataset.w)*sc, lh=(+g.dataset.h)*sc;
       const cx0=tx+(sx+(+g.dataset.lx))*sc, cy0=ty+(sy+(+g.dataset.ly))*sc;
       const px=tx+sx*sc, py=ty+sy*sc;
-      const off=!show||px<4||px>vw-4||py<4||py>vh-4||sp.dataset.spot!==focusId;
+      const off=!show||px<4||px>vw-4||py<4||py>vh-4;
       if(off){g.style.display='none';if(ln)ln.style.display='none';return;}
       items.push({g:g,ln:ln,sx:sx,sy:sy,px:px,py:py,lw:lw,lh:lh,cx0:cx0,cy0:cy0,dx:0,dy:0,placed:false});
     });
@@ -357,7 +400,8 @@ function openWorld(){setNav("nb");
     sc=Math.max(fitSc(),Math.min(1.7,sc*f));
     tx=ax-cx*sc;ty=ay-cy*sc;clamp();apply();
   };
-  sc=Math.max(fitSc(),Math.min(0.5,wrap.clientWidth/1500));
+  /* الخريطة كلها على الشاشة من الأول: بنبدأ بأقل تكبير بيغطّي الكادر (مش مقصوص لشريط) */
+  sc=Math.max(fitSc(),0.42);
   center();
   if(window.ResizeObserver)new ResizeObserver(()=>syncLabels()).observe(wrap);
   setTimeout(()=>{try{syncLabels();}catch(e){}},260);
@@ -383,6 +427,29 @@ function inSand(x,y){
   const dx=(x/MAPW-0.752)/0.215, dy=(y/MAPH-0.47)/0.19;
   return dx*dx+dy*dy<1;
 }
+function _clipHalf(poly,mx,my,nx,ny){
+  const out=[],side=p=>(p[0]-mx)*nx+(p[1]-my)*ny;
+  for(let k=0;k<poly.length;k++){
+    const a=poly[k],b=poly[(k+1)%poly.length],sa=side(a),sb=side(b);
+    if(sa<=0)out.push(a);
+    if((sa<0&&sb>0)||(sa>0&&sb<0)){const t=sa/(sa-sb);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}
+  }
+  return out;
+}
+function vorCells(pts,W,H){
+  const cells=[];
+  for(let i=0;i<pts.length;i++){
+    let poly=[[0,0],[W,0],[W,H],[0,H]];
+    const p=pts[i];
+    for(let j=0;j<pts.length&&poly.length>=3;j++){
+      if(i===j)continue;
+      const q=pts[j];
+      poly=_clipHalf(poly,(p.x+q.x)/2,(p.y+q.y)/2,q.x-p.x,q.y-p.y);
+    }
+    cells.push(poly);
+  }
+  return cells;
+}
 function worldSvg(){
   const W=MAPW,H=MAPH;
   let seed=20251;
@@ -405,6 +472,21 @@ function worldSvg(){
   s+='<image href="img/map/terrain.webp" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="xMidYMid slice"/>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#terrWarm)"/>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#terrVig)"/>';
+  /* ===== حدود الـ٢٤ إقليم (فورونوي): كل إقليم ليه حدود ظاهرة ولون، وأرضك مميزة ===== */
+  try{
+    const _sp=(S.world||[]);
+    const _cells=vorCells(_sp,W,H);
+    const _homeId=(S.home&&S.home.id!=null)?S.home.id:(_sp[0]&&_sp[0].id);
+    _cells.forEach((poly,i)=>{
+      if(!poly||poly.length<3)return;
+      const sp=_sp[i]; if(!sp)return;
+      const isHome=(sp.id===_homeId);
+      const d='M'+poly.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join(' L')+' Z';
+      s+='<path d="'+d+'" fill="'+(isHome?'rgba(232,200,119,.16)':'rgba(8,14,22,.12)')+'" stroke="none"/>';
+      s+='<path d="'+d+'" fill="none" stroke="'+(isHome?'#f0d18a':'#0b0f0a')+'" stroke-width="'+(isHome?7:5)+'" stroke-opacity="'+(isHome?.95:.55)+'" stroke-linejoin="round"/>';
+      s+='<path d="'+d+'" fill="none" stroke="'+(isHome?'#fff3c6':'#d8a94f')+'" stroke-width="'+(isHome?2.4:1.6)+'" stroke-opacity="'+(isHome?.85:.45)+'" stroke-linejoin="round" stroke-dasharray="'+(isHome?'0':'26 18')+'"/>';
+    });
+  }catch(e){}
   const h=S.home||{x:W/2,y:H/2};
   const near=(S.world||[]).slice().sort((a,b)=>(Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))).slice(0,7);
   near.forEach(sp=>{const mx=(h.x+sp.x)/2+(sp.y-h.y)*0.12, my=(h.y+sp.y)/2-(sp.x-h.x)*0.12;
@@ -517,12 +599,13 @@ function worldSvg(){
     sb+='<path d="M0 2 L44 12 L0 22 Z" fill="'+(canDo?'#d8a94f':'#4a3a1c')+'" stroke="#1a1206" stroke-width="2" stroke-linejoin="round"/>';
     sb+='<text x="14" y="17" text-anchor="middle" font-size="15" font-weight="800" fill="'+(canDo?'#1a1206':'#e6d3a6')+'" font-family="Tahoma,sans-serif">'+ar(sp.lv)+'</text>';
     sb+='</g>';
-    const lw=Math.max(104,sp.name.length*13.5), lh=38, ly=56;
+    const _ltxt=sp.name+' (مستوى '+ar(sp.lv)+')';
+    const lw=Math.max(120,(_ltxt.length+1)*13.5), lh=38, ly=56;
     lnHtml+='<path class="spln" data-ln="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.6" opacity=".8" stroke-linecap="round" style="display:none"/>';
     lnHtml+='<path class="splink" data-lnk="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-dasharray="4 5" opacity=".55" stroke-linecap="round" style="display:none"/>';
     sb+='<g class="splbl" data-lx="0" data-ly="'+(ly-20+lh/2)+'" data-w="'+lw+'" data-h="'+lh+'" data-pinx="0" data-piny="-70">';
     sb+='<rect class="plq" x="'+(-lw/2)+'" y="'+(ly-18)+'" width="'+lw+'" height="'+lh+'" rx="9" fill="rgba(6,5,2,.86)" stroke="'+col+'" stroke-opacity=".7" stroke-width="1.8"/>';
-    sb+='<text class="plt" x="0" y="'+(ly+7)+'" text-anchor="middle" font-size="24" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+sp.name+'</text></g>';
+    sb+='<text class="plt" x="0" y="'+(ly+7)+'" text-anchor="middle" font-size="22" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+_ltxt+'</text></g>';
     sb+='</g>';
   });
   s+='<g id="mapLines">'+lnHtml+'</g>'+sb;

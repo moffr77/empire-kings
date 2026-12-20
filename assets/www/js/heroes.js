@@ -135,6 +135,7 @@ function openHero(id){
     '</div></div>';
   html+='</div><div class="sh-foot"><button class="btn ghost" data-x="1" style="flex:1">إغلاق</button></div>';
   showSheet(html);
+  {const _sh=Q('#sheet');if(_sh)_sh.classList.add('hsheet');}
   const heroUpTick=()=>{S.stats=S.stats||{};S.stats.heroUp=(S.stats.heroUp||0)+1;};
   Q('#upRank').onclick=()=>{if(h.medals<rankCost)return;h.medals-=rankCost;h.rank++;heroUpTick();save();renderAll();openHero(id);toast('رتبة أعلى!','good');};
   Q('#upGrade').onclick=()=>{if(h.medals<gradeCost)return;h.medals-=gradeCost;h.grade++;heroUpTick();save();renderAll();openHero(id);toast('درجة أعلى!','good');};
@@ -347,7 +348,7 @@ function openResearch(){setNav("research");
       const c=researchCost(k,lv2);
       const maxed=lv2>=r.max;
       html+='<div class="row rrow" style="gap:7px"><span class="ricb ricb-'+b+'">'+(ICONS[RESEARCH_IC[k]||'book']||'')+'</span>'+
-        '<div style="flex:1 1 auto;min-width:0"><div style="font-size:11px">'+r.ar+' <b class="gold">'+ar(lv2)+'/'+ar(r.max)+'</b></div><div class="tiny" style="font-size:11px;line-height:1.35">'+r.desc+'</div></div>'+
+        '<div style="flex:1 1 auto;min-width:0"><div style="font-size:11px">'+r.ar+' <b class="gold">'+ar(lv2)+'/'+ar(r.max)+'</b></div><div class="tiny" style="font-size:11px;line-height:1.35">'+r.desc.replace(/(\d+)٪/g,'\u00A0$1٪')+'</div></div>'+
         '<button class="btn sm '+(maxed?'off':'')+'" data-res="'+k+'" '+(maxed||S.rq?'disabled':'')+'>'+(maxed?'تم':fmt(c.gold))+'</button></div>';
     }
     const tot=Object.keys(RESEARCH).filter(k=>RESEARCH[k].branch===b).reduce((a,k)=>a+RESEARCH[k].max,0);
@@ -358,6 +359,7 @@ function openResearch(){setNav("research");
   }
   html+='</div>';
   renderView(html,openResearch);
+  {const _v=Q('#view');if(_v)_v.classList.add('rview');}
   QA('[data-res]').forEach(b=>b.onclick=()=>startResearch(b.dataset.res));
   const db=Q('#docbtn'); if(db)db.onclick=()=>openDoctrine();
 }
