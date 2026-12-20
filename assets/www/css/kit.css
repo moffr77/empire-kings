@@ -1158,3 +1158,8 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 #view.allyview>.vhead h2{font-size:calc(var(--bh) * 0.46) !important}
 #view.allyview .bl-row{padding-top:3px !important;padding-bottom:3px !important}
 #view.allyview>.vhead{margin-bottom:2px !important}
+/* العضوية على الشاشات الكبيرة: الزرار يستقر فوق الفريم بمسافة أمان */
+#view.allyview .bl-row{padding-top:2px !important;padding-bottom:2px !important}
+#view.allyview>.card.gold{padding-top:2px !important;padding-bottom:2px !important}
+#view.allyview .btn.ghost{padding-top:3px !important;padding-bottom:3px !important}
+#view.allyview>.vhead{margin-bottom:1px !important}
