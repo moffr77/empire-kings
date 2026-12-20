@@ -1025,3 +1025,32 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 .bl-list{padding-bottom:14px}
 .bl-c{color:#fff0cf;font-size:11px}
 .bl-up{color:#9fd08a;font-weight:800}
+
+/* ---------- 62) شجرة المهارات ---------- */
+.sk-wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sk-branch{display:flex;flex-direction:column;gap:5px;padding:7px 6px;border-radius:13px;
+  background:linear-gradient(180deg,rgba(34,28,16,.92),rgba(14,11,8,.96));border:1px solid rgba(216,169,79,.28)}
+.sk-bh{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;font-weight:900;color:#ffe9b8}
+.sk-bh span{font-size:10px;color:#c9b48a;font-weight:800}
+.sk-nodes{display:flex;flex-direction:column;gap:5px;position:relative}
+.sk-nodes::before{content:'';position:absolute;inset-inline-start:13px;top:6px;bottom:6px;width:2px;
+  background:linear-gradient(180deg,rgba(216,169,79,.05),rgba(216,169,79,.4),rgba(216,169,79,.05))}
+.sk-node{direction:rtl;display:flex;align-items:center;gap:6px;padding:4px 5px;border-radius:10px;
+  background:rgba(10,8,5,.6);border:1px solid rgba(216,169,79,.22);position:relative;z-index:1}
+.sk-node.done{border-color:rgba(120,200,110,.55);background:rgba(20,34,16,.7)}
+.sk-node.busy{opacity:.6}
+.sk-ic{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle at 40% 30%,rgba(255,236,190,.24),rgba(120,90,40,.2));
+  border:1px solid rgba(216,169,79,.45)}
+.sk-ic svg{width:13px;height:13px}
+.sk-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sk-mid b{font-size:10px;color:#ffe9b8;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-bar{display:block;height:4px;border-radius:4px;background:rgba(0,0,0,.6);overflow:hidden}
+.sk-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#8a6538,#ffe6ad)}
+.sk-lv{font-size:9.5px;font-weight:800;color:#e8d6b0;flex:0 0 auto}
+@media(max-height:420px){
+  .sk-wrap{gap:5px}
+  .sk-branch{padding:5px 4px}
+  .sk-node{padding:3px 4px}
+  .sk-mid b{font-size:9px}
+}

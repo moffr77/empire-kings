@@ -343,3 +343,44 @@ function openFarm(){
   if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
   QA('[data-fk]').forEach(r=>r.onclick=()=>openBuilding(r.dataset.fk));
 }
+
+/* ===== شجرة المهارات (نفس بيانات الأبحاث بشكل شجرة) ===== */
+function openSkillTree(){
+  setNav('research');
+  if(!S.bld.academy){toast('ابني الأكاديمية الأول','bad');return;}
+  let tot=0,got=0;
+  for(const k in RESEARCH){tot+=RESEARCH[k].max;got+=(S.res_nodes[k]||0);}
+  let html='<div class="vhead">'+backBtn()+'<h2>شجرة المهارات</h2><span class="sp"></span>'+
+    '<span class="chip">'+icon('book','sic')+ar(got)+' من '+ar(tot)+'</span></div>';
+  if(S.rq){
+    const left=(S.rq.start+S.rq.dur*1000-now())/1000;
+    html+='<div class="card gold" style="margin-bottom:7px"><div class="row"><span class="chip">بحث جاري</span>'+
+      '<span class="sp"></span><b class="gold">'+fmtT(left)+'</b></div>'+
+      '<div class="bar" style="margin-top:5px"><i style="width:'+pctOf(S.rq)+'%"></i></div></div>';
+  }
+  html+='<div class="sk-wrap">';
+  for(const b in BRANCHES){
+    const keys=Object.keys(RESEARCH).filter(k=>RESEARCH[k].branch===b);
+    const bGot=keys.reduce((a,k)=>a+(S.res_nodes[k]||0),0);
+    const bTot=keys.reduce((a,k)=>a+RESEARCH[k].max,0);
+    html+='<div class="sk-branch"><div class="sk-bh">'+BRANCHES[b]+
+      '<span>'+ar(bGot)+' من '+ar(bTot)+'</span></div><div class="sk-nodes">';
+    keys.forEach((k,i)=>{
+      const r=RESEARCH[k], lv2=S.res_nodes[k]||0, maxed=lv2>=r.max;
+      const p=Math.round(lv2/r.max*100);
+      const c=researchCost(k,lv2);
+      const busy=!!S.rq;
+      html+='<div class="sk-node'+(maxed?' done':'')+(busy?' busy':'')+'" data-sk="'+k+'" style="cursor:pointer">'+
+        '<span class="sk-ic">'+icon(RESEARCH_IC[k]||'book','sic')+'</span>'+
+        '<span class="sk-mid"><b>'+r.ar+'</b>'+
+          '<span class="sk-bar"><i style="width:'+p+'%"></i></span></span>'+
+        '<span class="sk-lv" dir="ltr">'+ar(lv2)+' / '+ar(r.max)+'</span></div>';
+    });
+    html+='</div></div>';
+  }
+  html+='</div>';
+  html+='<div class="tiny" style="margin-top:8px;line-height:1.6;text-align:center">اضغط على أي مهارة تبدأ بحثها بالدهب. البحث بيمشي في الخلفية وواحد بس في نفس الوقت.</div>';
+  renderView(html,openSkillTree);
+  if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
+  QA('[data-sk]').forEach(n=>n.onclick=()=>startResearch(n.dataset.sk));
+}

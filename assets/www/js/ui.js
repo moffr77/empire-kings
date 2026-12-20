@@ -167,6 +167,7 @@ function navTo(id){
 function openMore(){setNav("more");
   let html='<div class="vhead">'+backBtn()+'<h2>المزيد</h2></div>';
   html+='<div class="grid2">';
+  html+='<button class="card" data-m="skills"><div class="row">'+icon('book','sic')+'<b>شجرة المهارات</b></div><div class="tiny">كل فروع البحث ومستوياتها</div></button>';
   html+='<button class="card" data-m="farm"><div class="row">'+icon('food','sic')+'<b>المزرعة</b></div><div class="tiny">إنتاج كل مبنى في الساعة</div></button>';
   html+='<button class="card" data-m="storage"><div class="row">'+icon('chest','sic')+'<b>المخزن</b></div><div class="tiny">السعة والمحمي من الغزو</div></button>';
   html+='<button class="card" data-m="quests"><div class="row">'+icon('check','sic')+'<b>المهام</b></div><div class="tiny">مكافآت جواهر</div></button>';
@@ -193,7 +194,8 @@ function openMore(){setNav("more");
   renderView(html,openMore);
   QA('[data-m]').forEach(b=>b.onclick=()=>{
     const m=b.dataset.m;
-    if(m==='farm')openFarm();
+    if(m==='skills')openSkillTree();
+    else if(m==='farm')openFarm();
     else if(m==='storage')openStorage();
     else if(m==='quests')openQuests();
     else if(m==='reports')openReports();
