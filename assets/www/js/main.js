@@ -37,6 +37,7 @@ function boot(){
   const lf=Q('#lordFace');
   if(lf&&typeof heroPortrait==='function'){try{lf.innerHTML=heroPortrait(0,34);}catch(e){}}
   Q('#lordBtn').onclick=openLord;
+  const bb=Q('#bldBtn');if(bb)bb.onclick=openBuildList;
   Q('#sheetwrap').addEventListener('click',e=>{if(e.target.id==='sheetwrap')closeSheet();});
   setNav('city');
   /* صوت ضغطة + اهتزاز خفيف على أي زرار في اللعبة (مستمع واحد لكل الشاشات) */
@@ -235,4 +236,39 @@ function finishTut(){
   S.tut=1;save();
   const t=Q('#tut');if(t)t.classList.add('hidden');
   showMenu();
+}
+
+/* ===== قائمة البناء ===== */
+const BL_THUMB={castle:'art-b-castle',wall:'art-b-wall',farm:'art-b-farm',lumber:'art-b-sawmill',
+  mine:'art-b-mine',barracks:'art-b-barracks',market:'art-b-market'};
+function bldThumb(k){
+  const a=BL_THUMB[k];
+  return a?'<span class="bl-th"><img src="img/'+a+'.png" alt=""></span>'
+           :'<span class="bl-th">'+icon('castle','sic')+'</span>';
+}
+function openBuildList(){
+  setNav('city');
+  const keys=Object.keys(BLD);
+  const built=keys.filter(k=>(S.bld[k]||0)>0).length;
+  let html='<div class="vhead">'+backBtn()+'<h2>البناء</h2><span class="sp"></span>'+
+    '<span class="chip">'+icon('hammer','sic')+ar(built)+' من '+ar(keys.length)+'</span></div>';
+  html+='<div class="bl-list">';
+  keys.forEach(k=>{
+    const d=BLD[k], lv=S.bld[k]||0, maxed=lv>=d.max;
+    const unl=d.unlock||0, locked=!lv&&unl>bldLv('castle');
+    let right;
+    if(maxed)right='<span class="bl-ok">أقصى مستوى</span>';
+    else if(locked)right='<span class="bl-lock">يُفتح عند القلعة '+ar(unl)+'</span>';
+    else{const c=cost(k,lv+1);
+      right=Object.keys(c).map(r=>'<span class="bl-c">'+icon(r,'sic')+fmtFull(c[r])+'</span>').join('');}
+    const label=maxed?'مكتمل':(lv?'طوّر':'ابنِ');
+    html+='<div class="bl-row" data-bk="'+k+'" style="cursor:pointer">'+bldThumb(k)+
+      '<span class="bl-mid"><b>'+d.ar+'</b><span class="bl-lv">'+(lv?'المستوى '+ar(lv):'لسه فاضي')+'</span></span>'+
+      '<span class="bl-right">'+right+'</span>'+
+      '<span class="btn sm '+(maxed||locked?'ghost':'gold')+' bl-go">'+label+'</span></div>';
+  });
+  html+='</div>';
+  renderView(html,openBuildList);
+  if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
+  QA('[data-bk]').forEach(r=>r.onclick=()=>openBuilding(r.dataset.bk));
 }

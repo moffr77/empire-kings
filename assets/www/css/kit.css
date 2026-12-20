@@ -890,7 +890,8 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 .mn-crest{height:72px;width:auto;flex:0 0 auto;filter:drop-shadow(0 8px 20px rgba(0,0,0,.85))}
 .mn-name{margin-top:26px;font-size:23px;font-weight:900;color:#ffe9b8;line-height:1.2;
   text-shadow:0 2px 0 #6b4a12,0 5px 16px rgba(0,0,0,.95)}
-.mn-sub{font-size:8px;letter-spacing:2.6px;text-indent:2.6px;color:#e8cf9a;opacity:.85;margin-top:-2px}
+.mn-sub{font-size:9px;letter-spacing:2.8px;text-indent:2.8px;color:#ffe9b8;opacity:1;margin-top:-2px;
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.9),0 0 2px #000}
 .mn-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
   width:min(96%,520px);margin-top:6px;flex:0 0 auto}
 .mn-btn{direction:rtl;display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:11px;
@@ -955,12 +956,47 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 .tu-dots i.on{background:#ffe6ad;box-shadow:0 0 8px rgba(255,214,138,.7)}
 .tu-btns{display:flex;gap:8px;width:100%;margin-top:4px}
 .tu-btns .btn{flex:1;min-height:40px;font-size:14px;font-weight:900}
-#tut .tu-btns .tu-skip{flex:0 0 34% !important;background:linear-gradient(180deg,rgba(30,25,15,.97),rgba(12,10,7,.99)) !important;
-  border:1px solid rgba(216,169,79,.3) !important;color:#bda87f !important;font-weight:800 !important;
-  box-shadow:inset 0 1px 0 rgba(255,236,190,.07) !important;text-shadow:none !important}
+#tut .tu-btns .tu-skip{flex:0 0 34% !important;background:#171208 !important;
+  border:1px solid rgba(216,169,79,.42) !important;color:#cbb68d !important;font-weight:800 !important;
+  box-shadow:none !important;text-shadow:none !important;border-radius:11px !important}
+#tut .tu-skip::before,#tut .tu-skip::after{display:none !important}
 @media(max-height:420px){
   .tu-wrap{padding:10px 12px 9px;gap:5px}
   .tu-ic{width:36px;height:36px}.tu-ic svg{width:21px;height:21px}
   .tu-h{font-size:15px}.tu-t{font-size:11.5px;line-height:1.5}
   .tu-btns .btn{min-height:34px;font-size:13px}
+}
+
+/* ---------- 59) قائمة البناء ---------- */
+.bld-btn{position:absolute;inset-inline-start:10px;bottom:10px;z-index:6;display:flex;align-items:center;gap:6px;
+  padding:7px 12px;border-radius:12px;font-size:12.5px;font-weight:900;color:#2a1a06;
+  background:linear-gradient(180deg,#f8db95,#d8a94f 55%,#a9741f);border:1px solid #ffe6ad;
+  box-shadow:0 5px 16px rgba(0,0,0,.55),inset 0 1px 0 #fff6de}
+.bld-btn svg{width:16px;height:16px}
+.bld-btn:active{transform:translateY(1px)}
+.bl-list{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.bl-row{direction:rtl;display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;align-items:center;gap:7px;
+  width:100%;padding:6px 8px;border-radius:12px;text-align:right;
+  background:linear-gradient(180deg,rgba(36,29,17,.95),rgba(15,12,8,.97));
+  border:1px solid rgba(216,169,79,.3);box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.bl-row:active{transform:translateY(1px)}
+.bl-th{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;overflow:hidden;
+  background:radial-gradient(circle at 40% 30%,rgba(255,236,190,.2),rgba(120,90,40,.14));
+  border:1px solid rgba(216,169,79,.3)}
+.bl-th img{width:100%;height:100%;object-fit:contain}
+.bl-th svg{width:22px;height:22px}
+.bl-mid{display:flex;flex-direction:column;gap:1px;min-width:0}
+.bl-mid b{font-size:12.5px;color:#ffe9b8;line-height:1.25}
+.bl-lv{font-size:10.5px;color:#c9b48a}
+.bl-right{display:flex;flex-wrap:nowrap;gap:6px;justify-content:flex-end;white-space:nowrap}
+.bl-c{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:800;color:#e8d6b0}
+.bl-c svg{width:13px;height:13px}
+.bl-ok{font-size:11px;font-weight:800;color:#9fd08a}
+.bl-lock{font-size:11px;font-weight:800;color:#d9a86a}
+.bl-go{flex:0 0 auto;min-width:56px;min-height:30px;font-size:11.5px;font-weight:900;padding:0 8px}
+@media(max-height:420px){
+  .bl-row{padding:5px 7px;grid-template-columns:34px minmax(0,1fr) auto auto}
+  .bl-th{width:34px;height:34px}
+  .bl-mid b{font-size:11.5px}
+  .bl-go{min-width:48px;min-height:27px;font-size:11px}
 }
