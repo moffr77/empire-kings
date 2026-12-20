@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.56';
+const APP_VER='0.9.59';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 const AR_SEP='٬';            /* فاصل الآلاف العربي */
@@ -460,6 +460,39 @@ function gearSell(id){
   S.res.gold=(S.res.gold||0)+g;
   S.gear.splice(i,1);save();
   return g;
+}
+
+/* ===== الصناعة ===== */
+const CRAFT_RAR=[
+  {rar:1,need:1,cost:{ore:400,wood:600,gold:300},time:120},
+  {rar:2,need:5,cost:{ore:1200,wood:1500,gold:900},time:300},
+  {rar:3,need:10,cost:{ore:3000,wood:3500,gold:2200},time:600}
+];
+function craftInit(){if(!S.craft)S.craft=null;}
+function craftWlv(){return S.bld.workshop||0;}
+function craftBusy(){craftInit();return !!S.craft;}
+function craftReady(){craftInit();return !!S.craft&&now()>=S.craft.start+S.craft.dur*1000;}
+function craftCanPay(c){return Object.keys(c).every(k=>((S.res[k]||0)>=c[k]));}
+function craftStart(slot,ri){
+  craftInit();
+  const r=CRAFT_RAR[ri];if(!r)return 'bad';
+  if(!craftWlv())return 'noworkshop';
+  if(craftWlv()<r.need)return 'level';
+  if(S.craft)return 'busy';
+  if(!craftCanPay(r.cost))return 'money';
+  Object.keys(r.cost).forEach(k=>{S.res[k]=(S.res[k]||0)-r.cost[k];});
+  S.craft={slot:slot,rar:r.rar,start:now(),dur:r.time};
+  save();renderAll();
+  return 'ok';
+}
+function craftClaim(){
+  craftInit();
+  if(!craftReady())return null;
+  const c=S.craft;
+  const lv=Math.max(1,Math.min(30,(S.bld.castle||1)+(c.rar>=2?1:0)));
+  const it={id:S.gid++,slot:c.slot,rar:c.rar,lv:lv};
+  S.gear.push(it);S.craft=null;save();renderAll();
+  return it;
 }
 
 /* ===== البريد ===== */

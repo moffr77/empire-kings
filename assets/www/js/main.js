@@ -450,6 +450,78 @@ function fitListToView(){
     l.style.maxHeight=room+'px';l.style.overflowY='auto';l.classList.add('vscroll');
   }
 }
+/* ===== الصناعة ===== */
+function openCraft(){
+  setNav('more');
+  craftInit();
+  const wl=craftWlv();
+  let html='<div class="vhead">'+backBtn()+'<h2>الصناعة</h2><span class="sp"></span>'+
+    '<span class="chip">'+icon('hammer','sic')+(wl?'ورشة مستوى '+ar(wl):'مفيش ورشة')+'</span></div>';
+  if(!wl){
+    html+='<div class="card"><div class="row">'+icon('hammer','sic')+'<b style="font-size:12px">محتاج ورشة الحصار</b></div>'+
+      '<div class="tiny" style="margin-top:4px;line-height:1.6">الصناعة بتحتاج ورشة الحصار. بتبنيها من شاشة البناء لما قلعتك توصل المستوى ١٠. بعد كده تقدر تصنع عتاد من الخام والخشب والدهب.</div></div>';
+  }else{
+    if(S.craft){
+      const left=Math.max(0,Math.round((S.craft.start+S.craft.dur*1000-now())/1000));
+      const nm=GEAR_NAMES[S.craft.slot][S.craft.rar];
+      html+='<div class="card gold"><div class="row">'+icon('hourglass','sic')+
+        '<b style="font-size:12px">'+nm+'</b><span class="sp"></span>'+
+        '<span class="chip'+(craftReady()?' g':'')+'">'+(craftReady()?'جاهزة':'باقي '+fmtT(left))+'</span></div>'+
+        '<div class="bar" style="margin-top:6px;height:7px"><i style="width:'+clamp(pctOf(S.craft),0,100)+'%"></i></div>'+
+        (craftReady()?'<button class="btn gold" style="width:100%;margin-top:7px" data-cc="1">استلم القطعة</button>':'')+'</div>';
+    }
+    html+='<div class="gr-grid" style="margin-bottom:7px">';
+    Object.keys(GEAR_SLOTS).forEach((sl,i)=>{
+      html+='<div class="gr-slot'+(i===0?' on':'')+'" data-cslot="'+sl+'" style="cursor:pointer">'+
+        '<span class="sic">'+(ICONS[GEAR_IC[sl]]||ICONS.star)+'</span>'+
+        '<span class="gr-sl-n">'+GEAR_SLOTS[sl]+'</span></div>';
+    });
+    html+='</div>';
+    html+='<div class="bl-list">';
+    CRAFT_RAR.forEach((r,ri)=>{
+      const locked=wl<r.need, can=!locked&&!S.craft&&craftCanPay(r.cost);
+      const costTxt=Object.keys(r.cost).map(k=>fmtFull(r.cost[k])+' '+RES[k].ar).join('، ');
+      html+='<div class="bl-row" style="grid-template-columns:40px minmax(0,1fr) auto">'+
+        '<span class="bl-th gr-r'+r.rar+'">'+(ICONS[GEAR_IC[cslotSel]]||ICONS.star)+'</span>'+
+        '<span class="bl-mid"><b class="gr-r'+r.rar+'">'+GEAR_RAR[r.rar].ar+'</b>'+
+          '<span class="bl-lv">'+costTxt+' · '+(r.time>=60?ar(Math.round(r.time/60))+' دقيقة':ar(r.time)+' ثانية')+
+          (locked?' · يُفتح عند ورشة '+ar(r.need):'')+'</span></span>'+
+        (locked?'<span class="btn sm off bl-go" disabled>مقفول</span>'
+              :(S.craft?'<span class="btn sm off bl-go" disabled>مشغولة</span>'
+              :(can?'<button class="btn sm gold bl-go" data-craft="'+ri+'">اصنع</button>'
+                   :'<span class="btn sm off bl-go" disabled>مش كفاية</span>')))+'</div>';
+    });
+    html+='</div>';
+    html+='<div class="tiny" style="margin-top:7px;line-height:1.6;text-align:center">القطعة بتدخل الحقيبة على طول — تجهّزها من شاشة العتاد عشان تزوّد قوة جيشك.</div>';
+  }
+  renderView(html,openCraft);
+  if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
+  const vv=Q('#view');if(vv)vv.classList.add('vfit');markScroll();
+  QA('[data-cslot]').forEach(el=>el.onclick=()=>{cslotSel=el.dataset.cslot;openCraft();});
+  QA('[data-craft]').forEach(b=>b.onclick=()=>{
+    const r=craftStart(cslotSel,Number(b.dataset.craft));
+    openCraft();
+    if(typeof toast==='function'){
+      if(r==='ok')toast('الصناعة بدأت','good');
+      else if(r==='money')toast('مش كفاية خام أو خشب أو دهب','bad');
+      else if(r==='level')toast('الورشة محتاجة مستوى أعلى','bad');
+    }
+  });
+  const cb=Q('[data-cc]');
+  if(cb)cb.onclick=()=>{
+    const it=craftClaim();
+    if(it){openGear();if(typeof toast==='function')toast('استلمت '+GEAR_NAMES[it.slot][it.rar],'good');}
+  };
+}
+let cslotSel='weapon';
+
+/* علّم القايمة إنها بتتسكرول عشان التلاشي يبان (٦٤ بكسل) */
+function markScroll(){
+  const v=Q('#view');if(!v)return;
+  const l=v.querySelector('.bl-list');if(!l)return;
+  l.classList.remove('vscroll2');
+  if(l.scrollHeight>l.clientHeight+2)l.classList.add('vscroll2');
+}
 /* ===== البريد ===== */
 function mailWhen(t){
   const s=Math.max(0,Math.floor((now()-t)/1000));
@@ -463,6 +535,7 @@ function openMail(){
   mailInit();
   const un=mailUnread();
   let html='<div class="vhead">'+backBtn()+'<h2>البريد</h2><span class="sp"></span>'+
+    (un?'<span class="chip" data-mall="1" style="cursor:pointer">اقرا الكل</span>':'')+
     '<span class="chip">'+icon('scroll','sic')+(un?ar(un)+' جديد':'كل الرسايل مقروءة')+'</span></div>';
   if(!S.mail.length){
     html+='<div class="card"><div class="row">'+icon('scroll','sic')+'<b style="font-size:12px">مفيش رسايل</b></div>'+
@@ -480,11 +553,10 @@ function openMail(){
         (reward?'<button class="btn sm gold bl-go" data-mclaim="'+m.id+'">استلم</button>':'<span class="tiny">افتح</span>')+'</div>';
     });
     html+='</div>';
-    html+='<div style="text-align:center;margin-top:9px"><button class="btn ghost" data-mall="1" style="min-width:150px">اقرا الكل</button></div>';
   }
   renderView(html,openMail);
   if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
-  const vv=Q('#view');if(vv)vv.classList.add('vfit');
+  const vv=Q('#view');if(vv)vv.classList.add('vfit');markScroll();
   QA('[data-mclaim]').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     const r=mailClaim(Number(b.dataset.mclaim));
@@ -521,15 +593,11 @@ function openAlliances(){
   let html='<div class="vhead">'+backBtn()+'<h2>التحالفات</h2><span class="sp"></span>'+
     '<span class="chip">'+(cur?icon('flag','sic')+cur.ar:icon('flag','sic')+'مش منضم')+'</span></div>';
   if(!cur){
-    html+='<div class="card" style="padding:6px 9px"><div class="row">'+icon('flag','sic')+
-      '<b style="font-size:12px">اختار تحالف</b><span class="sp"></span>'+
-      '<span class="tiny">الانضمام مجاني وتقدر تخرج في أي وقت</span></div></div>';
     html+='<div class="bl-list" style="margin-top:7px">';
     ALLIES.forEach(a=>{
       html+='<div class="bl-row" style="grid-template-columns:40px minmax(0,1fr) auto">'+
         '<span class="bl-th">'+icon(a.ic,'sic')+'</span>'+
-        '<span class="bl-mid"><b>'+a.ar+'</b><span class="bl-lv">'+a.perk+'</span>'+
-          '<span class="tiny" style="font-size:9.5px;color:#b8a583;line-height:1.3">'+a.desc+'</span></span>'+
+        '<span class="bl-mid"><b>'+a.ar+'</b><span class="bl-lv">'+a.perk+'</span></span>'+
         '<button class="btn sm gold bl-go" data-join="'+a.id+'">انضم</button></div>';
     });
     html+='</div>';
@@ -555,7 +623,7 @@ function openAlliances(){
   }
   renderView(html,openAlliances);
   if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
-  const vv=Q('#view');if(vv)vv.classList.add('vfit');
+  const vv=Q('#view');if(vv)vv.classList.add('vfit');markScroll();
   QA('[data-join]').forEach(b=>b.onclick=()=>{
     allyJoin(b.dataset.join);renderAll();openAlliances();
     const a=ALLY_BY(b.dataset.join);
