@@ -235,7 +235,8 @@ function openWorld(){setNav("nb");
   const syncLabels=()=>{
     const vw=wrap.clientWidth;
     const wr=wrap.getBoundingClientRect();
-    const visBottom=Math.max(120,Math.min(wrap.clientHeight,window.innerHeight-54-wr.top));
+    const _nav=Q('#nav'), _nb=_nav?_nav.getBoundingClientRect().top:window.innerHeight;
+    const visBottom=Math.max(120,Math.min(wrap.clientHeight,_nb-wr.top-6));
     const vh=Math.min(wrap.clientHeight,visBottom);
     const show=sc>=0.34,GAP=10;
     // اسم واحد بس على الخريطة: المعسكر الأقرب لوسط الشاشة

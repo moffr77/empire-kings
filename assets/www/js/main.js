@@ -518,15 +518,22 @@ let cslotSel='weapon';
 /* علّم القايمة إنها بتتسكرول عشان التلاشي يبان (٦٤ بكسل) */
 function markScroll(){
   const v=Q('#view');if(!v)return;
-  const l=v.querySelector('.bl-list');if(!l)return;
-  l.classList.remove('vscroll2');
-  l.style.webkitMaskImage='';l.style.maskImage='';
-  if(l.scrollHeight>l.clientHeight+2){
-    const f=Math.max(18,Math.min(64,Math.round(l.clientHeight*0.35)));
+  const all=[v].concat([].slice.call(v.querySelectorAll('div,section,ul,ol')));
+  all.forEach(el=>{
+    if(!el.__msk)return;
+    el.style.webkitMaskImage='';el.style.maskImage='';el.classList.remove('vscroll2');el.__msk=0;
+  });
+  all.forEach(el=>{
+    let oy='';try{oy=getComputedStyle(el).overflowY;}catch(e){return;}
+    if(oy!=='auto'&&oy!=='scroll')return;
+    if(el.clientHeight<48)return;
+    if(el.scrollHeight<=el.clientHeight+2)return;
+    const f=Math.max(16,Math.min(64,Math.round(el.clientHeight*0.32)));
     const g='linear-gradient(180deg,#000 calc(100% - '+f+'px),rgba(0,0,0,0))';
-    l.style.webkitMaskImage=g;l.style.maskImage=g;
-  }
+    el.style.webkitMaskImage=g;el.style.maskImage=g;el.classList.add('vscroll2');el.__msk=1;
+  });
 }
+
 /* ===== البريد ===== */
 function mailWhen(t){
   const s=Math.max(0,Math.floor((now()-t)/1000));
