@@ -400,3 +400,9 @@ html[data-look] .apreset.on .apn,html[data-look] .apreset.on .app,html[data-look
   color:#2a1c05 !important; text-shadow:0 1px 0 rgba(255,246,214,.55) !important;
 }
 .apreset.on .app .sic svg{filter:none !important}
+
+/* ---------- 30) صفوف البحث: الوصف الطويل كان بيتداخل مع الصف اللي بعده ---------- */
+.row.rrow{height:auto !important; min-height:0 !important; align-items:center !important; padding:5px 0 !important}
+.rrow .tiny{line-height:1.3 !important; font-size:11px !important}
+.rrow .ricb{flex:0 0 auto !important}
+.rrow .tiny{unicode-bidi:isolate !important; overflow-wrap:break-word !important}
