@@ -121,11 +121,11 @@ document.addEventListener('DOMContentLoaded',boot);
 /* ===== القائمة الرئيسية + اختيار الصعوبة ===== */
 const DIFFS={
   easy:{ar:'سهل',tag:'تبني بهدوء وتتعلّم من غير ضغط',mul:.72,loot:1.2,res:1.35,
-        note:'جيرانك أضعف ٢٨٪ · تبدأ بموارد أكتر ٣٥٪'},
+        note:'جيرانك أضعف ٢٨٪، وتبدأ بموارد أكتر ٣٥٪'},
   normal:{ar:'عادي',tag:'التوازن اللي اللعبة متصممة عليه',mul:1,loot:1,res:1,
         note:'جيرانك ومواردك زي ما هما'},
-  hard:{ar:'صعب',tag:'للي فاهم اللعبة وعايز تهديد حقيقي',mul:1.3,loot:.95,res:.8,
-        note:'جيرانك أقوى ٣٠٪ · تبدأ بموارد أقل ٢٠٪'}
+  hard:{ar:'صعب',tag:'للي فاهم اللعبة وعايز خصوم أقوى',mul:1.3,loot:.95,res:.8,
+        note:'جيرانك أقوى ٣٠٪، وتبدأ بموارد أقل ٢٠٪'}
 };
 const DIFF_IC={easy:'shield',normal:'swords',hard:'flame'};
 function diffDef(){return DIFFS[S.diff]||DIFFS.normal;}
@@ -195,9 +195,44 @@ function pickDiff(id){
   S.diffChosen=1;
   save();
   if(typeof renderAll==='function')renderAll();
-  showMenu();
+  if(!S.tut){showTut();}else{showMenu();}
 }
 function afterSplash(){
   if(location.search.indexOf('test=1')>=0||location.search.indexOf('nosplash=1')>=0)return;
-  if(!S.diffChosen)showDiff();else showMenu();
+  if(!S.diffChosen)return showDiff();
+  if(!S.tut)return showTut();
+  showMenu();
+}
+
+/* ===== الترحيب / التعليم أول مرة ===== */
+const TUT=[
+  {ic:'crown',h:'دي مملكتك',t:'الهدف بسيط: قلعة قوية وجيش يفتح الخريطة. كل حاجة بتتبني بخمس موارد: طعام وخشب وحجر وخام وذهب، والمباني هي اللي بتنتجها.'},
+  {ic:'hammer',h:'ابدأ بالبناء',t:'من شاشة المدينة اضغط على أي مبنى فاضي وابنيه. المزرعة والمنشار والمخزن هما أول حاجة، من غيرهم مفيش موارد ولا مخزن يكفي.'},
+  {ic:'helmet',h:'درّب جيشك',t:'من الثكنة. عشر جنود كفاية تبدأ بيهم، وكل جندي بياخد وقت وموارد. سيبهم يتدرّبوا وارجع تستلم.'},
+  {ic:'map',h:'اغزُ جارك',t:'من الخريطة اختار جار أضعف منك، ابعت جيشك، وارجع بالغنيمة. الغنيمة أسرع طريق للتطوير. والجيران بيغزوك كمان، فخلّي عندك جيش يحمي.'},
+  {ic:'gem',h:'مفيش دفع ولا إنترنت',t:'الجواهر بتتجمع من المهام والمراحل والزعماء بس. اللعبة كلها على جهازك، وشغالة من غير نت.'}
+];
+let __tuI=0;
+function renderTut(){
+  const s=TUT[__tuI];if(!s)return;
+  const set=(id,v)=>{const e=Q(id);if(e)e.innerHTML=v;};
+  set('#tuStep','خطوة '+ar(__tuI+1)+' من '+ar(TUT.length));
+  set('#tuIc',icon(s.ic,'sic'));
+  set('#tuH',s.h);
+  set('#tuT',s.t);
+  set('#tuDots',TUT.map((_,i)=>'<i class="'+(i<=__tuI?'on':'')+'"></i>').join(''));
+  const nx=Q('#tuNext');
+  if(nx)nx.textContent=(__tuI===TUT.length-1)?'يلا نبدأ':'التالي';
+  if(typeof hydrateIcons==='function')hydrateIcons(Q('#tut'));
+}
+function showTut(){
+  __tuI=0;renderTut();
+  const t=Q('#tut');if(t)t.classList.remove('hidden');
+  const nx=Q('#tuNext');if(nx)nx.onclick=()=>{ if(__tuI<TUT.length-1){__tuI++;sfx('tap');renderTut();} else finishTut(); };
+  const sk=Q('#tuSkip');if(sk)sk.onclick=()=>finishTut();
+}
+function finishTut(){
+  S.tut=1;save();
+  const t=Q('#tut');if(t)t.classList.add('hidden');
+  showMenu();
 }
