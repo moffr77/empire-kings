@@ -800,10 +800,10 @@ body.battling #topbar,body.battling #bottombar{display:none!important}
 }
 
 /* نهاري: لافتات الخريطة وقرص المدينة فاتحين */
-html[data-theme="day"] #mapinner rect.plq{fill:#fdfaf3;fill-opacity:.96}
-html[data-theme="day"] #mapinner text.plt{fill:#241c10}
+html[data-theme="day"] #mapinner rect.plq{fill:rgba(10,8,3,.80);stroke:#d8a94f;stroke-opacity:.85}
+html[data-theme="day"] #mapinner text.plt{fill:#fff3d6}
 html[data-theme="day"] #mapinner .cdisc{fill:#efe3c6}
-html[data-theme="night"] #mapinner rect.plq{fill:rgba(6,5,2,.86)}
+html[data-theme="night"] #mapinner rect.plq{fill:rgba(10,8,3,.80);stroke:#d8a94f;stroke-opacity:.85}
 html[data-theme="night"] #mapinner text.plt{fill:#fff6e2}
 html[data-theme="night"] #mapinner .cdisc{fill:#12100a}
 
@@ -856,8 +856,8 @@ html[data-look][data-theme="night"] #veil{background:
   linear-gradient(180deg,rgba(120,180,225,.20),rgba(150,205,240,.08) 45%,rgba(255,200,140,.14))}
 html[data-look][data-theme="night"] #mapinner{filter:saturate(1.02) brightness(1.03)}
 html[data-look][data-theme="night"] #mapinner image[href$="terrain.webp"]{filter:saturate(.92) brightness(.99)}
-html[data-look][data-theme="night"] #mapinner rect.plq{fill:rgba(255,252,246,.95)}
-html[data-look][data-theme="night"] #mapinner text.plt{fill:#12324a}
+html[data-look][data-theme="night"] #mapinner rect.plq{fill:rgba(10,8,3,.80);stroke:#d8a94f;stroke-opacity:.85}
+html[data-look][data-theme="night"] #mapinner text.plt{fill:#fff3d6}
 html[data-look][data-theme="night"] #mapinner .cdisc{fill:#eaf5fc}
 html[data-theme="night"] #raidbar{background:linear-gradient(180deg,#eaf5fc,#cfe4f2);border-bottom-color:rgba(46,102,142,.35);color:#0f2c42}
 html[data-theme="night"] #raidbar.risk{color:#a8342a;border-bottom-color:rgba(168,52,42,.45)}

@@ -47,7 +47,7 @@ function worldUpgrade5(){
 function worldInit(){
   if(S.world&&S.world.length){
     if((S.worldV||0)<5){worldUpgrade5();}
-    if(S.worldV>=6)return;
+    if(S.worldV>=8)return;
   }
   let seed=1337;
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
@@ -58,46 +58,46 @@ function worldInit(){
   const lootOf=pw=>({food:Math.round(pw*1.0),wood:Math.round(pw*0.85),stone:Math.round(pw*0.7),ore:Math.round(pw*0.45),gold:Math.round(pw*0.2)});
   const nameFor=(type,i)=>(SPOT_NAMES[type]||['موقع'])[i%((SPOT_NAMES[type]||['موقع']).length)];
   const FIXED_SITES=[
-    {biome:'snow',x:150,y:95,type:'castle',name:'حصن الصقيع'},
-    {biome:'snow',x:300,y:150,type:'village',name:'قرية الثلج'},
-    {biome:'snow',x:430,y:85,type:'monster',name:'قمة الجليد'},
-    {biome:'snow',x:240,y:235,type:'ruin',name:'أطلال المتجمد'},
-    {biome:'forest',x:120,y:335,type:'forest',name:'غابة السن'},
-    {biome:'forest',x:250,y:405,type:'village',name:'قرية النهر'},
-    {biome:'forest',x:380,y:300,type:'mine',name:'منجم الغابة'},
-    {biome:'forest',x:520,y:245,type:'monster',name:'تين الجبل'},
-    {biome:'forest',x:640,y:360,type:'village',name:'دير الغابة'},
-    {biome:'forest',x:700,y:185,type:'neutral',name:'مخيم الحطابين'},
-    {biome:'volcano',x:1250,y:85,type:'castle',name:'قلعة الرماد'},
-    {biome:'volcano',x:1400,y:150,type:'monster',name:'فوهة اللهب'},
-    {biome:'volcano',x:1500,y:65,type:'tower',name:'برج النار'},
-    {biome:'desert',x:1380,y:300,type:'village',name:'قرية الواحة'},
-    {biome:'desert',x:1500,y:380,type:'ruin',name:'أطلال الرمال'},
-    {biome:'desert',x:1300,y:455,type:'neutral',name:'خان القوافل'},
-    {biome:'desert',x:1450,y:525,type:'mine',name:'بير السبعة'},
-    {biome:'coast',x:100,y:560,type:'castle',name:'ميناء اللؤلؤ'},
-    {biome:'coast',x:235,y:640,type:'village',name:'جزيرة النور'},
-    {biome:'coast',x:360,y:590,type:'neutral',name:'ساحل المراكب'},
-    {biome:'hills',x:800,y:265,type:'castle',name:'حصن التل'},
-    {biome:'hills',x:900,y:405,type:'village',name:'تلال الذهب'},
-    {biome:'hills',x:1000,y:300,type:'monster',name:'كهف الصدى'},
-    {biome:'hills',x:1080,y:485,type:'ruin',name:'معبد الحجر'}
+    {biome:'snow',x:140,y:110,type:'castle',name:'حصن الصقيع'},
+    {kd:1,biome:'snow',x:300,y:205,type:'village',name:'قرية الثلج'},
+    {biome:'snow',x:120,y:325,type:'monster',name:'قمة الجليد'},
+    {biome:'snow',x:330,y:360,type:'ruin',name:'أطلال المتجمد'},
+    {kd:1,biome:'forest',x:470,y:230,type:'forest',name:'غابة السن'},
+    {kd:1,biome:'forest',x:580,y:320,type:'village',name:'قرية النهر'},
+    {kd:1,biome:'forest',x:660,y:430,type:'mine',name:'منجم الغابة'},
+    {biome:'forest',x:760,y:215,type:'monster',name:'تين الجبل'},
+    {biome:'forest',x:500,y:470,type:'village',name:'دير الغابة'},
+    {biome:'forest',x:790,y:520,type:'neutral',name:'مخيم الحطابين'},
+    {biome:'volcano',x:800,y:110,type:'castle',name:'قلعة الرماد'},
+    {kd:1,biome:'volcano',x:920,y:155,type:'monster',name:'فوهة اللهب'},
+    {biome:'volcano',x:1010,y:95,type:'tower',name:'برج النار'},
+    {biome:'desert',x:1200,y:170,type:'village',name:'قرية الواحة'},
+    {kd:1,biome:'desert',x:1340,y:290,type:'ruin',name:'أطلال الرمال'},
+    {biome:'desert',x:1250,y:430,type:'neutral',name:'خان القوافل'},
+    {biome:'desert',x:1450,y:150,type:'mine',name:'بير السبعة'},
+    {biome:'coast',x:1030,y:615,type:'castle',name:'ميناء اللؤلؤ'},
+    {biome:'coast',x:1270,y:605,type:'village',name:'جزيرة النور'},
+    {kd:1,biome:'coast',x:1410,y:470,type:'neutral',name:'ساحل المراكب'},
+    {kd:1,biome:'hills',x:900,y:390,type:'castle',name:'حصن التل'},
+    {biome:'hills',x:1060,y:480,type:'village',name:'تلال الذهب'},
+    {biome:'hills',x:620,y:600,type:'monster',name:'كهف الصدى'},
+    {biome:'hills',x:1130,y:250,type:'ruin',name:'معبد الحجر'}
   ];
   /* ===== ٢٤ موقع ثابت على شبكة ١٦٠٠×٧٢٠ متوزعين على البيئات ===== */
-  if((S.worldV||0)<6){
-    const home0={x:880,y:210};
+  if((S.worldV||0)<8){
+    const home0={x:830,y:300};
     const spots0=[];
     let id0=0;
     FIXED_SITES.forEach(f=>{
       const pw0=f.type==='castle'?9000:f.type==='monster'?6000:f.type==='mine'?4200:3000;
-      spots0.push({id:id0++,type:f.type,name:f.name,x:f.x,y:f.y,lv:Math.max(1,Math.round(pw0/700)),power:pw0,loot:lootOf(pw0),taken:false,biome:f.biome});
+      spots0.push({id:id0++,type:f.type,name:f.name,x:f.x,y:f.y,lv:Math.max(1,Math.round(pw0/700)),power:pw0,loot:lootOf(pw0),taken:false,biome:f.biome,kd:f.kd?1:0});
     });
     const byD0=spots0.slice().sort((a,b)=>Math.hypot(a.x-home0.x,a.y-home0.y)-Math.hypot(b.x-home0.x,b.y-home0.y));
     byD0.forEach((sp,i)=>{const pw0=Math.round(850*Math.pow(1.09,i));sp.power=pw0;sp.lv=Math.max(1,Math.round(pw0/700));sp.loot=lootOf(pw0);});
     S.world=spots0;S.marches=[];S.home=home0;
     const best0=spots0.slice().sort((a,b)=>b.power-a.power)[0];
     if(best0){best0.chief=true;}
-    S.worldV=6;save();
+    S.worldV=8;save();
     return;
   }
   const rings=[
@@ -216,7 +216,7 @@ function openWorld(){setNav("nb");
       return '<button class="btn sm red" id="rvMap" style="margin-inline-start:4px">'+icon('swords','sic')+'انتقام: '+rv.name+'</button>';})()+'</div>';
   html+='<div id="mapwrap" style="position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#0d130a;flex:1 1 auto;min-height:180px">'+
     '<div id="mapinner" style="position:absolute;left:0;top:0;transform-origin:0 0">'+worldSvg()+'</div>'+
-    '<div id="maphint" style="position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:4" class="chip">اسحب الخريطة · اضغط موقع</div>'+
+    '<div id="maphint" style="position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:4;transition:opacity .5s" class="chip">اسحب الخريطة · اضغط موقع</div>'+
     '</div>';
   if((S.marches||[]).length){
     html+='<div class="card" style="margin-top:6px"><div class="row"><b style="font-size:11.5px">جيوش في الطريق</b><span class="sp"></span><span class="tiny">'+ar(S.marches.length)+'</span></div>';
@@ -249,12 +249,15 @@ function openWorld(){setNav("nb");
     });
     const items=[];
     QA('.splbl',inner).forEach(g=>{
-      const sp=g.parentNode, ln=inner.querySelector('.spln[data-ln="'+sp.dataset.spot+'"]');
+      const sp=g, ln=inner.querySelector('.spln[data-ln="'+sp.dataset.spot+'"]');
       const sx=+sp.dataset.sx, sy=+sp.dataset.sy;
       const lw=(+g.dataset.w)*sc, lh=(+g.dataset.h)*sc;
       const cx0=tx+(sx+(+g.dataset.lx))*sc, cy0=ty+(sy+(+g.dataset.ly))*sc;
       const px=tx+sx*sc, py=ty+sy*sc;
-      const off=!show||px<4||px>vw-4||py<4||py>vh-4;
+      const _hw=(+g.dataset.w)*sc/2;
+      const _kdOnly=(sc<1.0)&&!sp.dataset.kd;
+      const _kd=!!sp.dataset.kd;
+      const off=!show||_kdOnly||(!_kd&&(px-_hw<6||px+_hw>vw-6))||py<46||py>vh+40||(!_kd&&cy0+lh/2>vh-4);
       if(off){g.style.display='none';if(ln)ln.style.display='none';return;}
       items.push({g:g,ln:ln,sx:sx,sy:sy,px:px,py:py,lw:lw,lh:lh,cx0:cx0,cy0:cy0,dx:0,dy:0,placed:false});
     });
@@ -304,11 +307,13 @@ function openWorld(){setNav("nb");
     });
     items.sort((p,q)=>p.cy0-q.cy0);
     const boxes=[];
+    const kdMode=sc<1.0;
     QA('.sppin',inner).forEach(g=>{
       if(g.dataset.spot===focusId)return;
+      if(kdMode&&!g.dataset.kd)return;
       const sx=+g.dataset.sx, sy=+g.dataset.sy;
       const px=tx+sx*sc, py=ty+sy*sc;
-      boxes.push({x0:px-36*sc,x1:px+58*sc,y0:py-66*sc,y1:py+28*sc});
+      if(!kdMode)boxes.push({x0:px-36*sc,x1:px+58*sc,y0:py-66*sc,y1:py+28*sc});
     });
     const ov=(x0,y0,w,h)=>{
       let a=0;
@@ -337,12 +342,18 @@ function openWorld(){setNav("nb");
       for(let i=0;i<cands.length;i++){
         const dx=cands[i][0], dy=cands[i][1];
         const x0=it.cx0+dx-it.lw/2, y0=it.cy0+dy-it.lh/2;
-        if(!fits(x0,y0,it.lw,it.lh))continue;
+        if(!kdMode&&!fits(x0,y0,it.lw,it.lh))continue;
         const a=ov(x0-GAP,y0-GAP,it.lw+GAP*2,it.lh+GAP*2);
         const cost=Math.hypot(dx,dy);
         if(!best||a<best.a-0.5||(Math.abs(a-best.a)<=0.5&&cost<best.cost))best={x0:x0,y0:y0,a:a,dx:dx,dy:dy,cost:cost};
       }
-      if(!best){it.g.style.display='none';if(it.ln)it.ln.style.display='none';return;}
+      if(kdMode&&(!best||best.y0+it.lh>vh-8||best.y0<46||best.x0<6||best.x0+it.lw>vw-6)){
+        const cy2=Math.min(Math.max(it.cy0,46+it.lh/2),Math.max(60,vh-8-it.lh/2));
+        const _sw=it.lw*sc;
+        const cx2=Math.min(Math.max(it.cx0,6+_sw/2),Math.max(20,vw-8-_sw/2));
+        best={x0:cx2-it.lw/2,y0:cy2-it.lh/2,dx:cx2-it.cx0,dy:cy2-it.cy0};
+      }
+      if(!best||best.y0+it.lh>vh-8||best.y0<46){it.g.style.display='none';if(it.ln)it.ln.style.display='none';return;}
       it.dx=best.dx;it.dy=best.dy;
       boxes.push({x0:best.x0,x1:best.x0+it.lw,y0:best.y0,y1:best.y0+it.lh});
       it.placed=true;
@@ -350,7 +361,7 @@ function openWorld(){setNav("nb");
     items.forEach(it=>{
       if(!it.placed)return;
       it.g.style.display='';
-      it.g.setAttribute('transform','translate('+(it.dx/sc).toFixed(1)+','+(it.dy/sc).toFixed(1)+')');
+      it.g.setAttribute('transform','translate('+(it.sx+it.dx/sc).toFixed(1)+','+(it.sy+it.dy/sc).toFixed(1)+')');
       const moved=Math.hypot(it.dx,it.dy);
       if(it.ln){
         if(moved>6){
@@ -401,7 +412,7 @@ function openWorld(){setNav("nb");
     tx=ax-cx*sc;ty=ay-cy*sc;clamp();apply();
   };
   /* الخريطة كلها على الشاشة من الأول: بنبدأ بأقل تكبير بيغطّي الكادر (مش مقصوص لشريط) */
-  sc=Math.max(fitSc(),0.42);
+  sc=Math.max(fitSc(),Math.min(wrap.clientWidth/MAPW*0.93,0.46));
   center();
   if(window.ResizeObserver)new ResizeObserver(()=>syncLabels()).observe(wrap);
   setTimeout(()=>{try{syncLabels();}catch(e){}},260);
@@ -413,7 +424,7 @@ function openWorld(){setNav("nb");
   let drag=false,lx=0,ly=0;
   const hint=Q('#maphint');
   const killHint=()=>{if(hint){hint.style.transition='opacity .4s';hint.style.opacity='0';setTimeout(()=>hint.remove(),450);}};
-  setTimeout(killHint,5000);
+  setTimeout(killHint,2400);
   wrap.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;lx=e.clientX;ly=e.clientY;killHint();});
   window.addEventListener('pointermove',function mv(e){
     if(!drag)return;tx+=e.clientX-lx;ty+=e.clientY-ly;lx=e.clientX;ly=e.clientY;clamp();apply();
@@ -469,7 +480,8 @@ function worldSvg(){
   /* ===== أرض حقيقية: خريطة تضاريس مولّدة ===== */
   s+='<defs><radialGradient id="terrVig" cx=".5" cy=".5" r=".78"><stop offset=".55" stop-color="#0a1206" stop-opacity="0"/><stop offset="1" stop-color="#0a1206" stop-opacity=".55"/></radialGradient>'+
     '<linearGradient id="terrWarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a12" stop-opacity=".28"/><stop offset=".45" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#1a1206" stop-opacity=".34"/></linearGradient></defs>';
-  s+='<image href="img/map/terrain.webp" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="xMidYMid slice"/>';
+  s+='<image href="img/map/map-terrain.png" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="xMidYMid slice"/>';
+  s+='<rect width="'+W+'" height="'+H+'" fill="#0a1206" opacity=".17"/>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#terrWarm)"/>';
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#terrVig)"/>';
   /* ===== حدود الـ٢٤ إقليم (فورونوي): كل إقليم ليه حدود ظاهرة ولون، وأرضك مميزة ===== */
@@ -482,9 +494,9 @@ function worldSvg(){
       const sp=_sp[i]; if(!sp)return;
       const isHome=(sp.id===_homeId);
       const d='M'+poly.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join(' L')+' Z';
-      s+='<path d="'+d+'" fill="'+(isHome?'rgba(232,200,119,.16)':'rgba(8,14,22,.12)')+'" stroke="none"/>';
-      s+='<path d="'+d+'" fill="none" stroke="'+(isHome?'#f0d18a':'#0b0f0a')+'" stroke-width="'+(isHome?7:5)+'" stroke-opacity="'+(isHome?.95:.55)+'" stroke-linejoin="round"/>';
-      s+='<path d="'+d+'" fill="none" stroke="'+(isHome?'#fff3c6':'#d8a94f')+'" stroke-width="'+(isHome?2.4:1.6)+'" stroke-opacity="'+(isHome?.85:.45)+'" stroke-linejoin="round" stroke-dasharray="'+(isHome?'0':'26 18')+'"/>';
+      s+='<path d="'+d+'" fill="'+(isHome?'rgba(232,200,119,.15)':'rgba(8,14,22,.05)')+'" stroke="none"/>';
+      s+='<path d="'+d+'" fill="none" stroke="#2a1c08" stroke-width="'+(isHome?7.5:6)+'" stroke-opacity=".42" stroke-linejoin="round"/>';
+      s+='<path d="'+d+'" fill="none" stroke="'+(isHome?'#ffe6ad':'#e8c877')+'" stroke-width="'+(isHome?4.6:3.2)+'" stroke-opacity="'+(isHome?.95:.62)+'" stroke-linejoin="round"/>';
     });
   }catch(e){}
   const h=S.home||{x:W/2,y:H/2};
@@ -498,7 +510,7 @@ function worldSvg(){
     '<stop offset=".8" stop-color="#6d90ab" stop-opacity=".46"/>'+
     '<stop offset="1" stop-color="#7697b1" stop-opacity=".62"/></radialGradient></defs>';
   s+='<circle cx="'+h.x+'" cy="'+h.y+'" r="'+(W*0.16)+'" fill="#e8c877" opacity=".05"/>';
-  let sb='',lnHtml='';
+  let sb='',lb='',lnHtml='';
   const pinSvg=(sp,t,col,taken)=>{
     let o='';
     /* ظل + بقعة أرض مدكوكة تحت المعسكر */
@@ -589,48 +601,44 @@ function worldSvg(){
   (S.world||[]).forEach(sp=>{
     const t=SPOT_TYPES[sp.type]||SPOT_TYPES.neutral, taken=sp.taken, col=taken?'#8fe07a':t.col;
     const canDo=sp.power<=armyPower()*0.95;
-    sb+='<g class="sppin" data-spot="'+sp.id+'" data-sx="'+sp.x+'" data-sy="'+sp.y+'" style="cursor:pointer" transform="translate('+sp.x+','+sp.y+')">';
-    sb+='<g transform="scale(1.02)">'+pinSvg(sp,t,col,taken)+'</g>';
+    sb+='<g class="sppin" data-spot="'+sp.id+'"'+(sp.kd?' data-kd="1"':'')+' data-sx="'+sp.x+'" data-sy="'+sp.y+'" style="cursor:pointer" transform="translate('+sp.x+','+sp.y+')">';
+    /* ===== الممالك الجديدة: صورة شفافة لكل موقع + علامة دهبية تحتها ===== */
+    const _BM={snow:'castle-snow',forest:'castle-forest',volcano:'castle-volcano',coast:'tower-coast',desert:'ruins-desert',hills:'portal-magic'};
+    const SPR=(sp.type==='village')?'village-farm':(sp.type==='mine')?'cave-mine':(sp.type==='ruin')?'ruins-desert':(_BM[sp.biome]||'portal-magic');
+    const _K=sp.kd?1.06:0.64, _mk=sp.kd?60:40, _sp=sp.kd?140:92;
+    sb+='<ellipse cx="0" cy="'+(_sp*0.07)+'" rx="'+(_sp*0.46)+'" ry="'+(_sp*0.16)+'" fill="#07050a" opacity=".55"/>';
+    sb+='<ellipse cx="0" cy="'+(_sp*0.05)+'" rx="'+(_sp*0.36)+'" ry="'+(_sp*0.13)+'" fill="none" stroke="#e8c877" stroke-opacity=".5" stroke-width="2.4"/>';
+    sb+='<image href="img/map/marker-gold.png" x="'+(-_mk/2)+'" y="'+(-_mk*0.13)+'" width="'+_mk+'" height="'+_mk+'" opacity=".92"/>';
+    sb+='<image href="img/map/'+SPR+'.png" x="'+(-_sp/2)+'" y="'+(-_sp*0.82)+'" width="'+_sp+'" height="'+_sp+'" preserveAspectRatio="xMidYMid meet"/>';
     // راية حرب على عمود بدل شارة المستوى الدائرية
-    sb+='<g transform="translate(-40,-58)">';
+    sb+='<g transform="translate(-40,-58) scale('+_K+')">';
     sb+='<path d="M0 0 V74" stroke="#2a2010" stroke-width="6.4" stroke-linecap="round"/>';
     sb+='<path d="M0 0 V74" stroke="#e8c877" stroke-width="3.4" stroke-linecap="round"/>';
     sb+='<ellipse cx="0" cy="74" rx="8" ry="3" fill="#0a0703" opacity=".45"/>';
     sb+='<path d="M0 2 L44 12 L0 22 Z" fill="'+(canDo?'#d8a94f':'#4a3a1c')+'" stroke="#1a1206" stroke-width="2" stroke-linejoin="round"/>';
     sb+='<text x="14" y="17" text-anchor="middle" font-size="15" font-weight="800" fill="'+(canDo?'#1a1206':'#e6d3a6')+'" font-family="Tahoma,sans-serif">'+ar(sp.lv)+'</text>';
     sb+='</g>';
-    const _ltxt=sp.name+' (مستوى '+ar(sp.lv)+')';
-    const lw=Math.max(120,(_ltxt.length+1)*13.5), lh=38, ly=56;
+    const _ltxt=sp.name+' ('+ar(sp.lv)+')';
+    const lw=Math.max(136,(_ltxt.length+1)*14), lh=38, ly=sp.kd?54:42;
     lnHtml+='<path class="spln" data-ln="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.6" opacity=".8" stroke-linecap="round" style="display:none"/>';
     lnHtml+='<path class="splink" data-lnk="'+sp.id+'" d="" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-dasharray="4 5" opacity=".55" stroke-linecap="round" style="display:none"/>';
-    sb+='<g class="splbl" data-lx="0" data-ly="'+(ly-20+lh/2)+'" data-w="'+lw+'" data-h="'+lh+'" data-pinx="0" data-piny="-70">';
-    sb+='<rect class="plq" x="'+(-lw/2)+'" y="'+(ly-18)+'" width="'+lw+'" height="'+lh+'" rx="9" fill="rgba(6,5,2,.86)" stroke="'+col+'" stroke-opacity=".7" stroke-width="1.8"/>';
-    sb+='<text class="plt" x="0" y="'+(ly+7)+'" text-anchor="middle" font-size="22" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+_ltxt+'</text></g>';
+    lb+='<g class="splbl" data-spot="'+sp.id+'" data-sx="'+sp.x+'" data-sy="'+sp.y+'"'+(sp.kd?' data-kd="1"':'')+' data-lx="0" data-ly="'+(ly-20+lh/2)+'" data-w="'+lw+'" data-h="'+lh+'" data-pinx="0" data-piny="-70">';
+    lb+='<rect class="plq" x="'+(-lw/2)+'" y="'+(ly-24)+'" width="'+lw+'" height="'+lh+'" rx="12" fill="rgba(6,5,2,.88)" stroke="'+col+'" stroke-opacity=".75" stroke-width="2.2"/>';
+    lb+='<text class="plt" x="0" y="'+(ly+9)+'" text-anchor="middle" font-size="26" font-weight="800" fill="#fff6e2" font-family="Tahoma,sans-serif">'+_ltxt+'</text></g>';
     sb+='</g>';
   });
-  s+='<g id="mapLines">'+lnHtml+'</g>'+sb;
+  s+='<g id="mapLines">'+lnHtml+'</g>'+sb+'<g id="mapLabels">'+lb+'</g>';
   s+='<g transform="translate('+h.x+','+h.y+')">'+
     '<circle r="132" fill="#e8c877" opacity=".05"/>'+
     '<circle r="98" fill="#e8c877" opacity=".07"/>'+
     '<ellipse cx="2" cy="40" rx="66" ry="22" fill="#0a0703" opacity=".45"/>'+
-    '<circle class="cdisc" r="64" fill="#12100a" opacity=".82"/>'+
-    '<circle r="64" fill="none" stroke="#d8a94f" stroke-width="3"/>'+
-    '<circle r="58" fill="none" stroke="#f1d49a" stroke-width="1.2" opacity=".55"/>'+
-    /* حصن المدينة بنفس أسلوب المعسكرات */
-    '<g transform="scale(1.18) translate(-1,10)">'+
-      '<ellipse cx="1" cy="13" rx="40" ry="12" fill="#000" opacity=".42"/>'+
-      '<path d="M-34 12 V-8 H-26 V-20 H-14 V-8 H-4 V-34 H6 V-8 H16 V-20 H28 V-8 H36 V12 Z" fill="#eed8a6"/>'+
-      '<path d="M4 12 V-8 H16 V-20 H28 V-8 H36 V12 Z" fill="#a98a4e"/>'+
-      '<path d="M-4 12 V-34 H6 V12 Z" fill="#d6bb7e"/>'+
-      '<path d="M-34 12 V-8 H-26 V-20 H-14 V-8 H-4 V-34 H6 V-8 H16 V-20 H28 V-8 H36 V12" fill="none" stroke="#3a2c12" stroke-width="2.4"/>'+
-      '<path d="M-2 12 V-2 a7 7 0 0 1 14 0 V12 Z" fill="#241a08"/>'+
-      '<rect x="-1" y="-27" width="6" height="9" fill="#fff2d2"/>'+
-      '<rect x="20" y="-4" width="6" height="8" fill="#ffe08a"/>'+
-      '<path d="M1 -34 V-48" stroke="#f1d49a" stroke-width="2.6"/>'+
-      '<path d="M1 -48 L19 -43 L1 -38 Z" fill="#d8a94f"/>'+
-    '</g>'+
-    '<rect class="plq" x="-58" y="70" width="116" height="34" rx="10" fill="rgba(8,6,2,.9)" stroke="#d8a94f" stroke-width="1.6"/>'+
-    '<text class="plt" y="94" text-anchor="middle" font-size="24" font-weight="800" fill="#ffeecd" font-family="Tahoma,sans-serif">مدينتك</text></g>';
+    /* مدينة اللاعب: سبرايت القلعة جوّه كادر دهبي */
+    '<ellipse cx="2" cy="30" rx="66" ry="21" fill="#07050a" opacity=".55"/>'+
+    '<circle r="56" fill="none" stroke="#d8a94f" stroke-width="3.2"/>'+
+    '<circle r="50" fill="none" stroke="#f1d49a" stroke-width="1.3" opacity=".6"/>'+
+    '<image href="img/art-b-castle.png" x="-66" y="-104" width="132" height="132" preserveAspectRatio="xMidYMid meet"/>'+
+    '<rect class="plq" x="-62" y="44" width="124" height="34" rx="10" fill="rgba(8,6,2,.9)" stroke="#d8a94f" stroke-width="1.6"/>'+
+    '<text class="plt" y="68" text-anchor="middle" font-size="24" font-weight="800" fill="#ffeecd" font-family="Tahoma,sans-serif">مدينتك</text></g>';
   // طبقات التظليل بتترسم بعد العلامات — لازم تعدي الضغط مش تاخده
   s+='<rect width="'+W+'" height="'+H+'" fill="url(#vign)" pointer-events="none"/>';
   s+='<rect x="8" y="8" width="'+(W-16)+'" height="'+(H-16)+'" fill="none" stroke="#e8c87733" stroke-width="4" rx="18" pointer-events="none"/>';
