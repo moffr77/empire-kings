@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.51';
+const APP_VER='0.9.54';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 const AR_SEP='٬';            /* فاصل الآلاف العربي */
@@ -335,8 +335,8 @@ function resetSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
 /* ===== اقتصاد ===== */
 function bldLv(k){return S.bld[k]||0;}
 function totalCap(){return storageCap();}
-function prodBonus(){return (1+0.05*(S.res_nodes.eco_prod||0)+0.01*(S.vip-1))*(S.doc==='eco'?1.25:1);}
-function buildSpeed(){return (1/(1+0.05*(S.res_nodes.eco_build||0)))*(S.doc==='eco'?0.85:1);}
+function prodBonus(){return (1+0.05*(S.res_nodes.eco_prod||0)+0.01*(S.vip-1))*(S.doc==='eco'?1.25:1)*(1+allyBonus('prod'));}
+function buildSpeed(){return (1/(1+0.05*(S.res_nodes.eco_build||0)))*(S.doc==='eco'?0.85:1)*(1-allyBonus('build'));}
 
 function incomePerHour(){
   const out={food:0,wood:0,stone:0,ore:0,gold:0};
@@ -459,6 +459,47 @@ function gearSell(id){
   const g=Math.round(gearPower(it)*4);
   S.res.gold=(S.res.gold||0)+g;
   S.gear.splice(i,1);save();
+  return g;
+}
+
+/* ===== التحالفات ===== */
+const ALLIES=[
+  {id:'builders',ar:'بنّاؤون بلا حدود',ic:'hammer',kind:'build',v:0.10,perk:'وقت البناء أقل ١٠٪',
+   desc:'حِرفيين من كل المملكة، بيقاصّوا وقت أي مبنى بتعمله.'},
+  {id:'traders',ar:'تجّار الطريق',ic:'gold',kind:'prod',v:0.10,perk:'إنتاج الموارد أعلى ١٠٪',
+   desc:'قوافل بتمشي على طرق المملكة، وبتزوّد إنتاج كل مزرعة ومنجم.'},
+  {id:'knights',ar:'فرسان الفجر',ic:'sword',kind:'army',v:0.08,perk:'قوة الجيش أعلى ٨٪',
+   desc:'فرسان محترفين بيدرّبوا جيشك، وبيزيدوا قوته في كل معركة.'}
+];
+function allyInit(){if(!S.ally)S.ally={id:null,helps:0,day:'',gift:''};}
+function allyObj(){allyInit();return ALLIES.filter(a=>a.id===S.ally.id)[0]||null;}
+function allyBonus(kind){const a=allyObj();return (a&&a.kind===kind)?a.v:0;}
+function allyJoin(id){allyInit();S.ally.id=id;S.ally.helps=0;save();}
+function allyLeave(){allyInit();S.ally.id=null;save();}
+function allyHelpsLeft(){
+  allyInit();const d=dailyKey();
+  if(S.ally.day!==d){S.ally.day=d;S.ally.helps=0;}
+  return Math.max(0,3-(S.ally.helps||0));
+}
+function allyHelp(){
+  if(!allyObj())return -2;
+  if(allyHelpsLeft()<=0)return -1;
+  if(!S.bq||!S.bq.length)return 0;
+  let cut=0;
+  for(const j of S.bq){
+    const rem=Math.max(0,(j.start+j.dur*1000-now())/1000);
+    if(rem>3){cut=Math.max(2,Math.round(rem*0.05));j.dur=Math.max(1,j.dur-cut);break;}
+  }
+  if(cut>0){S.ally.helps=(S.ally.helps||0)+1;save();renderAll();}
+  return cut;
+}
+function allyGiftLeft(){allyInit();return S.ally.gift!==dailyKey();}
+function allyGift(){
+  allyInit();
+  if(!allyObj()||!allyGiftLeft())return null;
+  const g={food:1200,wood:1200,stone:800,ore:400,gold:300};
+  RESK.forEach(k=>{if(g[k])S.res[k]=(S.res[k]||0)+g[k];});
+  S.ally.gift=dailyKey();save();renderAll();
   return g;
 }
 

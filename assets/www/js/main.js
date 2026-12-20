@@ -439,6 +439,75 @@ function openDailyReward(){
   const c=Q('#drClaim');if(c&&!c.disabled)c.onclick=claimStreak;
 }
 
+/* ===== التحالفات ===== */
+function openAlliances(){
+  setNav('more');
+  allyInit();
+  const cur=allyObj();
+  let html='<div class="vhead">'+backBtn()+'<h2>التحالفات</h2><span class="sp"></span>'+
+    '<span class="chip">'+(cur?icon('flag','sic')+cur.ar:icon('flag','sic')+'مش منضم')+'</span></div>';
+  if(!cur){
+    html+='<div class="card"><div class="row">'+icon('flag','sic')+
+      '<b style="font-size:12px">اختار تحالف</b><span class="sp"></span>'+
+      '<span class="tiny">الانضمام مجاني</span></div>'+
+      '<div class="tiny" style="margin-top:4px;line-height:1.6">كل تحالف بيدّيك ميزة حقيقية بتشتغل في اللعب على طول، مش بس اسم. تقدر تخرج وتغيّر في أي وقت.</div></div>';
+    html+='<div class="bl-list" style="margin-top:7px">';
+    ALLIES.forEach(a=>{
+      html+='<div class="bl-row" style="grid-template-columns:40px minmax(0,1fr) auto">'+
+        '<span class="bl-th">'+icon(a.ic,'sic')+'</span>'+
+        '<span class="bl-mid"><b>'+a.ar+'</b><span class="bl-lv">'+a.perk+'</span>'+
+          '<span class="tiny" style="font-size:9.5px;color:#b8a583;line-height:1.3">'+a.desc+'</span></span>'+
+        '<button class="btn sm gold bl-go" data-join="'+a.id+'">انضم</button></div>';
+    });
+    html+='</div>';
+  }else{
+    html+='<div class="card gold"><div class="row">'+icon(cur.ic,'sic')+
+      '<b style="font-size:12.5px">'+cur.ar+'</b><span class="sp"></span>'+
+      '<span class="chip g">'+cur.perk+'</span></div></div>';
+    const left=allyHelpsLeft();
+    html+='<div class="bl-list" style="margin-top:7px">';
+    html+='<div class="bl-row" style="grid-template-columns:40px minmax(0,1fr) auto">'+
+      '<span class="bl-th">'+icon('hammer','sic')+'</span>'+
+      '<span class="bl-mid"><b>مساعدة التحالف</b><span class="bl-lv">تقصّر وقت البناء الحالي ٥٪ — باقي '+ar(left)+' من ٣ النهاردة</span></span>'+
+      (left>0?'<button class="btn sm gold bl-go" data-ally="help">ساعد</button>'
+             :'<span class="btn sm off bl-go" disabled>خلصت</span>')+'</div>';
+    const gl=allyGiftLeft();
+    html+='<div class="bl-row" style="grid-template-columns:40px minmax(0,1fr) auto">'+
+      '<span class="bl-th">'+icon('chest','sic')+'</span>'+
+      '<span class="bl-mid"><b>هدية التحالف</b><span class="bl-lv">موارد كل يوم — ١٢٠٠ طعام و١٢٠٠ خشب و٨٠٠ حجر و٤٠٠ خام و٣٠٠ دهب</span></span>'+
+      (gl?'<button class="btn sm gold bl-go" data-ally="gift">استلم</button>'
+          :'<span class="btn sm off bl-go" disabled>اتاخدت</span>')+'</div>';
+    html+='</div>';
+    html+='<div style="text-align:center;margin-top:9px"><button class="btn ghost" data-ally="leave" style="min-width:130px">اخرج من التحالف</button></div>';
+  }
+  renderView(html,openAlliances);
+  if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
+  QA('[data-join]').forEach(b=>b.onclick=()=>{
+    allyJoin(b.dataset.join);renderAll();openAlliances();
+    const a=ALLY_BY(b.dataset.join);
+    if(typeof toast==='function'&&a)toast('انضممت لـ'+a.ar,'good');
+  });
+  const hb=Q('[data-ally="help"]');
+  if(hb)hb.onclick=()=>{
+    const r=allyHelp();
+    if(r>0){openAlliances();if(typeof toast==='function')toast('التحالف ساعدك — اتقصّر البناء '+ar(r)+' ثانية','good');}
+    else if(r===0){if(typeof toast==='function')toast('مفيش بناء شغّال تقصّره','bad');}
+    else if(r===-1){if(typeof toast==='function')toast('خلصت مساعدات النهاردة','bad');}
+    else openAlliances();
+  };
+  const gb=Q('[data-ally="gift"]');
+  if(gb)gb.onclick=()=>{
+    const g=allyGift();
+    if(g){openAlliances();if(typeof toast==='function')toast('استلمت هدية التحالف','good');}
+  };
+  const lb=Q('[data-ally="leave"]');
+  if(lb)lb.onclick=()=>{
+    allyLeave();renderAll();openAlliances();
+    if(typeof toast==='function')toast('خرجت من التحالف','bad');
+  };
+}
+function ALLY_BY(id){return ALLIES.filter(a=>a.id===id)[0]||null;}
+
 /* ===== العتاد ===== */
 function openGear(){
   setNav('more');

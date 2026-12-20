@@ -1103,6 +1103,12 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 .bl-th.gr-r3{background:radial-gradient(circle at 40% 30%,rgba(255,209,102,.26),rgba(0,0,0,.3))}
 
 /* ---------- 65) التوست تحت المحتوى: فوق شريط التنقل ومش فوق أي كارت ---------- */
-#toasts{position:fixed !important;top:auto !important;bottom:calc(var(--botH) + 10px) !important;
-  z-index:80 !important;justify-content:flex-end !important;pointer-events:none !important}
-#toasts .toast{max-width:min(92vw,560px);text-align:center}
+#toasts{position:fixed !important;top:calc(var(--topH) + 16px) !important;right:58px !important;left:auto !important;
+  bottom:auto !important;z-index:80 !important;align-items:flex-end !important;width:auto !important;
+  max-width:min(40vw,240px) !important;pointer-events:none !important}
+@media(max-width:520px){
+  #toasts{top:auto !important;bottom:calc(var(--botH) + 10px) !important;right:6px !important;left:6px !important;
+    max-width:none !important;align-items:center !important}
+}
+#toasts .toast{max-width:100% !important;text-align:right !important;font-size:10.5px !important;
+  line-height:1.3 !important;padding:4px 10px !important;border-radius:11px !important;white-space:normal !important}

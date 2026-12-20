@@ -36,6 +36,8 @@ function armyPower(){
   if(S.doc==='war')p*=1.18;
   /* العتاد: كل نقطة قوة عتاد بتضيف ٢ لقوة الجيش في المعركة */
   p+=gearTotal()*2;
+  /* التحالف: فرسان الفجر بيقوّوا الجيش */
+  p*=1+allyBonus('army');
   return Math.round(p);
 }
 function unitCost(type,tier){
