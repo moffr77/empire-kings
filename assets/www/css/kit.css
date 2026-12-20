@@ -1112,3 +1112,26 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
 }
 #toasts .toast{max-width:100% !important;text-align:right !important;font-size:10.5px !important;
   line-height:1.3 !important;padding:4px 10px !important;border-radius:11px !important;white-space:normal !important}
+
+/* ---------- 66) البريد ---------- */
+.bl-row.unread{border-color:rgba(255,219,122,.55);box-shadow:0 3px 14px rgba(216,169,79,.12),0 3px 12px rgba(0,0,0,.45)}
+.bl-row.unread .bl-mid b{color:#fff3c6}
+
+/* ---------- 67) شريحة الطوابير في الهيدر: أيقونة ظاهرة، والفاضي مخفي ---------- */
+#queues .q.off{display:none !important}
+#queues .q{display:inline-flex !important;align-items:center !important;gap:3px !important;
+  height:26px !important;padding:0 6px !important;border-radius:999px !important;
+  background:linear-gradient(180deg,#242b37,#0b0f15) !important;border:1px solid rgba(216,169,79,.45) !important;
+  box-shadow:inset 0 1px 0 rgba(255,243,198,.14) !important}
+#queues .q .qi svg{width:13px !important;height:13px !important;display:block !important}
+/* ---------- 68) أي قايمة أطول من الشاشة: تتقصّر وتتسكرول جوه نفسها ---------- */
+.bl-list.vscroll{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 16px),rgba(0,0,0,0));
+  mask-image:linear-gradient(180deg,#000 calc(100% - 16px),rgba(0,0,0,0));padding-bottom:2px !important}
+
+/* ---------- 69) شاشات بقايمة واحدة: الهيدر ثابت والقايمة تتسكرول جوه الشاشة ---------- */
+#view.vfit{display:flex !important;flex-direction:column !important;overflow:hidden !important}
+#view.vfit>*{flex:0 0 auto !important}
+#view.vfit>.bl-list{flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important;
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 16px),rgba(0,0,0,0));
+  mask-image:linear-gradient(180deg,#000 calc(100% - 16px),rgba(0,0,0,0))}
+#view.vfit>.bl-list>*{flex:0 0 auto !important}

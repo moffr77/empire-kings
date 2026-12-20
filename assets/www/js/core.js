@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.54';
+const APP_VER='0.9.56';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 const AR_SEP='٬';            /* فاصل الآلاف العربي */
@@ -462,6 +462,31 @@ function gearSell(id){
   return g;
 }
 
+/* ===== البريد ===== */
+function mailInit(){if(!S.mail)S.mail=[];if(!S.mid)S.mid=1;}
+function mailPush(kind,title,body,reward){
+  mailInit();
+  const it={id:S.mid++,kind:kind,title:title,body:body,t:now(),read:false};
+  if(reward)it.reward=reward;
+  S.mail.unshift(it);
+  if(S.mail.length>60)S.mail.length=60;
+  save();
+  return it;
+}
+function mailUnread(){mailInit();return S.mail.filter(m=>!m.read).length;}
+function mailRead(id){mailInit();const m=S.mail.filter(x=>x.id===id)[0];if(m&&!m.read){m.read=true;save();}return m||null;}
+function mailClaim(id){
+  mailInit();const m=S.mail.filter(x=>x.id===id)[0];
+  if(!m||!m.reward||m.claimed)return null;
+  const r=m.reward;
+  if(r.gems)S.gems=(S.gems||0)+r.gems;
+  RESK.forEach(k=>{if(r[k])S.res[k]=(S.res[k]||0)+r[k];});
+  m.claimed=true;m.read=true;save();renderAll();
+  return r;
+}
+function mailDrop(id){mailInit();const i=S.mail.findIndex(x=>x.id===id);if(i<0)return;S.mail.splice(i,1);save();}
+function mailReadAll(){mailInit();S.mail.forEach(m=>m.read=true);save();}
+
 /* ===== التحالفات ===== */
 const ALLIES=[
   {id:'builders',ar:'بنّاؤون بلا حدود',ic:'hammer',kind:'build',v:0.10,perk:'وقت البناء أقل ١٠٪',
@@ -474,7 +499,11 @@ const ALLIES=[
 function allyInit(){if(!S.ally)S.ally={id:null,helps:0,day:'',gift:''};}
 function allyObj(){allyInit();return ALLIES.filter(a=>a.id===S.ally.id)[0]||null;}
 function allyBonus(kind){const a=allyObj();return (a&&a.kind===kind)?a.v:0;}
-function allyJoin(id){allyInit();S.ally.id=id;S.ally.helps=0;save();}
+function allyJoin(id){
+  allyInit();S.ally.id=id;S.ally.helps=0;save();
+  const a=ALLIES.filter(x=>x.id===id)[0];
+  if(a)mailPush('system','أهلًا في '+a.ar,'انضممت لـ'+a.ar+'. ميزتك: '+a.perk+'. هتلاقي مساعدة التحالف والهدية اليومية في شاشة التحالفات، وأي رسالة جديدة هتوصل هنا.',{gems:50});
+}
 function allyLeave(){allyInit();S.ally.id=null;save();}
 function allyHelpsLeft(){
   allyInit();const d=dailyKey();

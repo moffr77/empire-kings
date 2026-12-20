@@ -439,6 +439,80 @@ function openDailyReward(){
   const c=Q('#drClaim');if(c&&!c.disabled)c.onclick=claimStreak;
 }
 
+/* خلّي القايمة تقف قبل شريط التنقل بدل ما تتقص تحته */
+function fitListToView(){
+  const v=Q('#view');if(!v)return;
+  const l=v.querySelector('.bl-list');if(!l)return;
+  l.classList.remove('vscroll');l.style.maxHeight='';l.style.overflowY='';
+  const lr=l.getBoundingClientRect(),vr=v.getBoundingClientRect();
+  const room=Math.round(vr.bottom-10-lr.top);
+  if(room>40&&l.scrollHeight>room+2){
+    l.style.maxHeight=room+'px';l.style.overflowY='auto';l.classList.add('vscroll');
+  }
+}
+/* ===== البريد ===== */
+function mailWhen(t){
+  const s=Math.max(0,Math.floor((now()-t)/1000));
+  if(s<90)return 'دلوقتي';
+  if(s<3600)return 'قبل '+ar(Math.floor(s/60))+' دقيقة';
+  if(s<86400)return 'قبل '+ar(Math.floor(s/3600))+' ساعة';
+  return 'قبل '+ar(Math.floor(s/86400))+' يوم';
+}
+function openMail(){
+  setNav('more');
+  mailInit();
+  const un=mailUnread();
+  let html='<div class="vhead">'+backBtn()+'<h2>البريد</h2><span class="sp"></span>'+
+    '<span class="chip">'+icon('scroll','sic')+(un?ar(un)+' جديد':'كل الرسايل مقروءة')+'</span></div>';
+  if(!S.mail.length){
+    html+='<div class="card"><div class="row">'+icon('scroll','sic')+'<b style="font-size:12px">مفيش رسايل</b></div>'+
+      '<div class="tiny" style="margin-top:4px;line-height:1.6">تقارير المعارك ورسايل التحالف بتيجي هنا، وأي رسالة فيها مكافأة بتلاقي فيها زرار «استلم».</div></div>';
+  }else{
+    html+='<div class="bl-list">';
+    S.mail.forEach(m=>{
+      const kindIc=m.kind==='battle'?'sword':(m.kind==='gift'?'chest':'scroll');
+      const reward=m.reward&&!m.claimed;
+      const when=mailWhen(m.t);
+      html+='<div class="bl-row'+(m.read?'':' unread')+'" data-mail="'+m.id+'" style="grid-template-columns:40px minmax(0,1fr) auto;cursor:pointer">'+
+        '<span class="bl-th">'+icon(kindIc,'sic')+'</span>'+
+        '<span class="bl-mid"><b>'+m.title+(m.read?'':' <span class="chip" style="font-size:9px;padding:0 5px">جديد</span>')+'</b>'+
+          '<span class="bl-lv">'+when+(reward?' · فيها مكافأة':'')+'</span></span>'+
+        (reward?'<button class="btn sm gold bl-go" data-mclaim="'+m.id+'">استلم</button>':'<span class="tiny">افتح</span>')+'</div>';
+    });
+    html+='</div>';
+    html+='<div style="text-align:center;margin-top:9px"><button class="btn ghost" data-mall="1" style="min-width:150px">اقرا الكل</button></div>';
+  }
+  renderView(html,openMail);
+  if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
+  const vv=Q('#view');if(vv)vv.classList.add('vfit');
+  QA('[data-mclaim]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const r=mailClaim(Number(b.dataset.mclaim));
+    openMail();
+    if(r&&typeof toast==='function')toast('استلمت '+(r.gems?ar(r.gems)+' جوهرة':fmtFull(r.food||0)+' طعام'),'good');
+  });
+  QA('[data-mail]').forEach(el=>el.onclick=()=>{
+    const m=mailRead(Number(el.dataset.mail));
+    if(!m)return;
+    let body='<div class="sh-head"><div><div class="sh-title">'+m.title+'</div>'+
+      '<div class="sh-sub">'+mailWhen(m.t)+'</div></div><button class="sh-x" data-x="1">✕</button></div>'+
+      '<div class="sh-body"><div class="tiny" style="line-height:1.8;font-size:12px">'+m.body+'</div>';
+    if(m.reward&&!m.claimed)body+='<div class="row" style="margin-top:9px"><span class="tiny">مكافأة الرسالة</span><span class="sp"></span>'+
+      (m.reward.gems?'<b class="gold">'+ar(m.reward.gems)+' جوهرة</b>':'')+'</div>'+
+      '<button class="btn gold" style="width:100%;margin-top:8px" data-shclaim="'+m.id+'">استلم المكافأة</button>';
+    body+='</div><div class="sh-foot"><button class="btn ghost" data-shdel="'+m.id+'">حذف الرسالة</button></div>';
+    showSheet(body);
+    const cb=Q('[data-shclaim]');
+    if(cb)cb.onclick=()=>{const r=mailClaim(m.id);closeSheet();openMail();
+      if(r&&typeof toast==='function')toast('استلمت مكافأة الرسالة','good');};
+    const db=Q('[data-shdel]');
+    if(db)db.onclick=()=>{mailDrop(m.id);closeSheet();openMail();};
+    openMail();
+  });
+  const ab=Q('[data-mall]');
+  if(ab)ab.onclick=()=>{mailReadAll();openMail();};
+}
+
 /* ===== التحالفات ===== */
 function openAlliances(){
   setNav('more');
@@ -447,10 +521,9 @@ function openAlliances(){
   let html='<div class="vhead">'+backBtn()+'<h2>التحالفات</h2><span class="sp"></span>'+
     '<span class="chip">'+(cur?icon('flag','sic')+cur.ar:icon('flag','sic')+'مش منضم')+'</span></div>';
   if(!cur){
-    html+='<div class="card"><div class="row">'+icon('flag','sic')+
+    html+='<div class="card" style="padding:6px 9px"><div class="row">'+icon('flag','sic')+
       '<b style="font-size:12px">اختار تحالف</b><span class="sp"></span>'+
-      '<span class="tiny">الانضمام مجاني</span></div>'+
-      '<div class="tiny" style="margin-top:4px;line-height:1.6">كل تحالف بيدّيك ميزة حقيقية بتشتغل في اللعب على طول، مش بس اسم. تقدر تخرج وتغيّر في أي وقت.</div></div>';
+      '<span class="tiny">الانضمام مجاني وتقدر تخرج في أي وقت</span></div></div>';
     html+='<div class="bl-list" style="margin-top:7px">';
     ALLIES.forEach(a=>{
       html+='<div class="bl-row" style="grid-template-columns:40px minmax(0,1fr) auto">'+
@@ -482,6 +555,7 @@ function openAlliances(){
   }
   renderView(html,openAlliances);
   if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
+  const vv=Q('#view');if(vv)vv.classList.add('vfit');
   QA('[data-join]').forEach(b=>b.onclick=()=>{
     allyJoin(b.dataset.join);renderAll();openAlliances();
     const a=ALLY_BY(b.dataset.join);

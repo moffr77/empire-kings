@@ -930,9 +930,12 @@ function resolveBattle(st,win){
     addReport({type:'attack',win:true,nb:nb.name,loot:loot,lost:lost,t:now(),terr:(nb.terr||null),skill:(st.skillName||''),enemy:fmt(nb.might||0)});
     awardQuest('win');
     dropGear=gearDrop('battle');
+    mailPush('battle','انتصار على '+nb.name,'كسّرت حامية '+nb.name+' وغنمت '+Object.keys(loot).map(k=>fmtFull(loot[k])+' '+RES[k].ar).join('، ')+'.',
+      {gems:5});
     if(dropGear&&typeof toast==='function')toast('وقعت قطعة عتاد: '+GEAR_NAMES[dropGear.slot][dropGear.rar],'good');
   }else{
     addReport({type:'attack',win:false,nb:nb.name,loot:null,lost:lost,t:now(),terr:(nb.terr||null),skill:(st.skillName||''),enemy:fmt(nb.might||0)});
+    mailPush('battle','خسارة قدام '+nb.name,'حامية '+nb.name+' صمدت. راجع تشكيلتك وأرض المعركة قبل الغزوة الجاية.');
   }
   if(typeof sfx==='function')sfx(win?'win':'lose');
   vib(win?[12,40,18]:[18,60,18]);
