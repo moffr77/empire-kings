@@ -439,6 +439,72 @@ function openDailyReward(){
   const c=Q('#drClaim');if(c&&!c.disabled)c.onclick=claimStreak;
 }
 
+/* ===== العتاد ===== */
+function openGear(){
+  setNav('more');
+  gearInit();
+  const tot=gearTotal();
+  let html='<div class="vhead">'+backBtn()+'<h2>العتاد</h2><span class="sp"></span>'+
+    '<span class="chip">'+icon('sword','sic')+'قوة العتاد '+fmtFull(tot)+'</span></div>';
+  html+='<div class="gr-grid">';
+  Object.keys(GEAR_SLOTS).forEach(sl=>{
+    const id=S.eq[sl], it=id?gearById(id):null, r=it?GEAR_RAR[it.rar]:null;
+    html+='<div class="gr-slot'+(it?' on':'')+'" data-slot="'+sl+'" style="cursor:pointer">'+
+      '<span class="sic'+(it?' gr-r'+it.rar:'')+'">'+(ICONS[GEAR_IC[sl]]||ICONS.star)+'</span>'+
+      '<span class="gr-sl-n">'+GEAR_SLOTS[sl]+'</span>'+
+      '<span class="gr-sl-i'+(it?' gr-r'+it.rar:'')+'">'+(it?GEAR_NAMES[sl][it.rar]:'فاضي')+'</span>'+
+      (it?'<span class="tiny" style="font-size:9.5px">'+ar(gearPower(it))+' قوة</span>':'')+
+    '</div>';
+  });
+  html+='</div>';
+  const inv=S.gear.slice().sort((a,b)=>gearPower(b)-gearPower(a));
+  html+='<div class="sec-h">الحقيبة <span class="tiny">'+ar(inv.length)+' قطعة</span></div>';
+  if(!inv.length){
+    html+='<div class="card"><div class="row">'+icon('chest','sic')+
+      '<b style="font-size:12px">لسه مفيش عتاد</b></div>'+
+      '<div class="tiny" style="margin-top:4px;line-height:1.6">اكسب معركة على جار أو خلّص مرحلة أبطال، والعتاد بيقع لوحده. كل قطعة بتزوّد قوة جيشك في المعركة.</div></div>';
+  }else{
+    html+='<div class="bl-list">';
+    inv.forEach(it=>{
+      const eq=S.eq[it.slot]===it.id, r=GEAR_RAR[it.rar], pw=gearPower(it);
+      const curId=S.eq[it.slot], cur=curId?gearById(curId):null, curPw=cur?gearPower(cur):0;
+      const diff=pw-curPw;
+      let right='<span class="bl-c">'+ar(pw)+' قوة</span>';
+      if(!eq&&curPw)right+='<span class="bl-'+(diff>=0?'up':'lock')+'" style="font-size:10px">'+(diff>=0?'+':'−')+ar(Math.abs(diff))+'</span>';
+      const btn=eq?'<span class="btn sm ghost bl-go" data-off="'+it.slot+'">خلع</span>'
+                  :'<button class="btn sm gold bl-go" data-eq="'+it.id+'">تجهيز</button>';
+      html+='<div class="bl-row gr-r'+it.rar+'">'+
+        '<span class="bl-th gr-r'+it.rar+'">'+(ICONS[GEAR_IC[it.slot]]||ICONS.star)+'</span>'+
+        '<span class="bl-mid"><b class="gr-r'+it.rar+'">'+GEAR_NAMES[it.slot][it.rar]+'</b>'+
+          '<span class="bl-lv">'+GEAR_SLOTS[it.slot]+' · '+r.ar+' · مستوى '+ar(it.lv)+'</span></span>'+
+        '<span class="bl-right bl-two">'+right+'</span>'+btn+'</div>';
+    });
+    html+='</div>';
+  }
+  html+='<div class="tiny" style="margin-top:8px;line-height:1.6;text-align:center">دوس على أي خانة فوق تشيل اللي فيها. العتاد المجهّز بيزوّد قوة الجيش في المعركة وفي شاشة الجيش.</div>';
+  renderView(html,openGear);
+  if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
+  QA('[data-slot]').forEach(el=>{
+    if(!S.eq[el.dataset.slot])return;   // الخانة الفاضية مش زرار
+    el.onclick=()=>{
+      const sl=el.dataset.slot;gearUnequip(sl);renderAll();openGear();
+      if(typeof toast==='function')toast('شيلت '+GEAR_SLOTS[sl]+' — قوة العتاد '+ar(gearTotal()),'bad');
+    };
+  });
+  QA('[data-eq]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const before=gearTotal();gearEquip(Number(b.dataset.eq));const after=gearTotal();
+    renderAll();openGear();
+    if(typeof toast==='function')toast('اتجهّز — قوة العتاد '+(after>=before?'+':'')+ar(after-before),'good');
+  });
+  QA('[data-off]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const sl=b.dataset.off,before=gearTotal();gearUnequip(sl);const after=gearTotal();
+    renderAll();openGear();
+    if(typeof toast==='function')toast('شيلت '+GEAR_SLOTS[sl]+' — قوة العتاد '+ar(after),'bad');
+  });
+}
+
 /* ===== الإنجازات ===== */
 const ACH=[
   {id:'a_build1',ar:'أول حجر',ic:'hammer',need:1,get:()=>S.stats.built||0,say:'طوّر أول مبنى',gem:20},

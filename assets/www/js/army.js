@@ -34,6 +34,8 @@ function armyPower(){
   if(sm)p*=1+0.03*sm;
   /* تخصص الحرب: +18٪ قوة جيش — التخصص التاني (اقتصاد) بيقوّي الإنتاج بدلها */
   if(S.doc==='war')p*=1.18;
+  /* العتاد: كل نقطة قوة عتاد بتضيف ٢ لقوة الجيش في المعركة */
+  p+=gearTotal()*2;
   return Math.round(p);
 }
 function unitCost(type,tier){
@@ -897,6 +899,7 @@ function resolveBattle(st,win){
   });
   S.stats.battles++;
   let loot=null;
+  let dropGear=null;
   let revBonus=false;
   let shave=0;
   if(win){
@@ -924,13 +927,15 @@ function resolveBattle(st,win){
     }
     addReport({type:'attack',win:true,nb:nb.name,loot:loot,lost:lost,t:now(),terr:(nb.terr||null),skill:(st.skillName||''),enemy:fmt(nb.might||0)});
     awardQuest('win');
+    dropGear=gearDrop('battle');
+    if(dropGear&&typeof toast==='function')toast('وقعت قطعة عتاد: '+GEAR_NAMES[dropGear.slot][dropGear.rar],'good');
   }else{
     addReport({type:'attack',win:false,nb:nb.name,loot:null,lost:lost,t:now(),terr:(nb.terr||null),skill:(st.skillName||''),enemy:fmt(nb.might||0)});
   }
   if(typeof sfx==='function')sfx(win?'win':'lose');
   vib(win?[12,40,18]:[18,60,18]);
   save();
-  return {win:win,loot:loot,lost:lost,nb:nb,a0:st.a0,p0:st.p0,revenge:revBonus,shave:shave,dFrac:(st.dHpMax?st.dHp/st.dHpMax:0)};
+  return {win:win,loot:loot,lost:lost,nb:nb,a0:st.a0,p0:st.p0,revenge:revBonus,shave:shave,gear:dropGear,dFrac:(st.dHpMax?st.dHp/st.dHpMax:0)};
 }
 
 /* الحكم النصي بيتحسب من نفس الرقمين اللي على الشاشة، ومستحيل يقول «أعلى» والرقم أقل.
@@ -1008,10 +1013,11 @@ function raidDefenders(){
   const wallFactor=wf*bf;
   def.forEach(s=>s.atk*=wallFactor);
   // ميليشيا السور على خطين + فخاخ، عشان الدفاع يبقى له نفس عدد ضربات المهاجم
-  const militiaN=Math.max(3,Math.round((S.bld.wall||1)*2+trapCount()*0.5));
+  const milBonus=1+0.05*(S.res_nodes.def_militia||0);
+  const militiaN=Math.max(3,Math.round(((S.bld.wall||1)*2+trapCount()*0.5)*milBonus));
   const half=Math.max(1,Math.round(militiaN/2));
   const mk=(type,n,seed)=>{
-    const hp=n*900, atk=n*40+trapCount()*18;
+    const hp=Math.round(n*900*milBonus), atk=Math.round((n*40+trapCount()*18)*milBonus);
     return {type:type,n:n,nMax:n,hp:hp,hpMax:hp,atk:atk,x:0,y:0,timer:0,tier:1,atkT:0,seed:seed};
   };
   const m1=mk('inf',half,3), m2=mk('rng',Math.max(1,militiaN-half),5);

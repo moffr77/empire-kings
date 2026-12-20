@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.49';
+const APP_VER='0.9.50';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 const AR_SEP='٬';            /* فاصل الآلاف العربي */
@@ -275,7 +275,7 @@ function freshState(){
     bld:{castle:1,wall:1,farm:1,lumber:1,mine:1,gold:0,barracks:1,academy:1,manor:0,vault:0,infirmary:0,watchtower:0,workshop:0,stable:0,range:0,embassy:0,market:0,smith:0,beacon:0},
     bq:[],rq:null,tq:null,
     army:{inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]},
-    res_nodes:{eco_build:0,eco_prod:0,eco_store:0,mil_atk:0,mil_def:0,mil_hp:0,def_wall:0,def_trap:0},
+    res_nodes:{eco_build:0,eco_prod:0,eco_store:0,mil_atk:0,mil_def:0,mil_hp:0,def_wall:0,def_trap:0,def_militia:0},
     heroes:null,team:[0,1],stage:0,stars:{},medals:{},
     nb:freshNeighbors(),
     reports:[],quests:{},raids:0,
@@ -413,7 +413,53 @@ function might(){
   for(const t in S.army)for(let i=0;i<5;i++)m+=S.army[t][i]*[2,8,24,36,48][i];
   for(const k in S.res_nodes)m+=(S.res_nodes[k]||0)*60;
   (S.heroes||[]).forEach(h=>{m+=h.lv*30+h.rank*220+(h.grade||0)*400;});
+  m+=gearTotal();
   return Math.round(m);
+}
+
+/* ===== العتاد ===== */
+const GEAR_SLOTS={weapon:'سلاح',armor:'درع',helm:'خوذة',boots:'حذاء',ring:'خاتم',amulet:'قلادة'};
+const GEAR_IC={weapon:'sword',armor:'shield',helm:'helmet',boots:'speed',ring:'gem',amulet:'star'};
+const GEAR_RAR=[{ar:'عادي',mul:1,c:'#b9b9b9'},{ar:'نادر',mul:1.6,c:'#7fc4ff'},{ar:'ملحمي',mul:2.4,c:'#c79bff'},{ar:'أسطوري',mul:3.6,c:'#ffd166'}];
+const GEAR_NAMES={
+  weapon:['سيف صدئ','سيف الفولاذ','سيف القائد','سيف التنين'],
+  armor:['درع جلدي','درع حديدي','درع الفرسان','درع التنين'],
+  helm:['خوذة جلد','خوذة حديد','خوذة القائد','تاج الحرب'],
+  boots:['حذاء جلد','حذاء حديد','حذاء الريح','حذاء العاصفة'],
+  ring:['خاتم نحاس','خاتم فضة','خاتم ياقوت','خاتم الملوك'],
+  amulet:['قلادة خشب','قلادة عاج','قلادة ذهب','قلادة الأرواح']
+};
+function gearInit(){if(!S.gear)S.gear=[];if(!S.eq)S.eq={};if(!S.gid)S.gid=1;}
+function gearPower(it){return Math.round((18+it.lv*8)*GEAR_RAR[it.rar].mul);}
+function gearTotal(){gearInit();let p=0;for(const sl in S.eq){const it=S.gear.find(g=>g.id===S.eq[sl]);if(it)p+=gearPower(it);}return p;}
+function gearById(id){gearInit();return S.gear.find(g=>g.id===id)||null;}
+function gearDrop(kind){
+  gearInit();
+  const chance=kind==='stage'?0.9:(kind==='battle'?0.65:0.4);
+  if(Math.random()>chance)return null;
+  const slots=Object.keys(GEAR_SLOTS);
+  const slot=slots[Math.floor(Math.random()*slots.length)];
+  const r=Math.random();
+  const rar=kind==='stage'?(r<0.45?1:(r<0.85?2:3)):(r<0.6?0:(r<0.9?1:(r<0.985?2:3)));
+  const lv=Math.max(1,Math.min(30,(S.bld.castle||1)+(kind==='stage'?1:0)-(rar>=2?2:0)));
+  const it={id:S.gid++,slot:slot,rar:rar,lv:lv};
+  S.gear.push(it);save();
+  return it;
+}
+function gearEquip(id){
+  gearInit();const it=gearById(id);if(!it)return null;
+  const oldId=S.eq[it.slot];S.eq[it.slot]=id;save();
+  return oldId?gearById(oldId):null;
+}
+function gearUnequip(slot){gearInit();if(!S.eq[slot])return;delete S.eq[slot];save();}
+function gearSell(id){
+  gearInit();const i=S.gear.findIndex(g=>g.id===id);if(i<0)return 0;
+  const it=S.gear[i];
+  if(S.eq[it.slot]===id)delete S.eq[it.slot];
+  const g=Math.round(gearPower(it)*4);
+  S.res.gold=(S.res.gold||0)+g;
+  S.gear.splice(i,1);save();
+  return g;
 }
 
 /* ===== الطوابير ===== */

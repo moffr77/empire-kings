@@ -323,12 +323,13 @@ const RESEARCH={
   mil_def:{ar:'دفاع الجيش',branch:'mil',max:10,cost:{gold:450},time:140,desc:'كل مستوى يقلل ضرر العدو 3٪'},
   mil_hp:{ar:'صحة الجيش',branch:'mil',max:10,cost:{gold:450},time:140,desc:'كل مستوى يزيد صحة الجنود 4٪'},
   def_wall:{ar:'صحة السور',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد صحة السور 8٪'},
-  def_trap:{ar:'قوة الفخاخ',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد الفخاخ 6٪'}
+  def_trap:{ar:'قوة الفخاخ',branch:'def',max:10,cost:{gold:400},time:130,desc:'كل مستوى يزيد الفخاخ 6٪'},
+  def_militia:{ar:'عديد الميليشيا',branch:'def',max:10,cost:{gold:450},time:140,desc:'كل مستوى يزيد عدد الميليشيا وصحتها في الدفاع 5٪'}
 };
 const BRANCHES={eco:'الاقتصاد',mil:'الجيش',def:'الدفاع'};
 
 const RESEARCH_IC={eco_build:'hammer',eco_prod:'food',eco_store:'chest',
-  mil_atk:'sword',mil_def:'shield',mil_hp:'heart',def_wall:'castle',def_trap:'skull'};
+  mil_atk:'sword',mil_def:'shield',mil_hp:'heart',def_wall:'castle',def_trap:'skull',def_militia:'troop'};
 function openResearch(){setNav("research");
   if(!S.bld.academy){toast('ابني الأكاديمية الأول','bad');return;}
   const lvl=S.bld.academy;

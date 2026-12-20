@@ -174,6 +174,7 @@ function openMore(){setNav("more");
   html+='<button class="card" data-m="storage"><div class="row">'+icon('chest','sic')+'<b>المخزن</b></div><div class="tiny">السعة والمحمي من الغزو</div></button>';
   html+='<button class="card" data-m="quests"><div class="row">'+icon('check','sic')+'<b>المهام</b></div><div class="tiny">مكافآت جواهر</div></button>';
   html+='<button class="card" data-m="reports"><div class="row">'+icon('scroll','sic')+'<b>التقارير</b></div><div class="tiny">'+ar(S.reports.length)+' تقرير</div></button>';
+  html+='<button class="card" data-m="gear"><div class="row">'+icon('shield','sic')+'<b>العتاد</b></div><div class="tiny">قطع بتقوّي جيشك في المعركة</div></button>';
   html+='<button class="card" data-m="neighbors"><div class="row">'+icon('sword','sic')+'<b>الجيران</b></div><div class="tiny">اغزُ قلعة جار وخذ غنيمته</div></button>';
   html+='<button class="card" data-m="help"><div class="row">'+icon('book','sic')+'<b>كيف تلعب</b></div><div class="tiny">الحلقة الأساسية</div></button>';
   html+='<button class="card" data-m="settings"><div class="row">'+icon('gear','sic')+'<b>الإعدادات</b></div><div class="tiny">حفظ وبدء جديد</div></button>';
@@ -196,7 +197,8 @@ function openMore(){setNav("more");
   renderView(html,openMore);
   QA('[data-m]').forEach(b=>b.onclick=()=>{
     const m=b.dataset.m;
-    if(m==='ach')openAchievements();
+    if(m==='gear')openGear();
+    else if(m==='ach')openAchievements();
     else if(m==='daily')openDailyReward();
     else if(m==='skills')openSkillTree();
     else if(m==='farm')openFarm();
