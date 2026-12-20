@@ -190,7 +190,7 @@ function openCampaign(){setNav("");
     '<div class="row" style="margin-top:9px;padding-top:9px;gap:9px;border-top:1px solid rgba(255,255,255,.07)">'+
       '<span class="tiny">'+(nextLock?'المرحلة الجاية محتاجة <b class="gold">قلعة '+ar(nst.castle)+'</b>'
         :'المرحلة الجاية: '+ar(nextI+1)+(nst.boss?' (زعيم)':'')+' · قوة العدو <b class="gold">'+fmtS(nst.power)+'</b>')+'</span>'+
-      '<button class="btn sm green" id="nextStage" '+(nextLock?'disabled':'')+'>'+(nextLock?'مقفولة':'ابدأ المعركة')+'</button></div></div>';
+      '<button class="btn sm" id="nextStage" '+(nextLock?'disabled':'')+'>'+(nextLock?'مقفولة':'ابدأ المعركة')+'</button></div></div>';
   renderView(html);
   QA('[data-stage]').forEach(b=>b.onclick=()=>openStage(+b.dataset.stage));
   const ns=Q('#nextStage');if(ns&&!nextLock)ns.onclick=()=>openStage(nextI);
@@ -254,7 +254,7 @@ function heroBattle(i,reinf){
       '<div class="row" style="margin-top:6px"><span class="tiny">قوة فريقك</span><span class="sp"></span><b>'+fmtFull(teamPower())+'</b></div>'+
       '<div class="row" style="margin-top:3px"><span class="tiny">قوة المرحلة</span><span class="sp"></span><b class="gold">'+fmtFull(st.power)+'</b></div>'+
       '</div><div class="sh-foot" style="display:flex;gap:6px">'+
-      '<button class="btn green" id="hAlone" style="flex:1">كمّل لوحدك<small style="display:block;font-size:10px;opacity:.9">غنيمة كاملة</small></button>'+
+      '<button class="btn" id="hAlone" style="flex:1">كمّل لوحدك<small style="display:block;font-size:10px;opacity:.9">غنيمة كاملة</small></button>'+
       '<button class="btn ghost" id="hReinf" style="flex:1">خد التعزيزات<small style="display:block;font-size:10px;opacity:.75">+35% قوة · غنيمة ×0.6</small></button>'+
       '</div></div>';
     showSheet(h);
