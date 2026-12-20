@@ -1096,4 +1096,4 @@ html[data-theme="night"] #raidbar b{color:#7a4d0e}
 .tgrow .tgn{font-size:11.5px;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* على المقاسات القصيرة: شرح التقرير بيتخبى عشان أقرب ٣ أهداف يبانوا كلهم فوق الشريط */
-@media (max-height:430px){.emptyrep .errows{display:none}}
+@media (max-height:430px){.emptyrep .errows{display:flex;gap:2px}.emptyrep .errow{font-size:10.5px}.emptyrep .errow .sic{width:13px;height:13px}}

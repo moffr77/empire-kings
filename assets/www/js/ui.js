@@ -45,7 +45,7 @@ function renderView(html, refresh=null){
   Q('#stage').classList.add('view-on');
   const _f=Q('#vfade');if(_f)_f.classList.remove('hidden');
   v.scrollTop=0;
-  try{if(typeof markScroll==='function')markScroll();}catch(e){}
+  try{if(typeof markScroll==='function'){markScroll();setTimeout(markScroll,90);setTimeout(markScroll,320);}}catch(e){}
   v.innerHTML=html;
   viewOpen=true;
   setTimeout(function(){try{updateScrollHint();}catch(e){}},30);

@@ -516,6 +516,7 @@ function openCraft(){
 let cslotSel='weapon';
 
 /* علّم القايمة إنها بتتسكرول عشان التلاشي يبان (٦٤ بكسل) */
+if(typeof window!=='undefined'&&!window.__msz){window.__msz=1;window.addEventListener('resize',function(){try{markScroll();}catch(e){}});}
 function markScroll(){
   const v=Q('#view');if(!v)return;
   const all=[v].concat([].slice.call(v.querySelectorAll('div,section,ul,ol')));
@@ -528,8 +529,7 @@ function markScroll(){
     let oy='';try{oy=getComputedStyle(el).overflowY;}catch(e){return;}
     if(oy!=='auto'&&oy!=='scroll')return;
     if(el.clientHeight<48)return;
-    const pb=parseFloat(getComputedStyle(el).paddingBottom)||0;
-    if(el.scrollHeight-pb<=el.clientHeight+2)return;
+    if(el.scrollHeight<=el.clientHeight+2)return;
     const f=Math.max(16,Math.min(64,Math.round(el.clientHeight*0.32)));
     const g='linear-gradient(180deg,#000 calc(100% - '+f+'px),rgba(0,0,0,0))';
     el.style.webkitMaskImage=g;el.style.maskImage=g;el.classList.add('vscroll2');el.__msk=1;any=true;
@@ -553,8 +553,15 @@ function openMail(){
     (un?'<span class="chip" data-mall="1" style="cursor:pointer">اقرا الكل</span>':'')+
     '<span class="chip">'+icon('scroll','sic')+(un?ar(un)+' جديد':'كل الرسايل مقروءة')+'</span></div>';
   if(!S.mail.length){
-    html+='<div class="card"><div class="row">'+icon('scroll','sic')+'<b style="font-size:12px">مفيش رسايل</b></div>'+
-      '<div class="tiny" style="margin-top:4px;line-height:1.6">تقارير المعارك ورسايل التحالف بتيجي هنا، وأي رسالة فيها مكافأة بتلاقي فيها زرار «استلم».</div></div>';
+    html+='<div class="card emptyrep"><div class="row" style="gap:6px">'+icon('scroll','sic')+
+      '<b style="font-size:12px">مفيش رسايل لسه</b><span class="sp"></span>'+
+      '<button class="btn sm ghost" id="mailGo">'+icon('map','sic')+' الخريطة</button></div>'+
+      '<div class="errows">'+
+        '<div class="errow">'+icon('sword','sic')+'<span>تقرير كل معركة: الغنيمة والخسائر</span></div>'+
+        '<div class="errow">'+icon('chest','sic')+'<span>هدية التحالف اليومية وجواهر الانضمام</span></div>'+
+        '<div class="errow">'+icon('crown','sic')+'<span>تنبيهات القلعة والترقيات المفتوحة</span></div>'+
+      '</div>'+
+      '<div class="tiny" style="margin-top:5px;line-height:1.6">أي رسالة فيها مكافأة بيبقى فيها زرار «استلم» — الاستلام مبيضيعش لو قفلت الشاشة.</div></div>';
   }else{
     html+='<div class="bl-list">';
     S.mail.forEach(m=>{
@@ -572,6 +579,7 @@ function openMail(){
   renderView(html,openMail);
   if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
   const vv=Q('#view');if(vv)vv.classList.add('vfit');markScroll();
+  {const mg=Q('#mailGo');if(mg)mg.onclick=()=>{if(typeof openWorld==='function')openWorld();};}
   QA('[data-mclaim]').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     const r=mailClaim(Number(b.dataset.mclaim));
@@ -686,9 +694,15 @@ function openGear(){
   const inv=S.gear.slice().sort((a,b)=>gearPower(b)-gearPower(a));
   html+='<div class="sec-h">الحقيبة <span class="tiny">'+ar(inv.length)+' قطعة</span></div>';
   if(!inv.length){
-    html+='<div class="card"><div class="row">'+icon('chest','sic')+
-      '<b style="font-size:12px">لسه مفيش عتاد</b></div>'+
-      '<div class="tiny" style="margin-top:4px;line-height:1.6">اكسب معركة على جار أو خلّص مرحلة أبطال، والعتاد بيقع لوحده. كل قطعة بتزوّد قوة جيشك في المعركة.</div></div>';
+    html+='<div class="card emptyrep"><div class="row" style="gap:6px">'+icon('chest','sic')+
+      '<b style="font-size:12px">الحقيبة فاضية</b><span class="sp"></span>'+
+      '<button class="btn sm ghost" id="gearGo">'+icon('swords','sic')+' حملة الأبطال</button></div>'+
+      '<div class="errows">'+
+        '<div class="errow">'+icon('sword','sic')+'<span>من الغزوات: كل انتصار بيرمي قطعة</span></div>'+
+        '<div class="errow">'+icon('crown','sic')+'<span>من مراحل الأبطال: قطع أعلى رتبة</span></div>'+
+        '<div class="errow">'+icon('hammer','sic')+'<span>من ورشة الصناعة: بتختار النوع بنفسك</span></div>'+
+      '</div>'+
+      '<div class="tiny" style="margin-top:5px;line-height:1.6">القطعة بتتلبس في فتحتها وبتزوّد قوة الجيش — والزايد ينفع تبيعه دهب.</div></div>';
   }else{
     html+='<div class="bl-list">';
     inv.forEach(it=>{
@@ -710,6 +724,7 @@ function openGear(){
   html+='<div class="tiny" style="margin-top:8px;line-height:1.6;text-align:center">دوس على أي خانة فوق تشيل اللي فيها. العتاد المجهّز بيزوّد قوة الجيش في المعركة وفي شاشة الجيش.</div>';
   renderView(html,openGear);
   if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
+  {const gg=Q('#gearGo');if(gg)gg.onclick=()=>{if(typeof openCampaign==='function')openCampaign();};}
   QA('[data-slot]').forEach(el=>{
     if(!S.eq[el.dataset.slot])return;   // الخانة الفاضية مش زرار
     el.onclick=()=>{
