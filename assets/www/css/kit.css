@@ -561,3 +561,25 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
   #rotate .rot-t{color:#FFF3C6 !important;text-shadow:0 1px 2px rgba(0,0,0,.8)}
   #rotate .rot-s{color:#C9B98F !important}
 }
+
+
+/* ---------- 42) المرحلة: القيم جنب عناوينها + الزر مش فوق الكروت ---------- */
+.stwrap .sbox{
+  flex-direction:row !important;align-items:center !important;
+  justify-content:flex-start !important;gap:7px !important;padding:5px 10px !important;
+}
+.stwrap .sbox span{font-size:11px !important;line-height:1.15 !important}
+.stwrap .sbox b{font-size:13px !important;line-height:1 !important}
+.stwrap{padding-bottom:4px !important}
+.stwrap .stkfoot{
+  position:relative !important;margin-top:auto !important;
+  background:none !important;padding:8px 0 2px !important;z-index:6 !important;
+}
+.stwrap .stkfoot .btn.block{width:100% !important}
+.stwrap .sgrid{gap:5px !important}
+.stwrap .stcard{padding:4px 8px !important}
+
+/* ---------- 43) شاشة المرحلة: المحتوى يطول فالشاشة تتسكرول بدل ما يتقصّ ---------- */
+#view.stage{overflow-y:auto !important;overflow-x:hidden !important}
+.stwrap{height:auto !important;min-height:0 !important}
+.stwrap .stkfoot{margin-top:8px !important}
