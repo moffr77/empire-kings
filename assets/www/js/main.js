@@ -8,8 +8,16 @@ function splash(){
   if(!el)return;
   if(location.search.indexOf('test=1')>=0||location.search.indexOf('nosplash=1')>=0){el.classList.add('hidden');return;}
   el.classList.remove('hidden');
-  setTimeout(()=>{el.classList.add('out');},2000);
-  setTimeout(()=>{el.classList.add('hidden');el.classList.remove('out');},2500);
+  /* شاشة بداية حقيقية: زر «ابدأ» هو اللي يفتح اللعبة */
+  const go=()=>{
+    if(el.classList.contains('out'))return;
+    el.classList.add('out');
+    setTimeout(()=>{el.classList.add('hidden');el.classList.remove('out');},450);
+  };
+  const b=Q('#spStart');
+  if(b)b.onclick=go;
+  el.onclick=e=>{if(e.target===el)go();};
+  setTimeout(()=>{if(!el.classList.contains('hidden'))go();},9000);
 }
 function boot(){
   const had=load();

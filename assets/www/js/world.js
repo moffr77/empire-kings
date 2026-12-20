@@ -495,14 +495,23 @@ function worldSvg(){
       const isHome=(sp.id===_homeId);
       const d='M'+poly.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join(' L')+' Z';
       s+='<path d="'+d+'" fill="'+(isHome?'rgba(232,200,119,.15)':'rgba(8,14,22,.05)')+'" stroke="none"/>';
-      s+='<path d="'+d+'" fill="none" stroke="#2a1c08" stroke-width="'+(isHome?7.5:6)+'" stroke-opacity=".42" stroke-linejoin="round"/>';
-      s+='<path d="'+d+'" fill="none" stroke="'+(isHome?'#ffe6ad':'#e8c877')+'" stroke-width="'+(isHome?4.6:3.2)+'" stroke-opacity="'+(isHome?.95:.62)+'" stroke-linejoin="round"/>';
+      s+='<path d="'+d+'" fill="none" stroke="#2a1c08" stroke-width="'+(isHome?5.5:3.4)+'" stroke-opacity="'+(isHome?.3:.16)+'" stroke-linejoin="round"/>';
+      s+='<path d="'+d+'" fill="none" stroke="'+(isHome?'#ffe6ad':'#f0dcae')+'" stroke-width="'+(isHome?2.8:1.6)+'" stroke-opacity="'+(isHome?.7:.3)+'" stroke-linejoin="round"/>';
     });
   }catch(e){}
   const h=S.home||{x:W/2,y:H/2};
   const near=(S.world||[]).slice().sort((a,b)=>(Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))).slice(0,7);
-  near.forEach(sp=>{const mx=(h.x+sp.x)/2+(sp.y-h.y)*0.12, my=(h.y+sp.y)/2-(sp.x-h.x)*0.12;
-    s+='<path d="M'+h.x+' '+h.y+' Q'+mx+' '+my+' '+sp.x+' '+sp.y+'" fill="none" stroke="#e8c877" stroke-width="6" opacity=".22" stroke-linecap="round" stroke-dasharray="20 18"/>';});
+  const _kdS=(S.world||[]).filter(x=>x.kd).sort((a,b)=>Math.atan2(a.y-h.y,a.x-h.x)-Math.atan2(b.y-h.y,b.x-h.x));
+  const _road=(a,b)=>{
+    const mx=(a.x+b.x)/2+(b.y-a.y)*0.14, my=(a.y+b.y)/2-(b.x-a.x)*0.14;
+    const d='M'+a.x+' '+a.y+' Q'+mx.toFixed(0)+' '+my.toFixed(0)+' '+b.x+' '+b.y;
+    s+='<path d="'+d+'" fill="none" stroke="#1a1206" stroke-width="13" opacity=".26" stroke-linecap="round"/>';
+    s+='<path d="'+d+'" fill="none" stroke="#8a6538" stroke-width="9.5" opacity=".8" stroke-linecap="round"/>';
+    s+='<path d="'+d+'" fill="none" stroke="#c19a63" stroke-width="5.5" opacity=".45" stroke-linecap="round" stroke-dasharray="34 20"/>';
+  };
+  near.forEach(sp=>_road(h,sp));
+  for(let i=0;i<_kdS.length;i++){const a=_kdS[i],b=_kdS[(i+1)%_kdS.length];
+    if(Math.hypot(a.x-b.x,a.y-b.y)<660)_road(a,b);}
   s+='<defs><radialGradient id="fogW" gradientUnits="userSpaceOnUse" cx="'+h.x+'" cy="'+h.y+'" r="'+(W*0.36)+'">'+
     '<stop offset="0" stop-color="#6d8ea8" stop-opacity="0"/>'+
     '<stop offset=".42" stop-color="#6d8ea8" stop-opacity=".08"/>'+
@@ -608,6 +617,7 @@ function worldSvg(){
     const _K=sp.kd?1.06:0.64, _mk=sp.kd?60:40, _sp=sp.kd?140:92;
     sb+='<ellipse cx="0" cy="'+(_sp*0.07)+'" rx="'+(_sp*0.46)+'" ry="'+(_sp*0.16)+'" fill="#07050a" opacity=".55"/>';
     sb+='<ellipse cx="0" cy="'+(_sp*0.05)+'" rx="'+(_sp*0.36)+'" ry="'+(_sp*0.13)+'" fill="none" stroke="#e8c877" stroke-opacity=".5" stroke-width="2.4"/>';
+    if(sp.kd)sb+='<image href="img/art-flag.png" x="'+(_sp*0.30)+'" y="'+(-_sp*0.78)+'" width="'+(_sp*0.30)+'" height="'+(_sp*0.30)+'" preserveAspectRatio="xMidYMid meet"/>';
     sb+='<image href="img/map/marker-gold.png" x="'+(-_mk/2)+'" y="'+(-_mk*0.13)+'" width="'+_mk+'" height="'+_mk+'" opacity=".92"/>';
     sb+='<image href="img/map/'+SPR+'.png" x="'+(-_sp/2)+'" y="'+(-_sp*0.82)+'" width="'+_sp+'" height="'+_sp+'" preserveAspectRatio="xMidYMid meet"/>';
     // راية حرب على عمود بدل شارة المستوى الدائرية
