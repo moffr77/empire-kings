@@ -167,6 +167,7 @@ function navTo(id){
 function openMore(){setNav("more");
   let html='<div class="vhead">'+backBtn()+'<h2>المزيد</h2></div>';
   html+='<div class="grid2">';
+  html+='<button class="card" data-m="farm"><div class="row">'+icon('food','sic')+'<b>المزرعة</b></div><div class="tiny">إنتاج كل مبنى في الساعة</div></button>';
   html+='<button class="card" data-m="storage"><div class="row">'+icon('chest','sic')+'<b>المخزن</b></div><div class="tiny">السعة والمحمي من الغزو</div></button>';
   html+='<button class="card" data-m="quests"><div class="row">'+icon('check','sic')+'<b>المهام</b></div><div class="tiny">مكافآت جواهر</div></button>';
   html+='<button class="card" data-m="reports"><div class="row">'+icon('scroll','sic')+'<b>التقارير</b></div><div class="tiny">'+ar(S.reports.length)+' تقرير</div></button>';
@@ -192,7 +193,8 @@ function openMore(){setNav("more");
   renderView(html,openMore);
   QA('[data-m]').forEach(b=>b.onclick=()=>{
     const m=b.dataset.m;
-    if(m==='storage')openStorage();
+    if(m==='farm')openFarm();
+    else if(m==='storage')openStorage();
     else if(m==='quests')openQuests();
     else if(m==='reports')openReports();
     else if(m==='neighbors')openNeighbors();

@@ -306,3 +306,40 @@ function openStorage(){
   renderView(html,openStorage);
   const up=Q('#stUp');if(up&&!up.disabled)up.onclick=()=>openBuilding('vault');
 }
+
+/* ===== شاشة المزرعة / الإنتاج ===== */
+function openFarm(){
+  setNav('more');
+  const cap=storageCap();
+  const prods=Object.keys(BLD).filter(k=>BLD[k].prod);
+  let total=0;
+  const rows=prods.map(k=>{
+    const lv=S.bld[k]||0, r=lv?prodRateEff(k,lv):0;
+    total+=r;
+    return {k,lv,r};
+  }).sort((a,b)=>b.r-a.r);
+  let html='<div class="vhead">'+backBtn()+'<h2>المزرعة</h2><span class="sp"></span>'+
+    '<span class="chip">'+icon('food','sic')+fmtFull(total)+' في الساعة</span></div>';
+  html+='<div class="card"><div class="row">'+icon('hourglass','sic')+
+    '<b style="font-size:12px">الإنتاج الكلي</b><span class="sp"></span>'+
+    '<span class="chip g">'+fmtFull(total)+' / ساعة</span></div>'+
+    '<div class="tiny" style="margin-top:5px;line-height:1.6">ده مجموع كل المباني المنتجة عندك. السعة بتحدد إمتى الإنتاج يقف: '+fmtFull(cap)+' لكل مورد.</div></div>';
+  html+='<div class="bl-list" style="margin-top:7px">';
+  rows.forEach(o=>{
+    const d=BLD[o.k], lv=o.lv, maxed=lv>=d.max;
+    const unl=d.unlock||0, locked=!lv&&unl>bldLv('castle');
+    const nx=lv&&!maxed?prodRateEff(o.k,lv+1):0;
+    let right;
+    if(locked)right='<span class="bl-lock">يُفتح عند القلعة '+ar(unl)+'</span>';
+    else if(!lv)right='<span class="bl-lock">لسه مش مبني</span>';
+    else right='<span class="bl-c">'+fmtFull(o.r)+' / ساعة'+(nx?' <span class="bl-up">← '+fmtFull(nx)+'</span>':'')+'</span>';
+    html+='<div class="bl-row" data-fk="'+o.k+'" style="cursor:pointer">'+bldThumb(o.k)+
+      '<span class="bl-mid"><b>'+d.ar+'</b><span class="bl-lv">'+(lv?'المستوى '+ar(lv):'لسه فاضي')+'</span></span>'+
+      '<span class="bl-right">'+right+'</span>'+
+      '<span class="btn sm '+(maxed||locked?'ghost':'gold')+' bl-go">'+(maxed?'مكتمل':(lv?'طوّر':'ابنِ'))+'</span></div>';
+  });
+  html+='</div>';
+  renderView(html,openFarm);
+  if(typeof hydrateIcons==='function')hydrateIcons(Q('#view'));
+  QA('[data-fk]').forEach(r=>r.onclick=()=>openBuilding(r.dataset.fk));
+}
