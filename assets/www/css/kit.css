@@ -848,3 +848,26 @@ html[data-look][data-theme="night"],html[data-look][data-theme="day"]{
   #splash .sp-mid{padding:8px 12px 56px;gap:7px}
   #splash .sp-name{padding:4px 24px 5px;border-radius:12px}
 }
+
+/* ---------- 55) شاشة التحميل: أرت + شعار + شريط دهبي ---------- */
+#boot{background:#07080b url(../img/art-splash.png) center/cover no-repeat;gap:14px}
+#boot::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(6,5,3,.48),rgba(4,4,6,.82) 76%)}
+#boot>*{position:relative;z-index:2}
+#bootCrest{order:1;width:200px;height:100px;margin-bottom:2px;border-radius:0;
+  background:url(../img/art-logo.png) center/contain no-repeat;
+  box-shadow:none;filter:drop-shadow(0 10px 26px rgba(0,0,0,.85));animation:pop .9s cubic-bezier(.2,.8,.2,1)}
+.boot-name{order:3;font-size:clamp(13px,2.2vh,17px);letter-spacing:.34em;text-indent:.34em;color:#f4dca6;opacity:.95}
+.boot-sub{order:2;font-size:clamp(17px,3.4vh,26px);font-weight:900;color:#ffe9b8;letter-spacing:0;opacity:1;
+  text-shadow:0 2px 0 #6b4a12,0 5px 16px rgba(0,0,0,.95)}
+.boot-bar{order:4;width:min(52%,300px);height:5px;border-radius:5px;background:rgba(0,0,0,.6);
+  box-shadow:inset 0 0 0 1px rgba(216,169,79,.42),0 2px 10px rgba(0,0,0,.6)}
+.boot-bar i{height:100%;width:42%;border-radius:5px;
+  background:linear-gradient(90deg,rgba(216,169,79,0),#ffe6ad 45%,#fff6de 55%,rgba(216,169,79,0));
+  box-shadow:0 0 12px rgba(255,214,138,.55)}
+.boot-ver{order:5;font-size:11px;color:#c9b48a;opacity:.8;letter-spacing:.05em;margin-top:2px}
+@media(max-height:560px){
+  #boot{gap:10px}
+  #bootCrest{width:140px;height:70px}
+  .boot-sub{font-size:18px}
+  .boot-name{font-size:11px}
+}
