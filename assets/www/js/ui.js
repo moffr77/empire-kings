@@ -216,7 +216,9 @@ function openQuests(){setNav("");
     html+='<div class="card qcard"><div class="row"><b style="font-size:11.5px">'+def.ar+'</b>'+
       (done?'<span class="chip g">تم</span>':(ready?'<span class="chip g">جاهز</span>':'<span class="chip">'+ar(pr.cur)+'/'+ar(pr.need)+'</span>'))+'<span class="sp"></span>'+
       '<span class="tiny">'+icon('gem','sic')+' '+ar(def.gems)+' · '+ar(def.medals)+' ميدالية</span>'+
-      '<button class="btn sm '+((done||!ready)?'off':'green')+'" data-daily="'+def.id+'">استلام</button></div>'+
+      (done?'<button class="btn sm off" disabled>تم ✓</button>'
+        :ready?'<button class="btn sm" data-daily="'+def.id+'">استلام</button>'
+        :'<button class="btn sm off" disabled>لسه · '+ar(pr.cur)+' من '+ar(pr.need)+'</button>')+'</div>'+
       '<div class="bar" style="margin-top:5px;height:5px"><i style="width:'+(pr.cur/pr.need*100)+'%"></i></div></div>';
   });
   html+='<div class="sec-h">مهام أول مرة</div>';
@@ -226,7 +228,9 @@ function openQuests(){setNav("");
     html+='<div class="card qcard"><div class="row"><b style="font-size:11.5px">'+q.ar+'</b>'+
       (done?'<span class="chip g">تم</span>':'<span class="chip">'+ar(cur)+'/'+ar(q.need)+'</span>')+'<span class="sp"></span>'+
       '<span class="tiny">'+icon('gem','sic')+' '+ar(q.reward)+' جوهرة</span>'+
-      '<button class="btn sm '+(done||cur<q.need?'off':'green')+'" data-claim="'+q.id+'">استلام</button></div>'+
+      (done?'<button class="btn sm off" disabled>تم ✓</button>'
+        :cur>=q.need?'<button class="btn sm" data-claim="'+q.id+'">استلام</button>'
+        :'<button class="btn sm off" disabled>لسه · '+ar(cur)+' من '+ar(q.need)+'</button>')+'</div>'+
       '<div class="bar" style="margin-top:5px;height:5px"><i style="width:'+(cur/q.need*100)+'%"></i></div></div>';
   });
   renderView(html);

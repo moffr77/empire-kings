@@ -254,7 +254,10 @@ html[data-theme="day"] #veil{opacity:0}
 .btn.green{background:linear-gradient(180deg,#ffeec2,#d8a94f 55%,#a9741f);color:#1e1403;border-color:#ffe6b8}
 .btn.red{background:linear-gradient(180deg,#f0a08c,#a8342a 58%,#6f1f16);color:#fff0ea;border-color:#e79a8a}
 .btn.locked,.btn[disabled],.btn.off{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
-  color:var(--faint);border:1px solid var(--line-soft);box-shadow:none;filter:none;pointer-events:none}
+  color:var(--faint);border:1px solid var(--line-soft);box-shadow:none;filter:none;pointer-events:none;opacity:.62}
+/* نهاري: الزرار المقفول يبان مقفول بوضوح مش يشبه الشغال */
+html[data-theme="day"] .btn.locked,html[data-theme="day"] .btn[disabled],html[data-theme="day"] .btn.off{
+  background:#e6e1d6;color:#8b8577;border:1px dashed #b9b2a2;opacity:.9;filter:grayscale(.35)}
 .btn.locked .lk{font-size:13px}
 
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-1);font-weight:700;padding:3px 9px;border-radius:20px;
