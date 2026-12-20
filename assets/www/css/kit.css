@@ -347,22 +347,20 @@ html[data-look] :is(.armycol,.armystrip,.setcard,.card,.qcard,.hcard,.nbcard,.mc
 #raidbar b{color:#FFDB7A !important}
 #raidbar .btn{transform:scale(.92)}
 
-/* ---------- 23) لافتة «الجيش» زي باقي الشاشات ---------- */
+/* ---------- 23) لافتة «الجيش» بنفس هندسة .vhead بالظبط ---------- */
 #view:has(.armywrap)::before{
   content:'الجيش';
+  --bw:min(46vw, 340px, calc(15vh * 4.53)); --bh:calc(var(--bw) / 4.53);
   display:flex; align-items:center; justify-content:center;
-  width:100%; height:calc(min(36vw,260px,calc(12vh * 4.53)) / 4.53 + 16px);
-  margin:0 0 6px; flex:0 0 auto;
-  background-color:#0b0e14;
+  width:100%; height:calc(var(--bh) + 10px);
+  margin:2px 0 8px; flex:0 0 auto;
   background-image:url("../img/kit/crown_gold.webp"),url("../img/kit/banner_title.webp");
-  background-position:center 4%,center 100%;
-  background-size:auto 38%,min(36vw,260px,calc(12vh * 4.53)) 66%;
+  background-position:center calc(50% + 4px - var(--bh) * 0.80), center calc(50% + 4px);
+  background-size:calc(var(--bh) * 1.05) calc(var(--bh) * 0.70), var(--bw) var(--bh);
   background-repeat:no-repeat,no-repeat;
   color:#FFF3C6; font-family:var(--f-dis); font-weight:700;
-  font-size:calc(min(36vw,260px,calc(12vh * 4.53)) * 0.072);
-  padding-bottom:0; text-shadow:0 1px 2px rgba(60,10,0,.9);
-  border-bottom:1px solid rgba(216,169,79,.35);
-  box-shadow:0 6px 14px rgba(0,0,0,.45);
+  font-size:calc(var(--bh) * 0.42); line-height:1.1;
+  padding:8px 0 0; text-shadow:0 1px 2px rgba(60,10,0,.9),0 0 10px rgba(0,0,0,.5);
 }
 
 /* ---------- 24) تصحيح خط أساس أسماء التابات ---------- */
