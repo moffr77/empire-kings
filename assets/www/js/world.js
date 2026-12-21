@@ -329,7 +329,7 @@ function openWorld(){setNav("nb");
     const cvsY0=Math.max(6,ty), cvsY1=Math.min(vh-10,ty+MAPH*sc);
     const fits=(x0,y0,w,h)=>{
       const wide=(cvsX1-cvsX0)>w+12, tall=(cvsY1-cvsY0)>h+12;
-      const bx0=wide?cvsX0:6, bx1=wide?cvsX1:vw-6, by0=tall?cvsY0:6, by1=tall?cvsY1:vh-14;
+      const bx0=wide?cvsX0:6, bx1=wide?cvsX1:vw-6, by0=tall?cvsY0:6, by1=tall?cvsY1:vh-20;
       if(!(x0>=bx0&&y0>=by0&&x0+w<=bx1&&y0+h<=by1))return false;
       if(x0<106&&y0+h>by1-96)return false;
       return true;
@@ -348,13 +348,13 @@ function openWorld(){setNav("nb");
         const cost=Math.hypot(dx,dy);
         if(!best||a<best.a-0.5||(Math.abs(a-best.a)<=0.5&&cost<best.cost))best={x0:x0,y0:y0,a:a,dx:dx,dy:dy,cost:cost};
       }
-      if(kdMode&&(!best||best.y0+it.lh>vh-8||best.y0<46||best.x0<6||best.x0+it.lw>vw-6)){
-        const cy2=Math.min(Math.max(it.cy0,46+it.lh/2),Math.max(60,vh-8-it.lh/2));
+      if(kdMode&&(!best||best.y0+it.lh>vh-18||best.y0<46||best.x0<6||best.x0+it.lw>vw-6)){
+        const cy2=Math.min(Math.max(it.cy0,46+it.lh/2),Math.max(60,vh-18-it.lh/2));
         const _sw=it.lw*sc;
         const cx2=Math.min(Math.max(it.cx0,6+_sw/2),Math.max(20,vw-8-_sw/2));
         best={x0:cx2-it.lw/2,y0:cy2-it.lh/2,dx:cx2-it.cx0,dy:cy2-it.cy0};
       }
-      if(!best||best.y0+it.lh>vh-8||best.y0<46){it.g.style.display='none';if(it.ln)it.ln.style.display='none';return;}
+      if(!best||best.y0+it.lh>vh-18||best.y0<46){it.g.style.display='none';if(it.ln)it.ln.style.display='none';return;}
       it.dx=best.dx;it.dy=best.dy;
       boxes.push({x0:best.x0,x1:best.x0+it.lw,y0:best.y0,y1:best.y0+it.lh});
       it.placed=true;

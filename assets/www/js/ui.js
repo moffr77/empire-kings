@@ -309,6 +309,15 @@ function openReports(){setNav("");
       '<div class="abrow"><span>انتصارات</span><b class="gold">'+ar(_wn)+'</b></div>'+
       '<div class="abrow"><span>جنود مدرَّبين</span><b class="gold">'+fmt(S.stats.trained||0)+'</b></div></div>';
   }
+  if(S.reports.length){
+    const bt=S.stats.battles||0, wn=S.stats.wins||0;
+    html+='<div class="card" style="margin-bottom:6px"><div class="row"><b style="font-size:11.5px">الحصيلة</b>'+
+      '<span class="sp"></span><span class="chip '+(battleTone(bt,wn))+'">'+(bt?ar(Math.round(wn/bt*100))+'٪ انتصارات':'لسه مفيش معارك')+'</span></div>'+
+      '<div class="row" style="margin-top:5px;gap:5px;flex-wrap:wrap">'+
+      '<span class="chip" style="font-size:11px">'+ar(bt)+' معارك</span>'+
+      '<span class="chip" style="font-size:11px">'+ar(wn)+' انتصارات</span>'+
+      '<span class="chip" style="font-size:11px">غنيمة '+fmtFull(S.stats.loot||0)+'</span></div></div>';
+  }
   html+='<div class="rgrid">';
   S.reports.forEach(r=>{
     const d=new Date(r.t0||r.t);
