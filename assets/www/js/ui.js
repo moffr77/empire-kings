@@ -150,9 +150,23 @@ const NAV=[
 function renderNav(){
   Q('#bottombar').innerHTML=NAV.map(n=>'<button class="nav" data-nav="'+n.id+'"><span class="ni">'+ICONS[n.ic]+'</span><span class="nl">'+n.ar+'</span></button>').join('');
   QA('[data-nav]').forEach(b=>b.onclick=()=>navTo(b.dataset.nav));
+  try{refreshNavDots();}catch(e){}
+}
+/* نقطة على تبويب الأبطال لما تبقى فيه بعثة جاهزة للاستلام */
+function refreshNavDots(){
+  const hb=Q('[data-nav="heroes"]');
+  if(!hb)return;
+  let d=hb.querySelector('.dot');
+  const ready=(typeof expReadyCount==='function')?expReadyCount():0;
+  if(ready>0&&!d){
+    hb.style.position='relative';
+    d=el('span','dot','');
+    hb.appendChild(d);
+  }else if(!ready&&d){d.remove();}
 }
 function setNav(id){
   QA('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===id));
+  try{refreshNavDots();}catch(e){}
 }
 function navTo(id){
   hintSnooze=false;
@@ -179,6 +193,7 @@ function openMore(){setNav("more");
   html+='<button class="card" data-m="mail"><div class="row">'+icon('scroll','sic')+'<b>البريد</b></div><div class="tiny">تقارير ومكافآت بتيجي هنا</div></button>';
   html+='<button class="card" data-m="ally"><div class="row">'+icon('flag','sic')+'<b>التحالفات</b></div><div class="tiny">ميزة حقيقية + مساعدة يومية</div></button>';
   html+='<button class="card" data-m="gear"><div class="row">'+icon('shield','sic')+'<b>العتاد</b></div><div class="tiny">قطع بتقوّي جيشك في المعركة</div></button>';
+  html+='<button class="card" data-m="exp"><div class="row">'+icon('hourglass','sic')+'<b>بعثات الأبطال</b></div><div class="tiny">ابعت بطل يجيب غنيمة</div></button>';
   html+='<button class="card" data-m="neighbors"><div class="row">'+icon('sword','sic')+'<b>الجيران</b></div><div class="tiny">اغزُ قلعة جار وخذ غنيمته</div></button>';
   html+='<button class="card" data-m="help"><div class="row">'+icon('book','sic')+'<b>كيف تلعب</b></div><div class="tiny">الحلقة الأساسية</div></button>';
   html+='<button class="card" data-m="settings"><div class="row">'+icon('gear','sic')+'<b>الإعدادات</b></div><div class="tiny">حفظ وبدء جديد</div></button>';
@@ -212,6 +227,7 @@ function openMore(){setNav("more");
     else if(m==='storage')openStorage();
     else if(m==='quests')openQuests();
     else if(m==='reports')openReports();
+    else if(m==='exp')openExpeditions();
     else if(m==='neighbors')openNeighbors();
     else if(m==='help')openHelp();
     else openSettings();

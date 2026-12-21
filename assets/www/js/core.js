@@ -19,7 +19,7 @@ EKTheme.set(EKTheme.get());
 const Q=(s,r)=>(r||document).querySelector(s);
 const QA=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
-const APP_VER='0.9.67';
+const APP_VER='0.9.68';
 /* أرقام عربية-هندية في كل الواجهة — مفيش رقم لاتيني على أي شاشة */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
 const AR_SEP='٬';            /* فاصل الآلاف العربي */
@@ -276,7 +276,7 @@ function freshState(){
     bq:[],rq:null,tq:null,
     army:{inf:[0,0,0,0,0],rng:[0,0,0,0,0],cav:[0,0,0,0,0],sie:[0,0,0,0,0]},
     res_nodes:{eco_build:0,eco_prod:0,eco_store:0,mil_atk:0,mil_def:0,mil_hp:0,def_wall:0,def_trap:0,def_militia:0},
-    heroes:null,team:[0,1],stage:0,stars:{},medals:{},
+    heroes:null,team:[0,1],stage:0,stars:{},medals:{},exp:[],
     nb:freshNeighbors(),
     reports:[],quests:{},raids:0,
     shieldUntil:0,raidAt:now()+1000*60*45,raidNext:null,

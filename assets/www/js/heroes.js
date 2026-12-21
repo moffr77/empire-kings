@@ -67,9 +67,122 @@ function teamPower(){
 }
 function heroById(i){return S.heroes[i];}
 
+/* ===== بعثات الأبطال — أبطالك اللي برّه الفريق بيخرجوا يجيبوا غنيمة ===== */
+const EXP_DEFS=[
+  {name:'حراسة قافلة',ic:'gold',dur:180,req:1,rew:{gold:900,food:1200},med:6,
+   desc:'قافلة تجار محتاجة حماية على الطريق الساحلي'},
+  {name:'استطلاع الحدود',ic:'map',dur:420,req:2,rew:{wood:2200,stone:1400},med:10,
+   desc:'اعرف طرق الجيران قبل ما يتحركوا ناحيتك'},
+  {name:'مطاردة قاطعي الطريق',ic:'sword',dur:900,req:3,rew:{gold:2600,ore:260},med:18,
+   desc:'عصابة بتقطع الطريق على القوافل من أسبوع'},
+  {name:'تنقيب في الأطلال',ic:'chest',dur:1800,req:4,rew:{gold:5200,stone:3200,ore:520},med:30,
+   desc:'أطلال قديمة تحت الرمل وفيها كنز مدفون'}
+];
+function expList(){if(!Array.isArray(S.exp))S.exp=[];return S.exp;}
+function expOfHero(id){const l=expList();for(let i=0;i<l.length;i++)if(l[i].h===id)return l[i];return null;}
+function expReadyCount(){return expList().filter(e=>now()>=e.end).length;}
+function expBusyCount(){return expList().length;}
+function expFreeHeroes(){return S.heroes.filter(h=>(S.team||[]).indexOf(h.id)<0&&!expOfHero(h.id));}
+function expDurTxt(sec){const m=Math.round(sec/60);return m<11?ar(m)+' دقايق':ar(m)+' دقيقة';}
+function expStart(heroId,mIdx){
+  const m=EXP_DEFS[mIdx], h=S.heroes[heroId];
+  if(!m||!h)return;
+  if((S.team||[]).indexOf(heroId)>=0){toast('البطل في الفريق — شيله الأول','bad');return;}
+  if(expOfHero(heroId)){toast('البطل في بعثة بالفعل','bad');return;}
+  if(h.rank<m.req){toast('محتاج رتبة '+ar(m.req)+' للبعثة دي','bad');return;}
+  expList().push({h:heroId,m:mIdx,t0:now(),end:now()+m.dur*1000});
+  save();openExpeditions();try{refreshNavDots();}catch(e){}
+  toast('البطل خرج في بعثة','good');
+}
+function expClaim(heroId){
+  const e=expOfHero(heroId);
+  if(!e||now()<e.end)return;
+  const m=EXP_DEFS[e.m]||EXP_DEFS[0], h=S.heroes[heroId];
+  gainRes(m.rew);
+  if(h)h.medals+=m.med;
+  S.stats.expDone=(S.stats.expDone||0)+1;
+  S.exp=expList().filter(x=>x!==e);
+  save();renderAll();openExpeditions();try{refreshNavDots();}catch(e){}
+  toast('البعثة رجعت بغنيمة','good');
+}
+function expPicker(mIdx){
+  const m=EXP_DEFS[mIdx];
+  const list=S.heroes.filter(h=>(S.team||[]).indexOf(h.id)<0&&!expOfHero(h.id));
+  let html='<div class="sh-head"><div><div class="sh-title">'+m.name+'</div><div class="sh-sub">'+expDurTxt(m.dur)+' · محتاج رتبة '+ar(m.req)+'</div></div><button class="sh-x" data-x="1">✕</button></div><div class="sh-body">';
+  if(!list.length){
+    html+='<div class="tiny" style="line-height:1.7">مفيش بطل فاضي. كل أبطالك في الفريق أو في بعثة شغالة — شيل بطل من الفريق أو استلم بعثة خلصت.</div>';
+  }else{
+    html+='<div style="display:flex;flex-direction:column;gap:6px">';
+    list.forEach(h=>{
+      const d=HERO_DEFS[h.id], ok=h.rank>=m.req;
+      html+='<div class="card" style="padding:7px"><div class="row" style="gap:7px">'+heroAvatar(h.id,32,GRADE_COL[h.grade])+
+        '<div style="flex:1 1 auto;min-width:0"><div style="font-size:11.5px;font-weight:700">'+(d.short||d.name)+'</div>'+
+        '<div class="tiny">رتبة '+ar(h.rank)+' · قوة '+fmtS(heroPower(h))+'</div></div>'+
+        '<button class="btn sm'+(ok?'':' ghost')+'" data-pick="'+h.id+'" '+(ok?'':'disabled')+'>'+(ok?'ابعت':'رتبة قليلة')+'</button></div></div>';
+    });
+    html+='</div>';
+  }
+  html+='</div><div class="sh-foot"><button class="btn ghost" data-x="1" style="flex:1">إغلاق</button></div>';
+  showSheet(html);
+  QA('[data-pick]').forEach(b=>b.onclick=()=>{const id=+b.dataset.pick;closeSheet();expStart(id,mIdx);});
+}
+function openExpeditions(){setNav("");
+  initHeroes();
+  const busy=expBusyCount(), ready=expReadyCount(), free=expFreeHeroes().length;
+  let html='<div class="vhead">'+backBtn()+'<h2>بعثات الأبطال</h2><span class="sp"></span><span class="chip'+(ready?' g':'')+'">'+(busy?ar(busy)+' في الطريق':'مفيش بعثة')+'</span></div>';
+  if(busy){
+    html+='<div class="card gold" style="margin-bottom:7px"><div class="row"><b style="font-size:11.5px">في الطريق</b><span class="sp"></span>'+
+      '<span class="tiny">'+ar(free)+' بطل فاضي</span></div>';
+    expList().forEach(e=>{
+      const m=EXP_DEFS[e.m]||EXP_DEFS[0], h=S.heroes[e.h], d=HERO_DEFS[e.h]||{name:'بطل'};
+      const rdy=now()>=e.end;
+      html+='<div class="row wrap" style="gap:7px;margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.07)">'+
+        heroAvatar(e.h,34,h?GRADE_COL[h.grade]:'#b9a98c')+
+        '<div style="flex:1 1 120px;min-width:0"><div style="font-size:11.5px;font-weight:700">'+(d.short||d.name)+'</div>'+
+        '<div class="tiny">'+m.name+'</div></div>'+
+        '<span class="chip'+(rdy?' g':'')+'" data-exp-t="'+e.h+'">'+(rdy?'جاهزة':'باقي '+fmtT(Math.max(0,(e.end-now())/1000)))+'</span>'+
+        '<button class="btn sm'+(rdy?'':' ghost')+'" data-claim="'+e.h+'" '+(rdy?'':'disabled')+'>استلام</button></div>';
+    });
+    html+='</div>';
+  }
+  html+='<div style="display:flex;flex-direction:column;gap:7px">';
+  EXP_DEFS.forEach((m,i)=>{
+    const can=free>0;
+    html+='<div class="card"><div class="row" style="gap:7px">'+icon(m.ic,'sic')+
+      '<div style="flex:1 1 auto;min-width:0"><div style="font-size:12px;font-weight:800">'+m.name+'</div>'+
+      '<div class="tiny" style="margin-top:2px;line-height:1.5">'+m.desc+'</div></div>'+
+      '<span class="chip">'+expDurTxt(m.dur)+'</span></div>'+
+      '<div class="costs" style="margin-top:6px">'+Object.keys(m.rew).map(k=>'<span class="cost">'+icon(k,'ric')+fmtFull(m.rew[k])+'</span>').join('')+
+      '<span class="cost">'+icon('trophy','sic')+ar(m.med)+'</span></div>'+
+      '<div class="row wrap" style="margin-top:7px;gap:6px"><span class="tiny">'+(m.req>1?'محتاج رتبة '+ar(m.req):'متاحة من الأول')+'</span><span class="sp"></span>'+
+      '<button class="btn sm" data-send="'+i+'" '+(can?'':'disabled')+'>'+(can?'ابعت بطل':'مفيش بطل فاضي')+'</button></div></div>';
+  });
+  html+='</div>';
+  html+='<div class="card" style="margin-top:8px"><div class="tiny" style="line-height:1.7">البعثة بتشيل البطل من الفريق لحد ما ترجع. أبطال الفريق مش بيخرجوا — شيل البطل من الفريق الأول لو عايز تبعته. الغنيمة بتستلمها بإيدك عشان تشوفها.</div></div>';
+  renderView(html,openExpeditions);
+  const sh=Q('#view');
+  QA('[data-send]',sh).forEach(b=>b.onclick=()=>expPicker(+b.dataset.send));
+  QA('[data-claim]',sh).forEach(b=>b.onclick=()=>expClaim(+b.dataset.claim));
+  /* العدّاد بيتحدّث كل ثانية، ولما يخلص الزر بيتفتح من غير ما الشاشة تعيد رسم نفسها */
+  const iv=setInterval(()=>{
+    if(!sh||!document.body.contains(sh)){clearInterval(iv);return;}
+    QA('[data-exp-t]',sh).forEach(el2=>{
+      const e=expOfHero(+el2.dataset.expT); if(!e)return;
+      const left=(e.end-now())/1000;
+      if(left<=0){
+        if(el2.textContent!=='جاهزة')el2.textContent='جاهزة';
+        if(!el2.classList.contains('g'))el2.classList.add('g');
+        const btn=Q('[data-claim="'+e.h+'"]',sh);
+        if(btn&&btn.disabled){btn.disabled=false;btn.classList.remove('ghost');}
+      }else{
+        el2.textContent='باقي '+fmtT(left);
+      }
+    });
+  },1000);
+}
 function openHeroes(){setNav("heroes");
   initHeroes();
-  let html='<div class="vhead">'+backBtn()+'<h2>الأبطال</h2><span class="chip">'+ar(S.heroes.length)+' بطل</span><span class="sp"></span><button class="btn sm ghost" id="toCamp">حملة الأبطال</button></div>';
+  let html='<div class="vhead">'+backBtn()+'<h2>الأبطال</h2><span class="chip">'+ar(S.heroes.length)+' بطل</span><span class="sp"></span><button class="btn sm ghost" id="toExp2">بعثات</button><button class="btn sm ghost" id="toCamp">حملة الأبطال</button></div>';
   const teamN=(S.team||[]).length;
   html+='<div class="card gold tstrip"><div class="row" style="gap:6px">'+
     '<b style="font-size:11.5px">فريقك</b><span class="tiny">'+(teamN>=5?'الفريق مكتمل':'مقاعد فاضية: '+ar(5-teamN))+'</span><span class="sp"></span>';
@@ -91,6 +204,11 @@ function openHeroes(){setNav("heroes");
       '<button class="hadd'+(inTeam?' on':'')+'" data-team="'+h.id+'">'+(inTeam?'✓':'+')+'</button></div>';
   });
   html+='</div>';
+  {const _rdy=expReadyCount(),_busy=expBusyCount();
+   html+='<button class="card gold" id="toExp" style="margin-top:8px;width:100%;text-align:right"><div class="row" style="gap:7px">'+icon('hourglass','sic')+
+     '<div style="flex:1 1 auto;min-width:0"><div style="font-size:11.5px;font-weight:800">بعثات الأبطال</div>'+
+     '<div class="tiny">'+(_rdy?ar(_rdy)+' بعثة جاهزة للاستلام':(_busy?ar(_busy)+' بعثة في الطريق':'ابعت أبطالك اللي برّه الفريق يجيبوا غنيمة'))+'</div></div>'+
+     '<span class="chip'+(_rdy?' g':'')+'">'+(_busy?ar(_busy):'جديد')+'</span></div></button>';}
   html+='<div style="height:10px"></div>';
   renderView(html,openHeroes);
   const sh=Q('#view');
@@ -103,6 +221,8 @@ function openHeroes(){setNav("heroes");
     openHero(id);
   });
   Q('#toCamp').onclick=()=>openCampaign();
+  {const te=Q('#toExp');if(te)te.onclick=()=>openExpeditions();}
+  {const te2=Q('#toExp2');if(te2)te2.onclick=()=>openExpeditions();}
 }
 function toggleTeam(id){
   const i=(S.team||[]).indexOf(id);
